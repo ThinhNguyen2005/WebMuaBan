@@ -17,11 +17,7 @@ define('APP_PATH', BASE_PATH . '/app');
 define('CONFIG_PATH', BASE_PATH . '/config');
 define('PUBLIC_PATH', BASE_PATH . '/public');
 
-// Hiển thị lỗi (trong quá trình phát triển)
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
-
-// Load config chỉ khi file tồn tại
+// Load config chỉ khi file tồn tại (config.php sẽ tự cấu hình error reporting theo APP_ENV)
 if (file_exists(__DIR__ . '/config.php')) {
     require_once __DIR__ . '/config.php';
 } else {
@@ -41,29 +37,27 @@ if (function_exists('opcache_get_status')) {
 if (!isset($pdo)) {
     // Thông tin kết nối database
     try {
-        $db_host = $_ENV['DB_HOST'] ?? 'localhost';
-        $db_port = $_ENV['DB_PORT'] ?? '3306';
-        $db_name = $_ENV['DB_NAME'] ?? 'muabandocu';
-        $db_user = $_ENV['DB_USER'] ?? 'root';
-        $db_pass = $_ENV['DB_PASS'] ?? '';
-        $db_charset = $_ENV['DB_CHARSET'] ?? 'utf8mb4';
+        $dbConfig = resolveDbConfig();
+        $db_host = $dbConfig['host'];
+        $db_port = $dbConfig['port'];
+        $db_name = $dbConfig['name'];
+        $db_user = $dbConfig['user'];
+        $db_pass = $dbConfig['pass'];
+        $db_charset = $dbConfig['charset'];
 
         // Tạo DSN
         $dsn = "mysql:host={$db_host};port={$db_port};dbname={$db_name};charset={$db_charset}";
         
-        // Tạo PDO object với error mode hiển thị đầy đủ thông tin
-        $pdo = new PDO($dsn, $db_user, $db_pass, [
-            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-            PDO::ATTR_EMULATE_PREPARES => false,
-        ]);
+        // Tạo PDO object
+        $pdo = new PDO($dsn, $db_user, $db_pass, buildDbPdoOptions($dbConfig, false));
         
     } catch (PDOException $e) {
-        // Ghi log và hiển thị thông báo lỗi chi tiết
         error_log("Database connection error in bootstrap: " . $e->getMessage());
-        
-        // Hiển thị thông báo lỗi thân thiện
-        show_error("Không thể kết nối đến cơ sở dữ liệu. Chi tiết lỗi: " . $e->getMessage());
+        $isProd = strtolower((string) getConfig('APP_ENV', 'development')) === 'production';
+        if ($isProd) {
+            show_error("Không thể kết nối đến cơ sở dữ liệu. Vui lòng thử lại sau.", 503);
+        }
+        show_error("Không thể kết nối đến cơ sở dữ liệu. Chi tiết lỗi: " . htmlspecialchars($e->getMessage()));
     }
 }
 

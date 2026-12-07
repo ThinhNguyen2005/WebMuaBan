@@ -1,0 +1,16 @@
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+config/firebase_admin_sdk.json
+vendor/
+logs/*.log
+*.log
+debug_log.txt
+.agent
+.gemini
+.cursor
+.vscode
+docs/
+README.md

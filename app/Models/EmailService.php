@@ -15,10 +15,10 @@ class EmailService
     public function __construct() 
     {
         // Load cấu hình từ environment hoặc config
-        $this->smtp_host = $_ENV['SMTP_HOST'] ?? 'smtp.gmail.com';
-        $this->smtp_port = $_ENV['SMTP_PORT'] ?? 587;
-        $this->smtp_username = $_ENV['SMTP_USERNAME'] ?? '';
-        $this->smtp_password = $_ENV['SMTP_PASSWORD'] ?? '';
+        $this->smtp_host = function_exists('getConfig') ? getConfig('SMTP_HOST', 'smtp.gmail.com') : (getenv('SMTP_HOST') ?: ($_ENV['SMTP_HOST'] ?? 'smtp.gmail.com'));
+        $this->smtp_port = function_exists('getConfig') ? getConfig('SMTP_PORT', 587) : (getenv('SMTP_PORT') ?: ($_ENV['SMTP_PORT'] ?? 587));
+        $this->smtp_username = function_exists('getConfig') ? getConfig('SMTP_USERNAME', '') : (getenv('SMTP_USERNAME') ?: ($_ENV['SMTP_USERNAME'] ?? ''));
+        $this->smtp_password = function_exists('getConfig') ? getConfig('SMTP_PASSWORD', '') : (getenv('SMTP_PASSWORD') ?: ($_ENV['SMTP_PASSWORD'] ?? ''));
         $this->from_email = $this->smtp_username ?: 'noreply@muabandocu.com';
         $this->from_name = 'Cửa Hàng Đồ Cũ';
     }
@@ -84,7 +84,8 @@ class EmailService
         $headers_string = implode("\r\n", $headers);
         
         // Trong môi trường development, chỉ log email thay vì gửi thật
-        if (($_ENV['APP_ENV'] ?? 'development') === 'development') {
+        $appEnv = function_exists('getConfig') ? getConfig('APP_ENV', 'development') : (getenv('APP_ENV') ?: ($_ENV['APP_ENV'] ?? 'development'));
+        if ($appEnv === 'development') {
             error_log("=== EMAIL LOG (Development Mode) ===");
             error_log("To: $to_email");
             error_log("Subject: $subject");

@@ -22,20 +22,36 @@ RUN docker-php-ext-configure gd --with-freetype --with-jpeg \
 # Install Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Enable Apache mod_rewrite
-RUN a2enmod rewrite
+# Enable Apache modules
+RUN a2enmod rewrite headers expires deflate
+
+# Copy Apache virtual host & custom php.ini
+COPY .docker/apache/000-default.conf /etc/apache2/sites-available/000-default.conf
+COPY .docker/php/php.ini /usr/local/etc/php/conf.d/custom.ini
 
 # Set working directory
 WORKDIR /var/www/html
 
+# Install PHP dependencies
+COPY composer.json composer.lock /var/www/html/
+RUN composer install --no-dev --prefer-dist --no-interaction --optimize-autoloader
+
 # Copy project files
 COPY . /var/www/html/
 
-# Copy custom php.ini
-COPY .docker/php/php.ini /usr/local/etc/php/conf.d/custom.ini
+# Copy and configure container entrypoint
+COPY .docker/entrypoint.sh /usr/local/bin/entrypoint.sh
+RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
 
-# Set permissions
-RUN chown -R www-data:www-data /var/www/html
+# Ensure writable directories and permissions
+RUN mkdir -p /var/www/html/public/uploads/products /var/www/html/logs \
+    && chown -R www-data:www-data /var/www/html
+
+# Default container environment variables
+ENV BASE_URL=/
+ENV PORT=80
 
 # Expose port 80
 EXPOSE 80
+
+ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

@@ -16,8 +16,49 @@ if (empty($idTokenString)) {
 }
 
 try {
-    // 2. Khởi tạo Firebase Admin với file JSON đã tải ở Bước 2
-    $factory = (new Factory)->withServiceAccount(__DIR__ . '/../../../config/firebase_admin_sdk.json');
+    // 2. Khởi tạo Firebase Admin từ biến môi trường (PaaS) hoặc file JSON local
+    $serviceAccount = null;
+    $serviceAccountJson = function_exists('getConfig')
+        ? getConfig('FIREBASE_SERVICE_ACCOUNT_JSON')
+        : (getenv('FIREBASE_SERVICE_ACCOUNT_JSON') ?: null);
+
+    if (!empty($serviceAccountJson)) {
+        $decoded = json_decode($serviceAccountJson, true);
+        if (!is_array($decoded)) {
+            $b64Decoded = base64_decode($serviceAccountJson, true);
+            if ($b64Decoded !== false) {
+                $decoded = json_decode($b64Decoded, true);
+            }
+        }
+        if (is_array($decoded)) {
+            $serviceAccount = $decoded;
+        }
+    }
+
+    if ($serviceAccount === null) {
+        $credentialsPath = function_exists('getConfig')
+            ? getConfig('FIREBASE_CREDENTIALS')
+            : (getenv('FIREBASE_CREDENTIALS') ?: null);
+        if (!empty($credentialsPath) && is_readable($credentialsPath)) {
+            $serviceAccount = $credentialsPath;
+        }
+    }
+
+    if ($serviceAccount === null) {
+        $localCredentialsPath = __DIR__ . '/../../../config/firebase_admin_sdk.json';
+        if (is_readable($localCredentialsPath)) {
+            $serviceAccount = $localCredentialsPath;
+        }
+    }
+
+    if ($serviceAccount === null) {
+        error_log('Firebase Auth configuration missing: set FIREBASE_SERVICE_ACCOUNT_JSON, FIREBASE_CREDENTIALS, or config/firebase_admin_sdk.json');
+        http_response_code(500);
+        echo json_encode(['success' => false, 'message' => 'Đăng nhập Google chưa được cấu hình trên máy chủ.']);
+        exit();
+    }
+
+    $factory = (new Factory)->withServiceAccount($serviceAccount);
     $authFirebase = $factory->createAuth();
 
     // 3. Xác thực mã idToken gửi từ Client

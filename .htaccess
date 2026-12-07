@@ -83,7 +83,5 @@ Options -Indexes
     php_value memory_limit 128M
     php_value session.use_only_cookies 1
     php_value session.cookie_httponly 1
-    php_value session.cookie_secure 0
-    php_value session.cookie_samesite "Strict"
     php_value session.gc_maxlifetime 3600
 </IfModule>

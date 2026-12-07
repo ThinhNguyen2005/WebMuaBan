@@ -19,14 +19,23 @@ if (!isset($pdo) || $pdo === null) {
     } else {
         // Fallback
         try {
-            $db_host = $_ENV['DB_HOST'] ?? 'localhost';
-            $db_port = $_ENV['DB_PORT'] ?? '3306';
-            $db_name = $_ENV['DB_NAME'] ?? 'muabandocu';
-            $db_user = $_ENV['DB_USER'] ?? 'root';
-            $db_pass = $_ENV['DB_PASS'] ?? '';
+            $dbConfig = function_exists('resolveDbConfig')
+                ? resolveDbConfig()
+                : [
+                    'host' => getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? 'localhost'),
+                    'port' => getenv('DB_PORT') ?: ($_ENV['DB_PORT'] ?? '3306'),
+                    'name' => getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? 'muabandocu'),
+                    'user' => getenv('DB_USER') ?: ($_ENV['DB_USER'] ?? 'root'),
+                    'pass' => getenv('DB_PASS') ?: ($_ENV['DB_PASS'] ?? ''),
+                    'charset' => 'utf8mb4',
+                    'ssl' => false,
+                ];
 
-            $dsn = "mysql:host={$db_host};port={$db_port};dbname={$db_name};charset=utf8mb4";
-            $pdo = new PDO($dsn, $db_user, $db_pass, [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+            $dsn = "mysql:host={$dbConfig['host']};port={$dbConfig['port']};dbname={$dbConfig['name']};charset={$dbConfig['charset']}";
+            $options = function_exists('buildDbPdoOptions')
+                ? buildDbPdoOptions($dbConfig, false)
+                : [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION];
+            $pdo = new PDO($dsn, $dbConfig['user'], $dbConfig['pass'], $options);
         } catch (Exception $e) {
             error_log("ProfileUserView DB error: " . $e->getMessage());
         }

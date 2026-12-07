@@ -196,12 +196,13 @@ function setupContainer()
     
     // ========== Application Config ==========
     $container->register('config', function($c) {
+        $appEnv = function_exists('getConfig') ? getConfig('APP_ENV', 'development') : (getenv('APP_ENV') ?: ($_ENV['APP_ENV'] ?? 'development'));
         return [
             'app_name' => 'HIHand Shop',
             'base_url' => BASE_URL,
-            'db_host' => $_ENV['DB_HOST'] ?? 'localhost',
-            'db_name' => $_ENV['DB_NAME'] ?? 'muabandocu',
-            'debug' => true,
+            'db_host' => function_exists('getConfig') ? getConfig('DB_HOST', 'localhost') : (getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? 'localhost')),
+            'db_name' => function_exists('getConfig') ? getConfig('DB_NAME', 'muabandocu') : (getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? 'muabandocu')),
+            'debug' => strtolower((string) $appEnv) !== 'production',
         ];
     });
     

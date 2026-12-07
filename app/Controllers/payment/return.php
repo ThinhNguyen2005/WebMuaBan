@@ -64,7 +64,7 @@ $payment_message = "";
 // );
 
 if ($secureHash_calculated == $vnp_SecureHash_received) {
-    file_put_contents(__DIR__ . '/../../../debug_log.txt', "ReturnDebug: Signature Matched. Order: $order_number_from_vnpay\n", FILE_APPEND);
+    error_log("ReturnDebug: Signature Matched. Order: $order_number_from_vnpay");
 
     if ($_GET['vnp_ResponseCode'] == '00') {
         $payment_successful = true;
@@ -79,7 +79,7 @@ if ($secureHash_calculated == $vnp_SecureHash_received) {
                 $current_order_data = $stmt_check_order->fetch(PDO::FETCH_ASSOC);
 
                 if ($current_order_data && ($current_order_data['payment_status'] == 'pending' || $current_order_data['payment_status'] == '')) {
-                    file_put_contents(__DIR__ . '/../../../debug_log.txt', "ReturnDebug: Order found and pending. processing...\n", FILE_APPEND);
+                    error_log("ReturnDebug: Order found and pending. processing...");
                     $order_id = $current_order_data['id'];
 
                     // ✅ TRỪNG STOCK KHI THANH TOÁN THÀNH CÔNG
@@ -87,25 +87,25 @@ if ($secureHash_calculated == $vnp_SecureHash_received) {
                     $stmt_get_items = $pdo->prepare("SELECT product_id, quantity FROM order_items WHERE order_id = ?");
                     $stmt_get_items->execute([$order_id]);
                     $order_items_for_stock = $stmt_get_items->fetchAll(PDO::FETCH_ASSOC);
-                    file_put_contents(__DIR__ . '/../../../debug_log.txt', "ReturnDebug: Fetched " . count($order_items_for_stock) . " items for stock.\n", FILE_APPEND);
+                    error_log("ReturnDebug: Fetched " . count($order_items_for_stock) . " items for stock.");
 
                     // Trừ stock cho từng sản phẩm
                     foreach ($order_items_for_stock as $item) {
                         $update_stock_stmt = $pdo->prepare("UPDATE products SET stock_quantity = stock_quantity - ? WHERE id = ? AND stock_quantity >= ?");
                         $update_stock_stmt->execute([$item['quantity'], $item['product_id'], $item['quantity']]);
                     }
-                    file_put_contents(__DIR__ . '/../../../debug_log.txt', "ReturnDebug: Stock updated.\n", FILE_APPEND);
+                    error_log("ReturnDebug: Stock updated.");
 
                     // Cập nhật trạng thái đơn hàng
                     $stmt_update_order = $pdo->prepare("UPDATE orders SET status = 'success', payment_status = 'paid', updated_at = NOW() WHERE id = ?");
                     $stmt_update_order->execute([$order_id]);
-                    file_put_contents(__DIR__ . '/../../../debug_log.txt', "ReturnDebug: Order status updated to success.\n", FILE_APPEND);
+                    error_log("ReturnDebug: Order status updated to success.");
 
                     // Lấy danh sách sản phẩm trong đơn hàng và gửi thông báo cho từng người bán
                     $stmt_items = $pdo->prepare("SELECT oi.product_id, oi.product_title, p.user_id as seller_id FROM order_items oi JOIN products p ON oi.product_id = p.id WHERE oi.order_id = ?");
                     $stmt_items->execute([$order_id]);
                     $order_items = $stmt_items->fetchAll(PDO::FETCH_ASSOC);
-                    file_put_contents(__DIR__ . '/../../../debug_log.txt', "ReturnDebug: Fetched items for notification.\n", FILE_APPEND);
+                    error_log("ReturnDebug: Fetched items for notification.");
 
                     foreach ($order_items as $item) {
                         try {
@@ -115,7 +115,7 @@ if ($secureHash_calculated == $vnp_SecureHash_received) {
 
                             // Check if seller_id exists (optional safety)
                             if (!$seller_id) {
-                                file_put_contents(__DIR__ . '/../../../debug_log.txt', "ReturnDebug: Skipping notification for item {$product_id} - No Seller ID.\n", FILE_APPEND);
+                                error_log("ReturnDebug: Skipping notification for item {$product_id} - No Seller ID.");
                                 continue;
                             }
 
@@ -127,10 +127,10 @@ if ($secureHash_calculated == $vnp_SecureHash_received) {
                             $stmt_update_product = $pdo->prepare("UPDATE products SET status = 'sold' WHERE id = ?");
                             $stmt_update_product->execute([$product_id]);
                         } catch (Exception $e) {
-                            file_put_contents(__DIR__ . '/../../../debug_log.txt', "ReturnDebug: Error sending notification: " . $e->getMessage() . "\n", FILE_APPEND);
+                            error_log("ReturnDebug: Error sending notification: " . $e->getMessage());
                         }
                     }
-                    file_put_contents(__DIR__ . '/../../../debug_log.txt', "ReturnDebug: Notifications sent and products marked sold.\n", FILE_APPEND);
+                    error_log("ReturnDebug: Notifications sent and products marked sold.");
 
                     // Cập nhật trạng thái giỏ hàng thành sold và ẩn đi thay vì xóa
                     $buyer_id = $current_order_data['buyer_id'];
@@ -142,14 +142,14 @@ if ($secureHash_calculated == $vnp_SecureHash_received) {
                             // Lấy danh sách ID sản phẩm từ order items
                             $bought_product_ids = array_column($order_items_for_stock, 'product_id');
 
-                            $logMsg = "ReturnDebug: Order Items Count: " . count($order_items_for_stock) . ". IDs: " . implode(',', $bought_product_ids) . "\n";
-                            file_put_contents(__DIR__ . '/../../../debug_log.txt', $logMsg, FILE_APPEND);
+                            $logMsg = "ReturnDebug: Order Items Count: " . count($order_items_for_stock) . ". IDs: " . implode(',', $bought_product_ids);
+                            error_log($logMsg);
 
                             if (!empty($bought_product_ids)) {
                                 $cartModel->removeBoughtItems($buyer_id, $bought_product_ids);
                                 error_log("Removed bought items from cart for user_id: $buyer_id. Items: " . implode(',', $bought_product_ids));
                             } else {
-                                file_put_contents(__DIR__ . '/../../../debug_log.txt', "ReturnDebug: bought_product_ids is EMPTY!\n", FILE_APPEND);
+                                error_log("ReturnDebug: bought_product_ids is EMPTY!");
                             }
 
                         } catch (Exception $e) {
@@ -158,7 +158,7 @@ if ($secureHash_calculated == $vnp_SecureHash_received) {
                     }
                 } else {
                     $status_log = $current_order_data ? $current_order_data['payment_status'] : 'NULL (Order not found)';
-                    file_put_contents(__DIR__ . '/../../../debug_log.txt', "ReturnDebug: Order skipped. Status: $status_log\n", FILE_APPEND);
+                    error_log("ReturnDebug: Order skipped. Status: $status_log");
                 }
 
             } catch (PDOException $e) {

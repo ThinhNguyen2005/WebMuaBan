@@ -24,30 +24,49 @@ class Database
     private function __construct() 
     {
         try {
-            // Database config
-            $host = $_ENV['DB_HOST'] ?? 'localhost';
-            $port = $_ENV['DB_PORT'] ?? '3306';
-            $dbname = $_ENV['DB_NAME'] ?? 'muabandocu';
-            $username = $_ENV['DB_USER'] ?? 'root';
-            $password = $_ENV['DB_PASS'] ?? '';
-            $charset = $_ENV['DB_CHARSET'] ?? 'utf8mb4';
+            if (function_exists('resolveDbConfig')) {
+                $dbConfig = resolveDbConfig();
+                $host = $dbConfig['host'];
+                $port = $dbConfig['port'];
+                $dbname = $dbConfig['name'];
+                $username = $dbConfig['user'];
+                $password = $dbConfig['pass'];
+                $charset = $dbConfig['charset'];
+                $options = function_exists('buildDbPdoOptions')
+                    ? buildDbPdoOptions($dbConfig, false)
+                    : [
+                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                        PDO::ATTR_EMULATE_PREPARES => false,
+                        PDO::ATTR_PERSISTENT => false
+                    ];
+            } else {
+                $host = getenv('DB_HOST') ?: ($_ENV['DB_HOST'] ?? $_SERVER['DB_HOST'] ?? 'localhost');
+                $port = getenv('DB_PORT') ?: ($_ENV['DB_PORT'] ?? $_SERVER['DB_PORT'] ?? '3306');
+                $dbname = getenv('DB_NAME') ?: ($_ENV['DB_NAME'] ?? $_SERVER['DB_NAME'] ?? 'muabandocu');
+                $username = getenv('DB_USER') ?: ($_ENV['DB_USER'] ?? $_SERVER['DB_USER'] ?? 'root');
+                $password = getenv('DB_PASS') ?: ($_ENV['DB_PASS'] ?? $_SERVER['DB_PASS'] ?? '');
+                $charset = getenv('DB_CHARSET') ?: ($_ENV['DB_CHARSET'] ?? $_SERVER['DB_CHARSET'] ?? 'utf8mb4');
+                $options = [
+                    PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+                    PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+                    PDO::ATTR_EMULATE_PREPARES => false,
+                    PDO::ATTR_PERSISTENT => false
+                ];
+            }
 
             // DSN
             $dsn = "mysql:host={$host};port={$port};dbname={$dbname};charset={$charset}";
-            
-            // PDO Options
-            $options = [
-                PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                PDO::ATTR_EMULATE_PREPARES => false,
-                PDO::ATTR_PERSISTENT => true // Sử dụng kết nối persistent để tăng hiệu suất
-            ];
             
             // Tạo connection
             $this->connection = new PDO($dsn, $username, $password, $options);
             
         } catch (PDOException $e) {
             error_log('Database Connection Error: ' . $e->getMessage());
+            $appEnv = function_exists('getConfig') ? getConfig('APP_ENV', 'development') : (getenv('APP_ENV') ?: ($_ENV['APP_ENV'] ?? 'development'));
+            if (strtolower((string) $appEnv) === 'production') {
+                throw new Exception('Kết nối cơ sở dữ liệu thất bại.');
+            }
             throw new Exception('Kết nối database thất bại: ' . $e->getMessage());
         }
     }
