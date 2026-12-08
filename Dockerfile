@@ -1,4 +1,4 @@
-FROM php:8.2-apache
+FROM php:8.3-apache
 
 # Install system dependencies
 RUN apt-get update && apt-get install -y \
@@ -44,7 +44,14 @@ COPY .docker/entrypoint.sh /usr/local/bin/entrypoint.sh
 RUN sed -i 's/\r$//' /usr/local/bin/entrypoint.sh && chmod +x /usr/local/bin/entrypoint.sh
 
 # Ensure writable directories and permissions
-RUN mkdir -p /var/www/html/public/uploads/products /var/www/html/logs \
+RUN mkdir -p \
+        /var/www/html/public/uploads/products \
+        /var/www/html/public/uploads/sell \
+        /var/www/html/public/assets/uploads/avatars \
+        /var/www/html/public/assets/uploads/banners \
+        /var/www/html/public/assets/uploads/events \
+        /var/www/html/public/assets/uploads/sell \
+        /var/www/html/logs \
     && chown -R www-data:www-data /var/www/html
 
 # Default container environment variables
@@ -53,5 +60,8 @@ ENV PORT=80
 
 # Expose port 80
 EXPOSE 80
+
+HEALTHCHECK --interval=30s --timeout=5s --start-period=15s --retries=3 \
+    CMD curl -fsS http://127.0.0.1:${PORT}/health.php || exit 1
 
 ENTRYPOINT ["/usr/local/bin/entrypoint.sh"]

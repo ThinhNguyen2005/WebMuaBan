@@ -8,9 +8,11 @@ vendor/
 logs/*.log
 *.log
 debug_log.txt
+.agents
 .agent
 .gemini
 .cursor
 .vscode
+tests
 docs/
 README.md
