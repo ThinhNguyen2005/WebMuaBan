@@ -26,25 +26,7 @@ $seller_info = null;
 $category = isset($_GET['category']) ? (int)$_GET['category'] : 0;
 $search = isset($_GET['search']) ? trim($_GET['search']) : '';
 
-// Helper functions
-if (!function_exists('formatPrice')) {
-    function formatPrice($price) {
-        return number_format($price, 0, ',', '.') . ' VNĐ';
-    }
-}
-
-if (!function_exists('getConditionText')) {
-    function getConditionText($condition) {
-        $conditions = [
-            'new' => 'Mới',
-            'like_new' => 'Như mới',
-            'good' => 'Tốt',
-            'fair' => 'Khá',
-            'poor' => 'Cũ'
-        ];
-        return $conditions[$condition] ?? 'Không xác định';
-    }
-}
+require_once __DIR__ . '/../../helpers.php';
 
 try {
     // Get seller/store info

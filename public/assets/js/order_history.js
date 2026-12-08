@@ -1,7 +1,7 @@
 function cancelOrder(orderId) {
     if (confirm('Bạn có chắc chắn muốn hủy đơn hàng này không?')) {
-        // Gửi AJAX request để hủy đơn hàng
-        fetch('../../modules/order/cancel_order.php', {
+        const base = window.baseUrl || '/';
+        fetch(base + 'api/orders/cancel', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',

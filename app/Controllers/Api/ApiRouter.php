@@ -73,9 +73,6 @@ class ApiRouter
         
         // Set headers
         header('Content-Type: application/json; charset=utf-8');
-        header('Access-Control-Allow-Origin: *');
-        header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-        header('Access-Control-Allow-Headers: Content-Type, Accept, X-Requested-With');
         
         // Handle preflight
         if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') {
@@ -95,7 +92,7 @@ class ApiRouter
             
         } catch (Exception $e) {
             error_log("ApiRouter Error: " . $e->getMessage());
-            $this->sendError('Server error: ' . $e->getMessage(), 500);
+            $this->sendError('Server error', 500);
         }
     }
     
@@ -245,8 +242,8 @@ class ApiRouter
 }
 
 // Auto-execute if called directly
-if (basename($_SERVER['SCRIPT_FILENAME']) === 'ApiRouter.php' || 
-    basename($_SERVER['SCRIPT_FILENAME']) === 'api.php') {
+if (!defined('APP_FRONT_CONTROLLER_DISPATCH') && (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'ApiRouter.php' ||
+    basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'api.php')) {
     $router = new ApiRouter();
     $router->handleRequest();
 }

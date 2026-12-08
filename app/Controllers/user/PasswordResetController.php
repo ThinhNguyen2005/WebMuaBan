@@ -140,7 +140,7 @@ class PasswordResetController
             
         } catch (PDOException $e) {
             error_log("Rate limit check error: " . $e->getMessage());
-            return true; // Cho phép nếu có lỗi
+            return false; // Fail-closed on database error
         }
     }
     

@@ -68,7 +68,7 @@ if (imagesDescInput) {
 
 function renderImagesDescPreview() {
     if (!imagesDescPreview) return;
-    imagesDescPreview.innerHTML = '';
+    imagesDescPreview.replaceChildren();
     selectedDescFiles.forEach((file, idx) => {
         const reader = new FileReader();
         reader.onload = function (e) {
@@ -157,9 +157,10 @@ document.addEventListener('DOMContentLoaded', function () {
             formData.append('images[]', file);
         });
 
-        fetch((window.baseUrl || '') + 'app/Models/sell/SellModel.php', {
+        fetch((window.baseUrl || '/') + 'api/sell/create', {
             method: 'POST',
-            body: formData
+            body: formData,
+            credentials: 'same-origin'
         })
             .then(res => res.json())
             .then(data => {

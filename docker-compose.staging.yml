@@ -1,0 +1,62 @@
+services:
+  app:
+    build: .
+    ports:
+      - "127.0.0.1:28080:80"
+    volumes:
+      - staging_uploads:/var/www/html/public/uploads
+      - staging_assets_uploads:/var/www/html/public/assets/uploads
+    environment:
+      - APP_ENV=production
+      - APP_DEBUG=false
+      - APP_URL=http://127.0.0.1:28080/
+      - TRUSTED_HOSTS=127.0.0.1,127.0.0.1:28080,localhost,localhost:28080
+      - BASE_URL=/
+      - DB_HOST=db
+      - DB_PORT=3306
+      - DB_NAME=muabandocu_staging
+      - DB_USER=root
+      - DB_PASS=staging_synthetic_db_pwd_9c3ceb
+      - PAYMENT_ENABLE_COD=true
+      - CRON_SECRET_KEY=staging_synthetic_cron_key_9c3ceb
+      - VNPAY_TMN_CODE=STG_SYNTH_TMN
+      - VNPAY_HASH_SECRET=staging_synthetic_hmac_secret_0123456789abcdef
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/health.php"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    networks:
+      - staging-net
+
+  db:
+    image: mysql:8.4
+    ports:
+      - "127.0.0.1:23307:3306"
+    environment:
+      MYSQL_DATABASE: muabandocu_staging
+      MYSQL_ROOT_PASSWORD: staging_synthetic_db_pwd_9c3ceb
+    volumes:
+      - staging_db_data:/var/lib/mysql
+      - ./data/muabandocu.sql:/docker-entrypoint-initdb.d/01-muabandocu.sql:ro
+      - ./data/migrations/002_production_remediation.sql:/docker-entrypoint-initdb.d/02-production_remediation.sql:ro
+      - ./data/migrations/003_release_blocker_remediation.sql:/docker-entrypoint-initdb.d/03-release_blocker_remediation.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    networks:
+      - staging-net
+
+volumes:
+  staging_db_data:
+  staging_uploads:
+  staging_assets_uploads:
+
+networks:
+  staging-net:
+    driver: bridge

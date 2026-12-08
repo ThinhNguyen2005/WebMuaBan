@@ -156,23 +156,27 @@
     background: #fff;
     flex: 1;
     min-height: 0;
+    scrollbar-width: thin;
+    scrollbar-color: #dee2e6 #f8f9fa;
 }
 
-.notifications-content::-webkit-scrollbar {
-    width: 6px;
-}
+@supports not (scrollbar-color: auto) {
+    .notifications-content::-webkit-scrollbar {
+        width: 6px;
+    }
 
-.notifications-content::-webkit-scrollbar-track {
-    background: #f8f9fa;
-}
+    .notifications-content::-webkit-scrollbar-track {
+        background: #f8f9fa;
+    }
 
-.notifications-content::-webkit-scrollbar-thumb {
-    background: #dee2e6;
-    border-radius: 3px;
-}
+    .notifications-content::-webkit-scrollbar-thumb {
+        background: #dee2e6;
+        border-radius: 3px;
+    }
 
-.notifications-content::-webkit-scrollbar-thumb:hover {
-    background: #adb5bd;
+    .notifications-content::-webkit-scrollbar-thumb:hover {
+        background: #adb5bd;
+    }
 }
 
 .tab-content {

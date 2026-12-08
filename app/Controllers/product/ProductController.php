@@ -18,6 +18,8 @@ class ProductController
     public function getPendingProducts($page = 1, $limit = 20) 
     {
         try {
+            $page = max(1, (int) $page);
+            $limit = max(1, min(100, (int) $limit));
             $offset = ($page - 1) * $limit;
             
             // Chỉ select các cột cần thiết thay vì SELECT *
@@ -30,7 +32,11 @@ class ProductController
                     ORDER BY p.created_at DESC
                     LIMIT ? OFFSET ?";
                     
-            $stmt = $this->db->query($sql, ['pending', $limit, $offset]);
+            $stmt = $this->db->getConnection()->prepare($sql);
+            $stmt->bindValue(1, 'pending', PDO::PARAM_STR);
+            $stmt->bindValue(2, $limit, PDO::PARAM_INT);
+            $stmt->bindValue(3, $offset, PDO::PARAM_INT);
+            $stmt->execute();
             
             // Đếm tổng số records để pagination
             $countSql = "SELECT COUNT(*) as total FROM products WHERE status = ?";
@@ -91,7 +97,10 @@ class ProductController
             $this->logProductStatusChange($product['user_id'], $id, $product['status'], $status);
             
             $this->db->commit();
-            
+            if (method_exists($this->db, 'clearCache')) {
+                $this->db->clearCache();
+            }
+
             return [
                 'success' => true,
                 'message' => 'Cập nhật trạng thái sản phẩm thành công.'
@@ -124,37 +133,56 @@ class ProductController
             $this->db->beginTransaction();
             
             // Kiểm tra sản phẩm tồn tại và có thể xóa không
-            $checkSql = "SELECT id, name, status FROM products WHERE id = ?";
-            $checkStmt = $this->db->query($checkSql, [$product_id]);
-            $product = $checkStmt->fetch();
+            $checkSql = "SELECT id, user_id, title, status FROM products WHERE id = ?";
+            $product = $this->db->queryOne($checkSql, [$product_id], false);
             
             if (!$product) {
                 throw new Exception("Sản phẩm không tồn tại.");
             }
+
+            // Nếu đang ở phiên HTTP, chỉ admin hoặc chủ sản phẩm mới được xóa
+            if (PHP_SAPI !== 'cli') {
+                $actorId = (int) ($_SESSION['user_id'] ?? 0);
+                $actorRole = (string) ($_SESSION['user_role'] ?? 'user');
+                if ($actorId <= 0 || ($actorRole !== 'admin' && (int) $product['user_id'] !== $actorId)) {
+                    throw new Exception("Bạn không có quyền xóa sản phẩm này.");
+                }
+            }
             
-            // Kiểm tra xem có order liên quan không
+            // Nếu sản phẩm đã có đơn hàng, soft-delete để giữ toàn vẹn lịch sử order_items
             $orderCheckSql = "SELECT COUNT(*) as count FROM order_items WHERE product_id = ?";
-            $orderStmt = $this->db->query($orderCheckSql, [$product_id]);
-            $orderCount = $orderStmt->fetch()['count'];
+            $orderCount = (int) $this->db->queryValue($orderCheckSql, [$product_id], false);
             
             if ($orderCount > 0) {
-                throw new Exception("Không thể xóa sản phẩm này vì đã có đơn hàng liên quan.");
+                $this->db->execute("DELETE FROM cart_items WHERE product_id = ?", [$product_id]);
+                $this->db->execute("UPDATE products SET status = 'deleted', stock_quantity = 0, featured = 0, updated_at = NOW() WHERE id = ?", [$product_id]);
+                $this->db->commit();
+                if (method_exists($this->db, 'clearCache')) {
+                    $this->db->clearCache();
+                }
+                return [
+                    'success' => true,
+                    'message' => 'Đã ẩn sản phẩm và giữ lại lịch sử đơn hàng.'
+                ];
             }
             
             // Xóa product images trước
             $deleteImagesSql = "DELETE FROM product_images WHERE product_id = ?";
-            $this->db->query($deleteImagesSql, [$product_id]);
+            $this->db->execute($deleteImagesSql, [$product_id]);
             
             // Xóa product
             $deleteSql = "DELETE FROM products WHERE id = ?";
-            $deleteStmt = $this->db->query($deleteSql, [$product_id]);
+            $affected = $this->db->execute($deleteSql, [$product_id]);
             
-            if ($deleteStmt->rowCount() === 0) {
+            if ($affected === 0) {
                 throw new Exception("Không thể xóa sản phẩm.");
             }
             
             $this->db->commit();
-            
+            if (method_exists($this->db, 'clearCache')) {
+                $this->db->clearCache();
+            }
+
             return [
                 'success' => true,
                 'message' => 'Xóa sản phẩm thành công.'
@@ -308,27 +336,35 @@ class ProductController
 }
 
 // Legacy function wrappers để backward compatibility
-function getPendingProducts($pdo) {
-    $controller = new ProductController();
-    $result = $controller->getPendingProducts();
-    return $result['success'] ? $result['data'] : [];
+if (!function_exists('getPendingProducts')) {
+    function getPendingProducts($pdo) {
+        $controller = new ProductController();
+        $result = $controller->getPendingProducts();
+        return $result['success'] ? $result['data'] : [];
+    }
 }
 
-function updateProductStatus($pdo, $id, $status) {
-    $controller = new ProductController();
-    $result = $controller->updateProductStatus($id, $status);
-    return $result['success'];
+if (!function_exists('updateProductStatus')) {
+    function updateProductStatus($pdo, $id, $status) {
+        $controller = new ProductController();
+        $result = $controller->updateProductStatus($id, $status);
+        return $result['success'];
+    }
 }
 
-function deleteProduct($pdo, $product_id) {
-    $controller = new ProductController();
-    $result = $controller->deleteProduct($product_id);
-    return $result['success'];
+if (!function_exists('deleteProduct')) {
+    function deleteProduct($pdo, $product_id) {
+        $controller = new ProductController();
+        $result = $controller->deleteProduct($product_id);
+        return $result['success'];
+    }
 }
 
-function toggleFeaturedStatus($pdo, $id) {
-    $controller = new ProductController();
-    $result = $controller->toggleFeaturedStatus($id);
-    return $result['success'];
+if (!function_exists('toggleFeaturedStatus')) {
+    function toggleFeaturedStatus($pdo, $id) {
+        $controller = new ProductController();
+        $result = $controller->toggleFeaturedStatus($id);
+        return $result['success'];
+    }
 }
 ?>

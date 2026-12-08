@@ -17,8 +17,8 @@ if (!empty($query)) {
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Tìm kiếm - Web Mua Bán Đồ Cũ</title>
-    <link rel="stylesheet" href="../../../public/assets/css/search.css">
-    <link rel="stylesheet" href="../../../public/assets/css/footer.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/search.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/footer.css">
     <!-- Mobile Responsive CSS for Search Pages -->
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/mobile-search-pages.css">
 </head>

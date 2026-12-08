@@ -9,6 +9,14 @@ class AdminThemeRenderer {
         $this->themeModel = new ThemeModel();
     }
 
+    private function sanitizeCssColor(string $value, string $fallback): string {
+        $trimmed = trim($value);
+        if (preg_match('/^(#[0-9a-fA-F]{3,8}|rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)|hsla?\(\s*\d{1,3}\s*,\s*\d{1,3}%\s*,\s*\d{1,3}%(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)|[a-zA-Z]{3,20})$/', $trimmed)) {
+            return $trimmed;
+        }
+        return $fallback;
+    }
+
     public function renderThemeStyles() {
         try {
             $settings = $this->themeModel->getAllThemeSettings();
@@ -36,6 +44,14 @@ class AdminThemeRenderer {
             }
         }
         
+        $primaryColor = $this->sanitizeCssColor((string) $primaryColor, '#4f46e5');
+        $secondaryColor = $this->sanitizeCssColor((string) $secondaryColor, '#7c3aed');
+        $accentColor = $this->sanitizeCssColor((string) $accentColor, '#10b981');
+        $backgroundColor = $this->sanitizeCssColor((string) $backgroundColor, '#ffffff');
+        $textColor = $this->sanitizeCssColor((string) $textColor, '#1f2937');
+        $sidebarBg = $this->sanitizeCssColor((string) $sidebarBg, '#ffffff');
+        $headerBg = $this->sanitizeCssColor((string) $headerBg, '#ffffff');
+
         echo "<style id='admin-theme-styles'>";
         echo ":root {";
         echo "  --admin-primary: {$primaryColor};";
@@ -80,21 +96,25 @@ class AdminThemeRenderer {
             return '';
         }
         
-        $bannerHeight = $this->themeModel->getThemeSetting('banner_height', 200);
+        $bannerHeight = max(80, min(1000, (int) $this->themeModel->getThemeSetting('banner_height', 200)));
         $animationEnabled = $this->themeModel->getThemeSetting('animation_enabled', true);
+        $safeContainerClass = htmlspecialchars((string) $containerClass, ENT_QUOTES, 'UTF-8');
         
-        $html = "<div class='{$containerClass}' style='height: {$bannerHeight}px; position: relative; overflow: hidden;'>";
+        $html = "<div class='{$safeContainerClass}' style='height: {$bannerHeight}px; position: relative; overflow: hidden;'>";
         $html .= "<div class='admin-banner-slider' id='adminBannerSlider'>";
         
         foreach ($banners as $index => $banner) {
             $isActive = $index === 0 ? 'active' : '';
-            $animationType = $banner['animation_type'] ?? 'fade';
-            $transitionDuration = $banner['transition_duration'] ?? 500;
+            $rawAnim = (string) ($banner['animation_type'] ?? 'fade');
+            $animationType = in_array($rawAnim, ['fade', 'slide', 'zoom'], true) ? $rawAnim : 'fade';
+            $transitionDuration = max(0, min(10000, (int) ($banner['transition_duration'] ?? 500)));
+            $rawImagePath = str_replace(["'", '"', '(', ')', "\r", "\n", ';', '<', '>'], '', ltrim((string) ($banner['image_path'] ?? ''), '/'));
+            $safeImageUrl = htmlspecialchars(BASE_URL . $rawImagePath, ENT_QUOTES, 'UTF-8');
             
             $html .= "<div class='admin-banner-slide {$isActive}' ";
             $html .= "data-animation='{$animationType}' ";
             $html .= "data-duration='{$transitionDuration}' ";
-            $html .= "style='background-image: url(" . BASE_URL . ltrim($banner['image_path'], '/') . "); ";
+            $html .= "style='background-image: url(\"{$safeImageUrl}\"); ";
             $html .= "background-size: cover; background-position: center; ";
             $html .= "position: absolute; top: 0; left: 0; width: 100%; height: 100%; ";
             
@@ -109,11 +129,13 @@ class AdminThemeRenderer {
             $html .= "'>";
             
             if (!empty($banner['title'])) {
+                $safeTitle = htmlspecialchars((string) $banner['title'], ENT_QUOTES, 'UTF-8');
                 $html .= "<div class='admin-banner-overlay'>";
                 $html .= "<div class='admin-banner-content'>";
-                $html .= "<h2 class='admin-banner-title'>{$banner['title']}</h2>";
+                $html .= "<h2 class='admin-banner-title'>{$safeTitle}</h2>";
                 if (!empty($banner['description'])) {
-                    $html .= "<p class='admin-banner-description'>{$banner['description']}</p>";
+                    $safeDescription = htmlspecialchars((string) $banner['description'], ENT_QUOTES, 'UTF-8');
+                    $html .= "<p class='admin-banner-description'>{$safeDescription}</p>";
                 }
                 $html .= "</div></div>";
             }

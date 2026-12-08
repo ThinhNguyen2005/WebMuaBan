@@ -1,49 +1,73 @@
-
 services:
   app:
     build: .
     container_name: webmuabandocu_app
     ports:
-      - "8080:80"
+      - "${APP_PORT:-8080}:80"
     volumes:
       - .:/var/www/html
+      - /var/www/html/vendor
     environment:
+      - APP_ENV=${APP_ENV:-development}
+      - APP_DEBUG=${APP_DEBUG:-false}
+      - APP_URL=${APP_URL:-http://localhost:8080/}
+      - TRUSTED_HOSTS=${TRUSTED_HOSTS:-localhost,127.0.0.1}
       - DB_HOST=db
-      - DB_NAME=muabandocu
-      - DB_USER=root
-      - DB_PASS=rootpassword
+      - DB_PORT=3306
+      - DB_NAME=${DB_NAME:-muabandocu}
+      - DB_USER=${DB_USER:-root}
+      - DB_PASS=${DB_PASS:-change_me_local_dev}
       - BASE_URL=/
+      - PAYMENT_ENABLE_COD=${PAYMENT_ENABLE_COD:-true}
+      - CRON_SECRET_KEY=${CRON_SECRET_KEY:-local_dev_cron_secret}
+      - VNPAY_TMN_CODE=${VNPAY_TMN_CODE:-}
+      - VNPAY_HASH_SECRET=${VNPAY_HASH_SECRET:-}
+      - VNPAY_URL=${VNPAY_URL:-https://sandbox.vnpayment.vn/paymentv2/vpcpay.html}
+      - FIREBASE_WEB_API_KEY=${FIREBASE_WEB_API_KEY:-}
     depends_on:
-      - db
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://127.0.0.1/health.php"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
     networks:
       - app-network
 
   db:
-    image: mysql:8.0
+    image: mysql:8.4
     container_name: webmuabandocu_db
-    restart: always
+    restart: unless-stopped
     environment:
-      MYSQL_DATABASE: muabandocu
-      MYSQL_ROOT_PASSWORD: rootpassword
+      MYSQL_DATABASE: ${DB_NAME:-muabandocu}
+      MYSQL_ROOT_PASSWORD: ${DB_PASS:-change_me_local_dev}
     ports:
-      - "3307:3306"
+      - "${DB_EXTERNAL_PORT:-3308}:3306"
     volumes:
       - db_data:/var/lib/mysql
-      - ./data/muabandocu.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./data/muabandocu.sql:/docker-entrypoint-initdb.d/01-muabandocu.sql:ro
+      - ./data/migrations/002_production_remediation.sql:/docker-entrypoint-initdb.d/02-production_remediation.sql:ro
+      - ./data/migrations/003_release_blocker_remediation.sql:/docker-entrypoint-initdb.d/03-release_blocker_remediation.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
     networks:
       - app-network
 
   phpmyadmin:
     image: phpmyadmin/phpmyadmin
     container_name: webmuabandocu_pma
-    links:
-      - db
+    depends_on:
+      db:
+        condition: service_healthy
     environment:
       PMA_HOST: db
-      PMA_ARBITRARY: 1
       PMA_ABSOLUTE_URI: http://localhost:8081/
     ports:
-      - "8081:80"
+      - "${PMA_PORT:-8081}:80"
     networks:
       - app-network
 

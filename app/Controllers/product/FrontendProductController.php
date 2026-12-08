@@ -6,6 +6,7 @@
 require_once __DIR__ . '/../../Models/product/ProductModel.php';
 require_once __DIR__ . '/../../Models/product/CategoryModel.php';
 require_once __DIR__ . '/../../Models/extra/Search.php';
+require_once __DIR__ . '/../../helpers.php';
 
 class FrontendProductController
 {
@@ -40,7 +41,7 @@ class FrontendProductController
         $min_price = isset($_GET['min_price']) ? (int) $_GET['min_price'] : 0;
         $max_price = isset($_GET['max_price']) ? (int) $_GET['max_price'] : 0;
         $sort_by = isset($_GET['sort']) ? trim($_GET['sort']) : 'newest';
-        $in_stock = isset($_GET['in_stock']) ? (bool) $_GET['in_stock'] : true;
+        $in_stock = isset($_GET['in_stock']) ? filter_var($_GET['in_stock'], FILTER_VALIDATE_BOOLEAN) : true;
 
         $products = [];
         $total_products = 0;
@@ -80,6 +81,10 @@ class FrontendProductController
             $where_conditions = ["p.status = 'active'"];
             $params = [];
 
+            if ($in_stock) {
+                $where_conditions[] = "p.stock_quantity > 0";
+            }
+
             if ($category) {
                 $where_conditions[] = "p.category_id = ?";
                 $params[] = $category;
@@ -110,28 +115,6 @@ class FrontendProductController
         }
 
         $total_pages = ceil($total_products / $per_page);
-
-        // Helper functions for View
-        if (!function_exists('formatPrice')) {
-            function formatPrice($price)
-            {
-                return number_format($price, 0, ',', '.') . ' ₫';
-            }
-        }
-
-        if (!function_exists('getConditionText')) {
-            function getConditionText($condition)
-            {
-                $conditions = [
-                    'new' => 'Mới',
-                    'like_new' => 'Như mới',
-                    'good' => 'Tốt',
-                    'fair' => 'Khá tốt',
-                    'poor' => 'Cần sửa chữa'
-                ];
-                return $conditions[$condition] ?? $condition;
-            }
-        }
 
         // Pass variables to view
         require __DIR__ . '/../../View/product/products.php';

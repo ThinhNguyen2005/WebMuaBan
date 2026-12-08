@@ -1,5 +1,5 @@
 <!-- Chat Trigger Button -->
-<button class="chat-trigger-btn" id="chat-trigger" onclick="toggle_chat_widget()">
+<button type="button" class="chat-trigger-btn" id="chat-trigger" onclick="toggle_chat_widget()" aria-label="Mở khung chat hỗ trợ">
     <i class="fa-solid fa-comment-dots"></i>
 </button>
 
@@ -8,7 +8,7 @@
         <div class="chat-title">
             <span class="status-dot"></span> 💬 Hỗ trợ trực tuyến
         </div>
-        <button id="close-chat-btn" class="close-btn" onclick="toggle_chat_widget()"><i class="fa-solid fa-xmark"></i></button>
+        <button type="button" id="close-chat-btn" class="close-btn" onclick="toggle_chat_widget()" aria-label="Đóng khung chat"><i class="fa-solid fa-xmark"></i></button>
     </div>
     <div class="chat-body" id="chat-body">
         <div class="chat-messages-container" id="ChatMessagesContainer">
@@ -19,7 +19,7 @@
         <div class="chat-input-area">
             <div class="input-wrapper">
                 <input type="text" id="chat-input" onkeydown="on_key_press(event)" placeholder="Nhập tin nhắn..." />
-                <button id="button-send-message" onclick="send_messages()"><i class="fa-solid fa-paper-plane"></i></button>
+                <button type="button" id="button-send-message" onclick="send_messages()" aria-label="Gửi tin nhắn"><i class="fa-solid fa-paper-plane"></i></button>
             </div>
         </div>
     </div>

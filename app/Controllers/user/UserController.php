@@ -183,6 +183,17 @@ class UserController
     public function getUsers($page = 1, $limit = 20, $search = '', $status = '') 
     {
         try {
+            $actorId = (int) ($_SESSION['user_id'] ?? 0);
+            if ($actorId <= 0) {
+                return ['success' => false, 'message' => 'Unauthorized'];
+            }
+            $actor = $this->db->queryOne("SELECT role, status FROM users WHERE id = ? LIMIT 1", [$actorId], false);
+            if (!$actor || $actor['role'] !== 'admin' || $actor['status'] !== 'active') {
+                return ['success' => false, 'message' => 'Forbidden: Admin access required'];
+            }
+
+            $page = max(1, (int) $page);
+            $limit = max(1, min(100, (int) $limit));
             $offset = ($page - 1) * $limit;
             $params = [];
             
@@ -201,25 +212,20 @@ class UserController
                 $params[] = $status;
             }
             
+            $countSql = str_replace("SELECT id, username, email, full_name, phone, status, created_at, last_login", "SELECT COUNT(*)", $sql);
+            $total = (int) $this->db->queryValue($countSql, $params, false);
+
             $sql .= " ORDER BY created_at DESC LIMIT ? OFFSET ?";
             $params = array_merge($params, [$limit, $offset]);
             
-            $stmt = $this->db->query($sql, $params);
-            
-            // Count total
-            $countSql = str_replace("SELECT id, username, email, full_name, phone, status, created_at, last_login", "SELECT COUNT(*)", $sql);
-            $countSql = str_replace("ORDER BY created_at DESC LIMIT ? OFFSET ?", "", $countSql);
-            $countParams = array_slice($params, 0, -2); // Remove limit and offset
-            
-            $countStmt = $this->db->query($countSql, $countParams);
-            $total = $countStmt->fetch()['COUNT(*)'];
+            $users = $this->db->query($sql, $params, false);
             
             return [
                 'success' => true,
-                'data' => $stmt->fetchAll(),
+                'data' => $users,
                 'pagination' => [
                     'current_page' => $page,
-                    'total_pages' => ceil($total / $limit),
+                    'total_pages' => (int) ceil($total / $limit),
                     'total_items' => $total,
                     'items_per_page' => $limit
                 ]
@@ -239,8 +245,23 @@ class UserController
      */
     public function updateUserStatus($user_id, $status) 
     {
-        $allowedStatuses = ['active', 'inactive', 'banned'];
-        if (!in_array($status, $allowedStatuses)) {
+        if (session_status() === PHP_SESSION_NONE) {
+            session_start();
+        }
+        $sessionUid = (int) ($_SESSION['user_id'] ?? 0);
+        if ($sessionUid <= 0) {
+            return ['success' => false, 'message' => 'Bạn không có quyền thực hiện thao tác này.'];
+        }
+        $pdo = $this->db->getConnection();
+        $chkAdmin = $pdo->prepare("SELECT role, status FROM users WHERE id = ? LIMIT 1");
+        $chkAdmin->execute([$sessionUid]);
+        $admRow = $chkAdmin->fetch(PDO::FETCH_ASSOC);
+        if (!$admRow || $admRow['role'] !== 'admin' || $admRow['status'] !== 'active') {
+            return ['success' => false, 'message' => 'Bạn không có quyền thực hiện thao tác này.'];
+        }
+
+        $allowedStatuses = ['active', 'inactive'];
+        if (!in_array($status, $allowedStatuses, true)) {
             return [
                 'success' => false,
                 'message' => 'Trạng thái không hợp lệ.'
@@ -249,7 +270,8 @@ class UserController
         
         try {
             $sql = "UPDATE users SET status = ?, updated_at = NOW() WHERE id = ?";
-            $stmt = $this->db->query($sql, [$status, $user_id]);
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([$status, (int) $user_id]);
             
             if ($stmt->rowCount() > 0) {
                 return [
@@ -384,30 +406,30 @@ class UserController
     private function checkRateLimit($action, $ip) 
     {
         try {
-            $key = "rate_limit_{$action}_{$ip}";
-            
-            // Check in database hoặc cache (Redis/Memcached)
-            // Tạm thời sử dụng database
+            $pdo = $this->db->getConnection();
+            $ipStr = (string) ($ip ?: 'unknown');
+
             $sql = "SELECT COUNT(*) as attempts FROM rate_limits 
                     WHERE action = ? AND ip_address = ? AND created_at > DATE_SUB(NOW(), INTERVAL 1 HOUR)";
-            $stmt = $this->db->query($sql, [$action, $ip]);
-            $result = $stmt->fetch();
+            $stmt = $pdo->prepare($sql);
+            $stmt->execute([$action, $ipStr]);
+            $result = $stmt->fetch(PDO::FETCH_ASSOC);
             
-            $maxAttempts = ($action === 'login') ? 5 : 3; // 5 login attempts, 3 register attempts per hour
+            $maxAttempts = ($action === 'login') ? 5 : 3;
             
-            if ($result['attempts'] >= $maxAttempts) {
+            if ((int) ($result['attempts'] ?? 0) >= $maxAttempts) {
                 return false;
             }
             
-            // Log attempt
-            $logSql = "INSERT INTO rate_limits (action, ip_address, created_at) VALUES (?, ?, NOW())";
-            $this->db->query($logSql, [$action, $ip]);
+            $logSql = "INSERT INTO rate_limits (action, identifier, ip_address, created_at) VALUES (?, ?, ?, NOW())";
+            $ins = $pdo->prepare($logSql);
+            $ins->execute([$action, $ipStr, $ipStr]);
             
             return true;
             
         } catch (Exception $e) {
             error_log("Rate limit check error: " . $e->getMessage());
-            return true; // Allow on error để không block user
+            return false; // Fail closed on rate limiter errors
         }
     }
 }

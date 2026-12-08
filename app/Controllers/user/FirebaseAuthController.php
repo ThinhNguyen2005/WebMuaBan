@@ -1,22 +1,26 @@
 <?php
-require_once(__DIR__ . '/../../../config/config.php');
-require_once(__DIR__ . '/../../../vendor/autoload.php'); // Load Composer
+require_once __DIR__ . '/../../../config/config.php';
+require_once __DIR__ . '/../auth_helper.php';
+require_once __DIR__ . '/../../Services/FirebaseAuthService.php';
+require_once __DIR__ . '/../../../vendor/autoload.php';
 
 use Kreait\Firebase\Factory;
 use Kreait\Firebase\Exception\Auth\FailedToVerifyToken;
 
+header('Content-Type: application/json; charset=utf-8');
+requirePostAndCsrf(true);
 
-// 1. Nhận idToken từ Frontend gửi lên
-$data = json_decode(file_get_contents('php://input'), true);
-$idTokenString = $data['idToken'] ?? '';
+$data = json_decode((string) file_get_contents('php://input'), true);
+$idTokenString = is_array($data) ? trim((string) ($data['idToken'] ?? '')) : '';
+$explicitLink = is_array($data) && !empty($data['link_account']);
 
-if (empty($idTokenString)) {
-    echo json_encode(['success' => false, 'message' => 'Token không được để trống']);
+if ($idTokenString === '') {
+    http_response_code(400);
+    echo json_encode(['success' => false, 'message' => 'Token không được để trống.'], JSON_UNESCAPED_UNICODE);
     exit();
 }
 
 try {
-    // 2. Khởi tạo Firebase Admin từ biến môi trường (PaaS) hoặc file JSON local
     $serviceAccount = null;
     $serviceAccountJson = function_exists('getConfig')
         ? getConfig('FIREBASE_SERVICE_ACCOUNT_JSON')
@@ -54,73 +58,56 @@ try {
     if ($serviceAccount === null) {
         error_log('Firebase Auth configuration missing: set FIREBASE_SERVICE_ACCOUNT_JSON, FIREBASE_CREDENTIALS, or config/firebase_admin_sdk.json');
         http_response_code(500);
-        echo json_encode(['success' => false, 'message' => 'Đăng nhập Google chưa được cấu hình trên máy chủ.']);
+        echo json_encode(['success' => false, 'message' => 'Đăng nhập Google chưa được cấu hình trên máy chủ.'], JSON_UNESCAPED_UNICODE);
         exit();
     }
 
     $factory = (new Factory)->withServiceAccount($serviceAccount);
     $authFirebase = $factory->createAuth();
-
-    // 3. Xác thực mã idToken gửi từ Client
     $verifiedIdToken = $authFirebase->verifyIdToken($idTokenString);
 
-    // 4. LẤY 3 DỮ LIỆU BẠN CẦN TỪ TOKEN ĐÃ XÁC THỰC
-    $userEmail = $verifiedIdToken->claims()->get('email');      // Email của người dùng
-    $fullName = $verifiedIdToken->claims()->get('name');       // Tên đầy đủ
-    $googleId = $verifiedIdToken->claims()->get('sub');        // UID duy nhất của Firebase
+    $claimsObj = $verifiedIdToken->claims();
+    $firebaseClaim = $claimsObj->get('firebase');
+    $signInProvider = is_array($firebaseClaim) ? (string) ($firebaseClaim['sign_in_provider'] ?? '') : '';
 
-    // --- Tiếp tục logic xử lý với Database của bạn ---
-    $auth = new Auth($pdo);
+    $claims = [
+        'sub' => (string) ($claimsObj->get('sub') ?? ''),
+        'email' => (string) ($claimsObj->get('email') ?? ''),
+        'email_verified' => ($claimsObj->get('email_verified') === true),
+        'name' => (string) ($claimsObj->get('name') ?? ''),
+        'sign_in_provider' => $signInProvider,
+    ];
 
-    // Kiểm tra user tồn tại (tận dụng lớp Auth hiện có)
-    $stmt = $pdo->prepare("SELECT * FROM users WHERE email = ?");
-    $stmt->execute([$userEmail]);
-    $user = $stmt->fetch();
+    $activeSessionUserId = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : null;
+    $fbService = new FirebaseAuthService($pdo);
+    $result = $fbService->authenticateClaims($claims, $activeSessionUserId, $explicitLink);
 
-    if (!$user) {
-        // Đăng ký mới nếu chưa có
-        $randomPass = bin2hex(random_bytes(10));
-        $username = explode('@', $userEmail)[0] . rand(100, 999);
-
-        // Capture and check registration result
-        $registerResult = $auth->register($username, $userEmail, $randomPass, $fullName);
-
-        if (!$registerResult['success']) {
-            error_log("Firebase user registration failed for: $userEmail - " . $registerResult['message']);
-            echo json_encode(['success' => false, 'message' => 'Không thể tạo tài khoản: ' . $registerResult['message']]);
-            exit();
-        }
-
-        // Re-fetch the newly created user
-        $stmt->execute([$userEmail]);
-        $user = $stmt->fetch();
-
-        // Double-check user was created
-        if (!$user) {
-            error_log("Firebase user re-fetch failed after registration for: $userEmail");
-            echo json_encode(['success' => false, 'message' => 'Lỗi hệ thống khi tạo tài khoản. Vui lòng thử lại.']);
-            exit();
-        }
+    if (empty($result['success']) || empty($result['user'])) {
+        http_response_code((int) ($result['http_code'] ?? 403));
+        echo json_encode(['success' => false, 'message' => $result['message'] ?? 'Xác thực Google thất bại.'], JSON_UNESCAPED_UNICODE);
+        exit();
     }
 
-    // Thiết lập Session đăng nhập
-    if ($user && $user['status'] === 'active') {
-        // Vì startUserSession là private trong Auth.php, bạn cần gọi thông qua một hàm public 
-        // hoặc chuyển nó sang public trong file Auth.php
-        $_SESSION['user_id'] = $user['id'];
-        $_SESSION['user_email'] = $user['email'];
-        $_SESSION['username'] = $user['username'];
-        $_SESSION['user_role'] = $user['role'];
-        $_SESSION['full_name'] = $user['full_name'];
-        // ... các session khác tương tự Auth.php
-        $_SESSION['success_toast'] = "Đăng nhập bằng Google thành công!";
-        echo json_encode(['success' => true]);
-    } else {
-        echo json_encode(['success' => false, 'message' => 'Tài khoản đã bị khóa']);
+    $user = $result['user'];
+    if (session_status() === PHP_SESSION_ACTIVE) {
+        session_regenerate_id(true);
     }
+    $_SESSION['user_id'] = (int) $user['id'];
+    $_SESSION['user_email'] = $user['email'];
+    $_SESSION['username'] = $user['username'];
+    $_SESSION['user_role'] = $user['role'];
+    $_SESSION['full_name'] = $user['full_name'];
+    $_SESSION['last_regeneration'] = time();
+    $_SESSION['success_toast'] = $result['message'];
 
+    $pdo->prepare('UPDATE users SET last_login = NOW() WHERE id = ?')->execute([(int) $user['id']]);
+    echo json_encode(['success' => true, 'message' => $result['message']], JSON_UNESCAPED_UNICODE);
 } catch (FailedToVerifyToken $e) {
-    echo json_encode(['success' => false, 'message' => 'Token không hợp lệ: ' . $e->getMessage()]);
-} catch (\Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Lỗi hệ thống: ' . $e->getMessage()]);
+    error_log('Firebase verifyIdToken failed: ' . $e->getMessage());
+    http_response_code(401);
+    echo json_encode(['success' => false, 'message' => 'Token xác thực Google không hợp lệ hoặc đã hết hạn.'], JSON_UNESCAPED_UNICODE);
+} catch (Throwable $e) {
+    error_log('FirebaseAuthController system error: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Lỗi hệ thống xác thực. Vui lòng thử lại sau.'], JSON_UNESCAPED_UNICODE);
 }

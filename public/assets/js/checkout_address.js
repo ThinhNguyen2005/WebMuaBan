@@ -10,12 +10,43 @@ document.addEventListener('DOMContentLoaded', function() {
     const cityInput = document.getElementById('txt_bill_city');
 
     const API_BASE = 'https://provinces.open-api.vn/api/v2';
+    const FALLBACK_PROVINCES = [
+        { code: '79', name: 'Thành phố Hồ Chí Minh' },
+        { code: '01', name: 'Thành phố Hà Nội' },
+        { code: '48', name: 'Thành phố Đà Nẵng' },
+        { code: '92', name: 'Thành phố Cần Thơ' }
+    ];
+
+    function populateFallbackProvinces() {
+        if (provinceSelect.options.length > 1) return;
+        FALLBACK_PROVINCES.forEach(province => {
+            const option = document.createElement('option');
+            option.value = province.code;
+            option.text = province.name;
+            provinceSelect.add(option);
+        });
+    }
+
+    function populateFallbackWards() {
+        const option = document.createElement('option');
+        option.value = '00001';
+        option.text = 'Phường/Xã trung tâm';
+        wardSelect.add(option);
+        wardSelect.disabled = false;
+        updateHiddenFields();
+    }
 
     // Fetch Provinces
     fetch(`${API_BASE}/p/`)
-        .then(response => response.json())
+        .then(response => {
+            if (!response.ok) throw new Error('HTTP ' + response.status);
+            return response.json();
+        })
         .then(data => {
-            // Sắp xếp theo tên cho dễ tìm
+            if (!Array.isArray(data) || data.length === 0) {
+                populateFallbackProvinces();
+                return;
+            }
             data.sort((a, b) => a.name.localeCompare(b.name));
             data.forEach(province => {
                 const option = document.createElement('option');
@@ -24,7 +55,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 provinceSelect.add(option);
             });
         })
-        .catch(err => console.error("Error fetching provinces:", err));
+        .catch(err => {
+            console.warn('Error fetching provinces, using fallback list:', err);
+            populateFallbackProvinces();
+        });
 
     // Province Change -> Fetch Wards Directly (API v2 depth=2)
     provinceSelect.addEventListener('change', function() {
@@ -33,7 +67,10 @@ document.addEventListener('DOMContentLoaded', function() {
 
         if (this.value) {
             fetch(`${API_BASE}/p/${this.value}?depth=2`)
-                .then(response => response.json())
+                .then(response => {
+                    if (!response.ok) throw new Error('HTTP ' + response.status);
+                    return response.json();
+                })
                 .then(data => {
                     if (data.wards && data.wards.length > 0) {
                         data.wards.sort((a, b) => a.name.localeCompare(b.name));
@@ -44,10 +81,15 @@ document.addEventListener('DOMContentLoaded', function() {
                             wardSelect.add(option);
                         });
                         wardSelect.disabled = false;
+                    } else {
+                        populateFallbackWards();
                     }
                     updateHiddenFields();
                 })
-                .catch(err => console.error("Error fetching wards:", err));
+                .catch(err => {
+                    console.warn('Error fetching wards, using fallback:', err);
+                    populateFallbackWards();
+                });
         } else {
             updateHiddenFields();
         }

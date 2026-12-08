@@ -27,15 +27,17 @@ class Autoloader
             'UserModel' => __DIR__ . '/../Models/user/UserModel.php',
             'CartModel' => __DIR__ . '/../Models/cart/CartModel.php',
             'ProductModel' => __DIR__ . '/../Models/product/ProductModel.php',
-            'ProductUserModel' => __DIR__ . '/../Models/product/ProductUserModel.php',
             'CategoryModel' => __DIR__ . '/../Models/product/CategoryModel.php',
             'OrderModel' => __DIR__ . '/../Models/order/OrderModel.php',
-            'CancelOrder' => __DIR__ . '/../Models/order/CancelOrder.php',
-            'ReOrder' => __DIR__ . '/../Models/order/ReOrder.php',
-            'AdminModel' => __DIR__ . '/../Models/admin/AdminModel.php',
-            'SellModel' => __DIR__ . '/../Models/sell/SellModel.php',
-            'ExtraModel' => __DIR__ . '/../Models/extra/ExtraModel.php',
             'Search' => __DIR__ . '/../Models/extra/Search.php',
+            'ThemeModel' => __DIR__ . '/../Models/admin/ThemeModel.php',
+            'NotificationModel' => __DIR__ . '/../Models/admin/NotificationModel.php',
+
+            // Services
+            'CheckoutOrderService' => __DIR__ . '/../Services/CheckoutOrderService.php',
+            'PaymentConfirmationService' => __DIR__ . '/../Services/PaymentConfirmationService.php',
+            'OrderLifecycleService' => __DIR__ . '/../Services/OrderLifecycleService.php',
+            'NotificationService' => __DIR__ . '/../Services/NotificationService.php',
             
             // Controllers
             'UserController' => __DIR__ . '/../Controllers/user/UserController.php',
@@ -58,6 +60,8 @@ class Autoloader
             
             // Core classes
             'Database' => __DIR__ . '/Database.php',
+            'PolicyMiddleware' => __DIR__ . '/PolicyMiddleware.php',
+            'Router' => __DIR__ . '/Router.php',
         ];
     }
     
@@ -76,6 +80,7 @@ class Autoloader
         $paths = [
             // Core
             __DIR__ . '/',
+            __DIR__ . '/../Services/',
             
             // Controllers và Models
             __DIR__ . '/../Controllers/',

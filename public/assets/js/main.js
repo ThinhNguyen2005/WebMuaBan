@@ -265,13 +265,13 @@ function createToastContainer() {
 function cancelOrder(orderId) {
     const base = window.baseUrl || '/';
     showConfirmDialog('Xác nhận hủy đơn', 'Bạn có chắc muốn hủy đơn hàng này?', function () {
-        fetch(base + 'modules/order/cancel_order.php', {
+        fetch(base + 'api/orders/cancel', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
+                'Content-Type': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest'
             },
-            body: `order_id=${orderId}`
+            body: JSON.stringify({ order_id: orderId })
         })
             .then(response => response.json())
             .then(data => {
@@ -293,13 +293,13 @@ function cancelOrder(orderId) {
 function reorder(orderId) {
     const base = window.baseUrl || '/';
     showConfirmDialog('Xác nhận mua lại', 'Bạn có muốn mua lại các sản phẩm trong đơn hàng này?', function () {
-        fetch(base + 'modules/order/reorder.php', {
+        fetch(base + 'api/orders/reorder', {
             method: 'POST',
             headers: {
-                'Content-Type': 'application/x-www-form-urlencoded',
+                'Content-Type': 'application/json',
                 'X-Requested-With': 'XMLHttpRequest'
             },
-            body: `order_id=${orderId}`
+            body: JSON.stringify({ order_id: orderId })
         })
             .then(response => response.json())
             .then(data => {

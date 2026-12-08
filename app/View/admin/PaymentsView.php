@@ -132,10 +132,15 @@ function renderOrderStatusBadge(?string $status): string {
     $status = strtolower((string)$status);
     $map = [
         'pending' => ['Chờ xử lý', 'bg-amber-50 text-amber-700 dark:bg-amber-500/10 dark:text-amber-300'],
+        'confirmed' => ['Đã xác nhận', 'bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300'],
+        'shipping' => ['Đang giao', 'bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300'],
+        'delivered' => ['Đã giao', 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'],
         'success' => ['Thành công', 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'],
         'completed' => ['Hoàn thành', 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'],
         'failed' => ['Thất bại', 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300'],
         'cancelled' => ['Đã hủy', 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'],
+        'expired' => ['Hết hạn giữ chỗ', 'bg-gray-100 text-gray-700 dark:bg-gray-800 dark:text-gray-300'],
+        'reconciliation_required' => ['Cần đối soát / hoàn tiền', 'bg-rose-100 text-rose-800 dark:bg-rose-500/20 dark:text-rose-300'],
     ];
     [$label, $classes] = $map[$status] ?? ['Không rõ', 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'];
     return '<span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-full ' . $classes . '">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</span>';
@@ -148,6 +153,7 @@ function renderPaymentStatusBadge(?string $status): string {
         'paid' => ['Đã thanh toán', 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'],
         'success' => ['Đã thanh toán', 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/10 dark:text-emerald-300'],
         'failed' => ['Thanh toán thất bại', 'bg-rose-50 text-rose-700 dark:bg-rose-500/10 dark:text-rose-300'],
+        'refunded' => ['Đã hoàn tiền', 'bg-sky-50 text-sky-700 dark:bg-sky-500/10 dark:text-sky-300'],
     ];
     [$label, $classes] = $map[$status] ?? ['Không rõ', 'bg-gray-100 text-gray-600 dark:bg-gray-800 dark:text-gray-300'];
     return '<span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-full ' . $classes . '">' . htmlspecialchars($label, ENT_QUOTES, 'UTF-8') . '</span>';

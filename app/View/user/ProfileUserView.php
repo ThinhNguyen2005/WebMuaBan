@@ -60,15 +60,21 @@ if (isset($pdo) && $pdo) {
     // 2. Fetch User Data (Cart & Notifications) if logged in
     if (isset($_SESSION['user_id'])) {
         try {
-            // Cart count
-            $stmt = $pdo->prepare("SELECT SUM(quantity) FROM cart WHERE user_id = ?");
-            $stmt->execute([$_SESSION['user_id']]);
+            // Cart count (carts + cart_items)
+            $stmt = $pdo->prepare(
+                "SELECT COALESCE(SUM(ci.quantity), 0)
+                 FROM carts c
+                 INNER JOIN cart_items ci ON ci.cart_id = c.id
+                 WHERE c.user_id = ?
+                   AND (ci.status IS NULL OR ci.status = 'active')
+                   AND COALESCE(ci.is_hidden, 0) = 0"
+            );
+            $stmt->execute([(int) $_SESSION['user_id']]);
             $cart_count = (int) $stmt->fetchColumn();
 
-            // Notifications
-            $stmt = $pdo->prepare("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0");
-            $stmt->execute([$_SESSION['user_id']]);
-            $unread_notifications = (int) $stmt->fetchColumn();
+            // Notifications (bao gồm broadcast qua notification_reads)
+            require_once __DIR__ . '/../../Services/NotificationService.php';
+            $unread_notifications = (new NotificationService($pdo))->countUnread((int) $_SESSION['user_id']);
         } catch (Exception $e) {
             error_log("Profile header user data load error: " . $e->getMessage());
         }
@@ -98,7 +104,7 @@ require_once __DIR__ . '/../../Components/header/Header.php';
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/index.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/footer.css">
     <!-- PROMAX UI CSS -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/profile-promax.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/profile-promax.css'), ENT_QUOTES, 'UTF-8'); ?>">
 
     <!-- Custom Fonts for Promax -->
     <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
@@ -243,7 +249,7 @@ require_once __DIR__ . '/../../Components/header/Header.php';
     <!-- Chat Widget - Add this to fix ChatMessagesContainer error -->
     <?php require_once __DIR__ . '/../../Components/ChatWidget.php'; ?>
 
-    <?php require_once __DIR__ . '/../Components/footer.php'; ?>
+    <?php require_once __DIR__ . '/../components/footer.php'; ?>
 </body>
 
 </html>

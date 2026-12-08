@@ -1,11 +1,9 @@
 <?php
 require_once __DIR__ . '/../../config/config.php';
+require_once APP_PATH . '/Controllers/auth_helper.php';
 
-// Chỉ cho phép admin truy cập khu vực này
-if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin') {
-    header('Location: ' . BASE_URL . 'app/View/user/login_admin.php');
-    exit;
-}
+// Xác thực admin trực tiếp từ CSDL thay vì tin cậy SESSION cũ
+requireAdmin();
 
 // Xác định trang hiện tại qua tham số ?page=
 $page = $_GET['page'] ?? 'dashboard';

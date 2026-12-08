@@ -2,8 +2,9 @@
 // modules/user/search_functions.php
 // Hàm tìm kiếm sản phẩm cho user
 
-require_once(__DIR__ . '/../../Models/extra/Search.php');
+require_once __DIR__ . '/../../Models/extra/Search.php';
 require_once __DIR__ . '/../../Core/Database.php';
+require_once __DIR__ . '/../../helpers.php';
 
 class ExtraController
 {
@@ -36,7 +37,7 @@ class ExtraController
         
         // Lọc theo tình trạng
         if (!empty($condition)) {
-            $where_conditions[] = "p.condition = ?";
+            $where_conditions[] = "p.condition_status = ?";
             $params[] = $condition;
         }
         
@@ -78,17 +79,17 @@ class ExtraController
                 break;
         }
         
+        $limitInt = max(1, min(100, (int) $limit));
+        $offsetInt = max(0, (int) $offset);
+
         $sql = "SELECT p.*, c.name as category_name, u.username as seller_name
                 FROM products p 
                 LEFT JOIN categories c ON p.category_id = c.id
                 LEFT JOIN users u ON p.user_id = u.id
                 WHERE $where_sql
                 ORDER BY $order_by
-                LIMIT ? OFFSET ?";
-        
-        $params[] = $limit;
-        $params[] = $offset;
-        
+                LIMIT {$limitInt} OFFSET {$offsetInt}";
+
         $stmt = $pdo->prepare($sql);
         $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -116,7 +117,7 @@ class ExtraController
         
         // Lọc theo tình trạng
         if (!empty($condition)) {
-            $where_conditions[] = "p.condition = ?";
+            $where_conditions[] = "p.condition_status = ?";
             $params[] = $condition;
         }
         
@@ -152,37 +153,36 @@ class ExtraController
      */
     // Trong file xử lý dữ liệu (ví dụ SearchModel hoặc ExtraController)
     public function getSearchSuggestions($pdo, $keyword, $limit = 10) {
-        // Câu lệnh SQL lấy tiêu đề và ảnh đại diện của sản phẩm
+        $limitInt = max(1, min(50, (int) $limit));
         $sql = "SELECT p.id, p.title, pi.image_path 
                 FROM products p 
                 LEFT JOIN product_images pi ON p.id = pi.product_id AND pi.is_primary = 1
                 WHERE p.title LIKE ? AND p.status = 'active'
                 ORDER BY p.created_at DESC
-                LIMIT $limit";
-        
+                LIMIT ?";
+
         $stmt = $pdo->prepare($sql);
-        $stmt->execute(["%$keyword%"]);
-        $results = $stmt->fetchAll(PDO::FETCH_ASSOC);
-        
-        // Debug: Log để kiểm tra
-        error_log("Search results: " . json_encode($results));
-        
-        return $results;
+        $stmt->bindValue(1, "%$keyword%", PDO::PARAM_STR);
+        $stmt->bindValue(2, $limitInt, PDO::PARAM_INT);
+        $stmt->execute();
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
     /**
      * Lấy các từ khóa phổ biến
      */
     function getPopularKeywords(PDO $pdo, $limit = 20) {
+        $limitInt = max(1, min(50, (int) $limit));
         $sql = "SELECT p.title, COUNT(*) as count
                 FROM products p
                 WHERE p.status = 'active' AND p.stock_quantity > 0
                 GROUP BY p.title
                 ORDER BY count DESC, p.title ASC
                 LIMIT ?";
-        
+
         $stmt = $pdo->prepare($sql);
-        $stmt->execute([$limit]);
+        $stmt->bindValue(1, $limitInt, PDO::PARAM_INT);
+        $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 
@@ -190,48 +190,4 @@ class ExtraController
 
     
 }
-
-// Utility functions
-if (!function_exists('formatPrice')) {
-    function formatPrice($price) {
-        return number_format($price, 0, ',', '.') . ' ₫';
-    }
-}
-
-if (!function_exists('getConditionText')) {
-    function getConditionText($condition) {
-        $conditions = [
-            'new' => 'Mới',
-            'like_new' => 'Như mới',
-            'good' => 'Tốt',
-            'fair' => 'Khá tốt',
-            'poor' => 'Cần sửa chữa'
-        ];
-        return $conditions[$condition] ?? $condition;
-    }
-}
-
-if (!function_exists('getStatusBadge')) {
-    function getStatusBadge($status) {
-        $badges = [
-            'pending' => 'status-pending',
-            'success' => 'status-confirmed',
-            'failed' => 'status-cancelled'
-        ];
-        return $badges[$status] ?? 'status-pending';
-    }
-}
-
-if (!function_exists('getStatusText')) {
-    function getStatusText($status) {
-        $statuses = [
-            'pending' => 'Chờ xử lý',
-            'success' => 'Thành công',
-            'failed' => 'Đã hủy'
-        ];
-        return $statuses[$status] ?? $status;
-    }
-}
-
-
 ?>

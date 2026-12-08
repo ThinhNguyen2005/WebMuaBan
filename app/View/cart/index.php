@@ -172,7 +172,7 @@ $discountAmount = 0;
 
                                                     <button
                                                         class="btn btn-link amazon-link p-0 text-decoration-none small btn-remove remove-item"
-                                                        data-product-id="<?= $item['product_id'] ?>" title="Xóa sản phẩm">
+                                                        data-product-id="<?= $item['product_id'] ?>" title="Xóa sản phẩm" aria-label="Xóa sản phẩm">
                                                         <i class="fas fa-trash-alt"></i>
                                                     </button>
 
@@ -257,7 +257,7 @@ $discountAmount = 0;
                                             <button
                                                 class="btn btn-primary text-white rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm"
                                                 style="width: 36px; height: 36px; min-width: 36px; min-height: 36px; border-radius: 50% !important;"
-                                                onclick="addToCart(<?= $suggestion['id'] ?>)" title="Thêm vào giỏ">
+                                                onclick="addToCart(<?= $suggestion['id'] ?>)" title="Thêm vào giỏ" aria-label="Thêm vào giỏ hàng">
                                                 <i class="fas fa-cart-plus" style="font-size: 14px;"></i>
                                             </button>
                                         </div>
@@ -273,19 +273,96 @@ $discountAmount = 0;
                                 gợi ý <i class="fas fa-angle-double-right"></i></a>
                         </div>
 
-                        <script>                        function addToCart(productId) {                             fetch('<?php echo BASE_URL; ?>app/Controllers/cart/CartController.php', {                                 method: 'POST',                                 headers: { 'Content-Type': 'application/x-www-form-urlencoded' },                                 body: `action=add&product_id=${productId}&quantity=1`                             })                                 .then(res => res.json())                                 .then(data => {                                     if (data.success) {                                         location.reload();                                     } else {                                         alert(data.message);                                     }                                 });                         }
-                                 // Checkbox Logic                         document.addEventListener('DOMContentLoaded', function () {                             const selectAll = document.getElementById('select-all-checkbox');                             const itemCheckboxes = document.querySelectorAll('.item-checkbox');                             const checkoutForm = document.getElementById('cart-checkout-form');                             const checkoutBtn = document.getElementById('btn-checkout');                             const selectedProductsInput = document.getElementById('selected-products-input');                             const selectedCountSpan = document.getElementById('selected-count');                             const totalAmountSpan = document.querySelector('.order-summary-container .text-danger.fs-4');                             const mobileTotalSpans = document.querySelectorAll('.total-amount-mobile');                             const mobileCountSpans = document.querySelectorAll('.selected-count-mobile');
-                                     function formatCurrency(amount) {                                 return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);                             }
-                                     function updateTotal() {                                 let total = 0;                                 let count = 0;                                 let selectedIds = [];
-                                         itemCheckboxes.forEach(cb => {                                     if (cb.checked) {                                         total += parseFloat(cb.dataset.price);                                         count++;                                         selectedIds.push(cb.value);                                     }                                 });
-                                         // Update Desktop                                 if (totalAmountSpan) totalAmountSpan.textContent = formatCurrency(total);                                 if (selectedCountSpan) selectedCountSpan.textContent = count;
-                                         // Update Mobile                                 mobileTotalSpans.forEach(el => el.textContent = formatCurrency(total));                                 mobileCountSpans.forEach(el => el.textContent = count);
-                                         if (selectedProductsInput) selectedProductsInput.value = selectedIds.join(',');
-                                         // Disable checkout if no items selected                                 if (checkoutBtn) checkoutBtn.disabled = count === 0;                                 const mobileBtn = document.getElementById('btn-checkout-mobile');                                 if (mobileBtn) mobileBtn.disabled = count === 0;                             }
-                                     if (selectAll) {                                 selectAll.addEventListener('change', function () {                                     itemCheckboxes.forEach(cb => cb.checked = this.checked);                                     updateTotal();                                 });                             }
-                                     itemCheckboxes.forEach(cb => {                                 cb.addEventListener('change', function () {                                     // Uncheck "Select All" if one is unchecked                                     if (!this.checked && selectAll) selectAll.checked = false;                                     // Check "Select All" if all are checked                                     if (this.checked && selectAll) {                                         const allChecked = Array.from(itemCheckboxes).every(c => c.checked);                                         if (allChecked) selectAll.checked = true;                                     }                                     updateTotal();                                 });                             });
-                                     // Initialize                             updateTotal();                         });
-                            </script>
+                        <script>
+                        function addToCart(productId) {
+                            const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+                            fetch('<?php echo BASE_URL; ?>app/Controllers/cart/CartController.php', {
+                                method: 'POST',
+                                headers: {
+                                    'Content-Type': 'application/x-www-form-urlencoded',
+                                    ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
+                                },
+                                body: `action=add&product_id=${encodeURIComponent(productId)}&quantity=1`
+                            })
+                                .then(res => res.json())
+                                .then(data => {
+                                    if (data.success) {
+                                        location.reload();
+                                    } else {
+                                        alert(data.message);
+                                    }
+                                });
+                        }
+
+                        // Checkbox Logic
+                        document.addEventListener('DOMContentLoaded', function () {
+                            const selectAll = document.getElementById('select-all-checkbox');
+                            const itemCheckboxes = document.querySelectorAll('.item-checkbox');
+                            const checkoutForm = document.getElementById('cart-checkout-form');
+                            const checkoutBtn = document.getElementById('btn-checkout');
+                            const selectedProductsInput = document.getElementById('selected-products-input');
+                            const selectedCountSpan = document.getElementById('selected-count');
+                            const totalAmountSpan = document.querySelector('.order-summary-container .text-danger.fs-4');
+                            const mobileTotalSpans = document.querySelectorAll('.total-amount-mobile');
+                            const mobileCountSpans = document.querySelectorAll('.selected-count-mobile');
+
+                            function formatCurrency(amount) {
+                                return new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
+                            }
+
+                            function updateTotal() {
+                                let total = 0;
+                                let count = 0;
+                                let selectedIds = [];
+
+                                itemCheckboxes.forEach(cb => {
+                                    if (cb.checked) {
+                                        total += parseFloat(cb.dataset.price);
+                                        count++;
+                                        selectedIds.push(cb.value);
+                                    }
+                                });
+
+                                // Update Desktop
+                                if (totalAmountSpan) totalAmountSpan.textContent = formatCurrency(total);
+                                if (selectedCountSpan) selectedCountSpan.textContent = count;
+
+                                // Update Mobile
+                                mobileTotalSpans.forEach(el => el.textContent = formatCurrency(total));
+                                mobileCountSpans.forEach(el => el.textContent = count);
+
+                                if (selectedProductsInput) selectedProductsInput.value = selectedIds.join(',');
+
+                                // Disable checkout if no items selected
+                                if (checkoutBtn) checkoutBtn.disabled = count === 0;
+                                const mobileBtn = document.getElementById('btn-checkout-mobile');
+                                if (mobileBtn) mobileBtn.disabled = count === 0;
+                            }
+
+                            if (selectAll) {
+                                selectAll.addEventListener('change', function () {
+                                    itemCheckboxes.forEach(cb => cb.checked = this.checked);
+                                    updateTotal();
+                                });
+                            }
+
+                            itemCheckboxes.forEach(cb => {
+                                cb.addEventListener('change', function () {
+                                    // Uncheck "Select All" if one is unchecked
+                                    if (!this.checked && selectAll) selectAll.checked = false;
+                                    // Check "Select All" if all are checked
+                                    if (this.checked && selectAll) {
+                                        const allChecked = Array.from(itemCheckboxes).every(c => c.checked);
+                                        if (allChecked) selectAll.checked = true;
+                                    }
+                                    updateTotal();
+                                });
+                            });
+
+                            // Initialize
+                            updateTotal();
+                        });
+                        </script>
 
                         </div>
                     </div>

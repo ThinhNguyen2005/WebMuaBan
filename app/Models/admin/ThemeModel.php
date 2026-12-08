@@ -397,7 +397,12 @@ class ThemeModel {
     }
 
     public function activatePreset($id) {
+        $startedTx = false;
         try {
+            if (!$this->pdo->inTransaction()) {
+                $this->pdo->beginTransaction();
+                $startedTx = true;
+            }
             // Deactivate all presets
             $this->pdo->exec("UPDATE theme_presets SET is_active = 0");
             
@@ -417,9 +422,15 @@ class ThemeModel {
                 $this->setThemeSetting('header_bg', $preset['header_bg'], 'color');
                 $this->setThemeSetting('active_preset_id', $id, 'text');
             }
-            
+
+            if ($startedTx) {
+                $this->pdo->commit();
+            }
             return true;
         } catch (PDOException $e) {
+            if ($startedTx && $this->pdo->inTransaction()) {
+                $this->pdo->rollBack();
+            }
             error_log("ThemeModel::activatePreset error: " . $e->getMessage());
             return false;
         }

@@ -52,7 +52,10 @@ async function loadProductDetail(productId) {
     `;
     
     try {
-        const response = await fetch(`${window.baseUrl || '/'}app/Models/admin/GetProductDetailAPI.php?id=${productId}`);
+        const baseUrl = window.baseUrl || window.BASE_URL || '/';
+        const response = await fetch(`${baseUrl}api/admin/products/detail?id=${encodeURIComponent(productId)}`, {
+            credentials: 'same-origin'
+        });
         const data = await response.json();
         
         if (data.success) {

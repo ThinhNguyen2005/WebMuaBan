@@ -161,13 +161,16 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                                         <div class="flex items-center justify-between">
                                             <div class="flex items-center gap-2 text-xs text-gray-500 dark:text-gray-400">
                                                 <span class="px-2 py-1 bg-gray-100 dark:bg-gray-700 rounded">
-                                                    <?= $template['code'] ?>
+                                                    <?= htmlspecialchars((string) ($template['code'] ?? ''), ENT_QUOTES, 'UTF-8') ?>
                                                 </span>
                                                 <span>•</span>
-                                                <span><?= $template['type'] ?></span>
+                                                <span><?= htmlspecialchars((string) ($template['type'] ?? ''), ENT_QUOTES, 'UTF-8') ?></span>
                                             </div>
-                                            <button onclick="editTemplate(<?= $template['id'] ?>, '<?= addslashes($template['title']) ?>', '<?= addslashes($template['message_template']) ?>')"
-                                                    class="px-3 py-1.5 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded-lg transition-colors text-xs font-medium flex items-center gap-1.5">
+                                            <button type="button"
+                                                    data-id="<?= (int) $template['id'] ?>"
+                                                    data-title="<?= htmlspecialchars((string) ($template['title'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                                    data-message="<?= htmlspecialchars((string) ($template['message_template'] ?? ''), ENT_QUOTES, 'UTF-8') ?>"
+                                                    class="edit-template-btn px-3 py-1.5 bg-blue-50 hover:bg-blue-100 dark:bg-blue-900/30 dark:hover:bg-blue-900/50 text-blue-700 dark:text-blue-300 rounded-lg transition-colors text-xs font-medium flex items-center gap-1.5">
                                                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>
                                                 </svg>
@@ -234,7 +237,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                                                     <div class="text-sm font-semibold text-gray-900 dark:text-white"><?= htmlspecialchars($notif['title'] ?? 'Thông báo hệ thống') ?></div>
                                                     <?php 
                                                     $message = htmlspecialchars($notif['message'] ?? $notif['content'] ?? '');
-                                                    $messageId = 'msg-' . $notif['id'];
+                                                    $messageId = 'msg-' . (int) $notif['id'];
                                                     ?>
                                                     <div id="<?= $messageId ?>" class="text-sm text-gray-500 dark:text-gray-400 mt-1 cursor-pointer group" 
                                                          onclick="toggleMessage('<?= $messageId ?>')"
@@ -481,8 +484,10 @@ async function triggerAction(action) {
     btn.disabled = true;
 
     try {
-        const response = await fetch('<?= BASE_URL ?>app/Controllers/admin/NotificationTemplateController.php?action=' + action, {
-            method: 'POST'
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const response = await fetch('<?= BASE_URL ?>app/Controllers/admin/NotificationTemplateController.php?action=' + encodeURIComponent(action), {
+            method: 'POST',
+            headers: csrfToken ? { 'X-CSRF-Token': csrfToken } : {}
         });
         const data = await response.json();
         alert(data.message);
@@ -494,6 +499,16 @@ async function triggerAction(action) {
         btn.disabled = false;
     }
 }
+
+document.addEventListener('click', (e) => {
+    const btn = e.target.closest('.edit-template-btn');
+    if (!btn) return;
+    editTemplate(
+        btn.dataset.id || '',
+        btn.dataset.title || '',
+        btn.dataset.message || ''
+    );
+});
 
 // Edit template function
 function editTemplate(id, title, message) {
@@ -521,6 +536,10 @@ async function saveTemplate() {
     formData.append('id', id);
     formData.append('title', title);
     formData.append('message_template', message);
+    const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+    if (csrfToken) {
+        formData.append('csrf_token', csrfToken);
+    }
     
     try {
         const response = await fetch('<?= BASE_URL ?>app/Controllers/admin/NotificationTemplateController.php?action=update', {

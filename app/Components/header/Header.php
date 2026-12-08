@@ -17,6 +17,9 @@ require_once __DIR__ . '/HeaderSimple.php';
  */
 function renderHeader($pdo, $categories = null, $cart_count = null, $unread_notifications = null)
 {
+    if (function_exists('csrfMetaTag')) {
+        echo csrfMetaTag();
+    }
     // Đảm bảo có kết nối PDO
     if (!$pdo) {
         global $pdo;
@@ -53,12 +56,19 @@ function renderHeader($pdo, $categories = null, $cart_count = null, $unread_noti
         }
     }
 
-    // Tự động load giả hàng nếu chưa có và user đã đăng nhập
+    // Tự động load giỏ hàng nếu chưa có và user đã đăng nhập
     if ($cart_count === null) {
         if (isset($_SESSION['user_id'])) {
             try {
-                $stmt = $pdo->prepare("SELECT SUM(quantity) FROM cart WHERE user_id = ?");
-                $stmt->execute([$_SESSION['user_id']]);
+                $stmt = $pdo->prepare(
+                    "SELECT COALESCE(SUM(ci.quantity), 0)
+                     FROM carts c
+                     INNER JOIN cart_items ci ON ci.cart_id = c.id
+                     WHERE c.user_id = ?
+                       AND (ci.status IS NULL OR ci.status = 'active')
+                       AND COALESCE(ci.is_hidden, 0) = 0"
+                );
+                $stmt->execute([(int) $_SESSION['user_id']]);
                 $cart_count = (int) $stmt->fetchColumn();
             } catch (Exception $e) {
                 $cart_count = 0;
@@ -68,14 +78,12 @@ function renderHeader($pdo, $categories = null, $cart_count = null, $unread_noti
         }
     }
 
-    // Tự động load thông báo nếu chưa có và user đã đăng nhập
+    // Tự động load thông báo nếu chưa có và user đã đăng nhập (bao gồm broadcast qua notification_reads)
     if ($unread_notifications === null) {
         if (isset($_SESSION['user_id'])) {
             try {
-                // Kiểm tra table notifications có tồn tại không trước khi query
-                $stmt = $pdo->prepare("SELECT COUNT(*) FROM notifications WHERE user_id = ? AND is_read = 0");
-                $stmt->execute([$_SESSION['user_id']]);
-                $unread_notifications = (int) $stmt->fetchColumn();
+                require_once __DIR__ . '/../../Services/NotificationService.php';
+                $unread_notifications = (new NotificationService($pdo))->countUnread((int) $_SESSION['user_id']);
             } catch (Exception $e) {
                 $unread_notifications = 0;
             }

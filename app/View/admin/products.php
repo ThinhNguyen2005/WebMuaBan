@@ -184,7 +184,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                                     <div class="flex items-center">
                                         <div
                                             class="flex-shrink-0 h-8 w-8 rounded-full bg-indigo-100 flex items-center justify-center text-indigo-600 font-bold text-xs">
-                                            <?= strtoupper(substr($product['username'], 0, 1)) ?>
+                                            <?= htmlspecialchars(strtoupper(substr((string) ($product['username'] ?? ''), 0, 1)), ENT_QUOTES, 'UTF-8') ?>
                                         </div>
                                         <div class="ml-3">
                                             <div class="text-sm font-medium text-gray-900 dark:text-white">
@@ -215,7 +215,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                                             <span>Chi tiết</span>
                                         </button>
 
-                                        <a href="<?= BASE_URL ?>app/Models/admin/AdminModelAPI.php?action=delete&id=<?= $product['id'] ?>"
+                                        <a href="<?= BASE_URL ?>api/admin/products/moderate?action=delete&id=<?= $product['id'] ?>"
                                             class="delete group relative inline-flex items-center justify-center w-8 h-8 text-gray-500 bg-gray-100 rounded-lg hover:bg-red-600 hover:text-white transition-all dark:bg-gray-800 dark:text-gray-400"
                                             title="Xóa">
                                             <i class="fas fa-trash text-[12px]"></i>
@@ -312,7 +312,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
         const modalBody = document.getElementById('modalProductBody');
 
         try {
-            const response = await fetch(`${window.BASE_URL}app/Models/admin/GetProductDetailAPI.php?id=${productId}`);
+            const response = await fetch(`${window.BASE_URL}api/admin/products/detail?id=${productId}`);
             const data = await response.json();
 
             if (data.success) {
@@ -337,7 +337,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                     </svg>
                 </div>
                 <div class="ml-3">
-                    <p class="text-sm text-red-700">${message}</p>
+                    <p class="text-sm text-red-700">${escapeHtml(message)}</p>
                 </div>
             </div>
         </div>
@@ -347,26 +347,30 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
     function renderProductDetail(product) {
         const modalBody = document.getElementById('modalProductBody');
         const images = product.images || [];
+        const safeProductId = encodeURIComponent(String(parseInt(product.id, 10) || 0));
 
         // Simple image gallery
         let imagesHTML = '';
         if (images.length > 0) {
+            const firstSrc = window.BASE_URL + 'public/' + String(images[0].image_path || '').replace(/^\/+/, '');
             imagesHTML = `
             <div class="mb-6 space-y-2">
                 <div class="aspect-w-16 aspect-h-9 bg-gray-100 rounded-lg overflow-hidden border border-gray-200 dark:border-gray-700">
-                    <img src="${window.BASE_URL}public/${images[0].image_path}" 
+                    <img src="${escapeHtml(firstSrc)}" 
                          class="object-contain w-full h-96" 
                          id="mainImage"
                          alt="Main product image">
                 </div>
                 ${images.length > 1 ? `
                     <div class="flex space-x-2 overflow-x-auto pb-2">
-                        ${images.map((img, index) => `
-                            <button onclick="document.getElementById('mainImage').src='${window.BASE_URL}public/${img.image_path}'" 
-                                    class="flex-shrink-0 w-20 h-20 rounded-md overflow-hidden border-2 border-transparent hover:border-indigo-500 focus:outline-none focus:border-indigo-500 transition-colors">
-                                <img src="${window.BASE_URL}public/${img.image_path}" class="w-full h-full object-cover" alt="Thumbnail">
-                            </button>
-                        `).join('')}
+                        ${images.map((img) => {
+                            const thumbSrc = window.BASE_URL + 'public/' + String(img.image_path || '').replace(/^\/+/, '');
+                            return `
+                            <button type="button" data-main-src="${escapeHtml(thumbSrc)}" 
+                                    class="product-thumb-btn flex-shrink-0 w-20 h-20 rounded-md overflow-hidden border-2 border-transparent hover:border-indigo-500 focus:outline-none focus:border-indigo-500 transition-colors">
+                                <img src="${escapeHtml(thumbSrc)}" class="w-full h-full object-cover" alt="Thumbnail">
+                            </button>`;
+                        }).join('')}
                     </div>
                 ` : ''}
             </div>
@@ -425,12 +429,12 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                 <!-- Actions -->
                 <div class="flex flex-col sm:flex-row gap-3 pt-6 border-t border-gray-200 dark:border-gray-700">
                     ${product.status === 'pending' ? `
-                        <a href="${window.BASE_URL}app/Models/admin/AdminModelAPI.php?action=approve&id=${product.id}" 
+                        <a href="${window.BASE_URL}api/admin/products/moderate?action=approve&id=${safeProductId}" 
                            class="action-btn flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-green-500">
                             <svg class="mr-2 -ml-1 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/></svg>
                             Duyệt sản phẩm
                         </a>
-                        <a href="${window.BASE_URL}app/Models/admin/AdminModelAPI.php?action=reject&id=${product.id}" 
+                        <a href="${window.BASE_URL}api/admin/products/moderate?action=reject&id=${safeProductId}" 
                            class="action-btn flex-1 inline-flex justify-center items-center px-4 py-2 border border-transparent text-sm font-medium rounded-lg shadow-sm text-white bg-red-600 hover:bg-red-700 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-red-500">
                             <svg class="mr-2 -ml-1 h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
                             Từ chối
@@ -446,6 +450,14 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
             </div>
         </div>
     `;
+        modalBody.querySelectorAll('.product-thumb-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const mainImg = document.getElementById('mainImage');
+                if (mainImg && btn.dataset.mainSrc) {
+                    mainImg.src = btn.dataset.mainSrc;
+                }
+            });
+        });
     }
 
     // Helper functions
@@ -479,6 +491,6 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
     }
 </script>
 <script src="<?= BASE_URL ?>public/assets/js/main.js"></script>
-<script src="<?= BASE_URL ?>public/assets/js/admin_Product.js?v=<?= time() ?>"></script>
+<script src="<?= htmlspecialchars(assetUrl('assets/js/admin_Product.js'), ENT_QUOTES, 'UTF-8') ?>"></script>
 
 <?php include APP_PATH . '/View/admin/layouts/AdminFooter.php'; ?>

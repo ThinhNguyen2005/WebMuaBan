@@ -1,55 +1,50 @@
 <?php
 require_once '../../../config/config.php';
+require_once '../../Controllers/auth_helper.php';
+require_once '../../helpers.php';
 
-// Check if request is POST
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
     exit("Method Not Allowed");
 }
 
-$user_id = $_POST['user_id'] ?? null;
-
-if (!$user_id) {
-    echo "Thiếu User ID";
-    exit;
+if (!isLoggedIn() || empty($_SESSION['user_id'])) {
+    http_response_code(401);
+    exit("Bạn cần đăng nhập để cập nhật hồ sơ");
 }
+
+requirePostAndCsrf(false);
+
+$user_id = (int) $_SESSION['user_id'];
 
 // 1. Handle Text Data
-$username = $_POST['user_name'] ?? '';
-$full_name = $_POST['user_full_name'] ?? '';
-$email = $_POST['user_email'] ?? '';
-$phone = $_POST['user_phone'] ?? '';
-$address = $_POST['user_address'] ?? '';
+$username = trim((string) ($_POST['user_name'] ?? ''));
+$full_name = trim((string) ($_POST['user_full_name'] ?? ''));
+$email = trim((string) ($_POST['user_email'] ?? ''));
+$phone = trim((string) ($_POST['user_phone'] ?? ''));
+$address = trim((string) ($_POST['user_address'] ?? ''));
 
-// 2. Handle Avatar Upload
+if ($username === '' || $full_name === '' || !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+    http_response_code(400);
+    exit("Thông tin hồ sơ không hợp lệ");
+}
+
+// 2. Handle Avatar Upload securely
 $avatarPath = null;
-if (isset($_FILES['avatar']) && $_FILES['avatar']['error'] === UPLOAD_ERR_OK) {
-    $uploadDir = __DIR__ . '/../../../public/assets/uploads/avatars/';
-
-    // Create directory if not exists
-    if (!file_exists($uploadDir)) {
-        mkdir($uploadDir, 0777, true);
-    }
-
-    $fileTmpPath = $_FILES['avatar']['tmp_name'];
-    $fileName = $_FILES['avatar']['name'];
-    $fileSize = $_FILES['avatar']['size'];
-    $fileType = $_FILES['avatar']['type'];
-
-    // Generate unique name
-    $newFileName = 'avatar_' . $user_id . '_' . time() . '.' . pathinfo($fileName, PATHINFO_EXTENSION);
-    $dest_path = $uploadDir . $newFileName;
-
-    if (move_uploaded_file($fileTmpPath, $dest_path)) {
-        // DB Path (Relative for frontend)
-        $avatarPath = BASE_URL . 'public/assets/uploads/avatars/' . $newFileName;
-    } else {
-        echo "Lỗi upload ảnh";
-        exit;
+if (isset($_FILES['avatar']) && ($_FILES['avatar']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+    try {
+        $stored = saveUploadedImage($_FILES['avatar'], 'public/assets/uploads/avatars', [
+            'prefix' => 'avatar_' . $user_id . '_',
+        ]);
+        $avatarPath = BASE_URL . $stored['relative_path'];
+    } catch (Throwable $e) {
+        error_log('ProfileUserController avatar upload error: ' . $e->getMessage());
+        http_response_code(400);
+        exit('Ảnh đại diện không hợp lệ hoặc vượt quá dung lượng cho phép');
     }
 }
 
-// 3. Prepare SQL
+// 3. Prepare SQL (strictly scoped to authenticated session user)
 $sql = "UPDATE users SET 
     username = ?, 
     full_name = ?, 
@@ -59,7 +54,6 @@ $sql = "UPDATE users SET
 
 $params = [$username, $full_name, $email, $phone, $address];
 
-// If avatar was uploaded, update that column too
 if ($avatarPath) {
     $sql .= ", avatar = ?";
     $params[] = $avatarPath;
@@ -72,8 +66,7 @@ try {
     $stmt = $pdo->prepare($sql);
     $stmt->execute($params);
 
-    // 4. Update Session
-    $_SESSION['user_name'] = $username; // Although usually username is fixed
+    $_SESSION['user_name'] = $username;
     $_SESSION['user_full_name'] = $full_name;
     $_SESSION['user_email'] = $email;
     $_SESSION['user_phone'] = $phone;
@@ -85,6 +78,8 @@ try {
 
     echo "success";
 } catch (PDOException $e) {
-    echo "Lỗi database: " . $e->getMessage();
+    error_log("Profile update error for user {$user_id}: " . $e->getMessage());
+    http_response_code(500);
+    echo "Lỗi cập nhật hồ sơ, vui lòng thử lại sau.";
 }
 ?>

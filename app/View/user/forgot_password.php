@@ -2,11 +2,12 @@
 // Trang yêu cầu reset mật khẩu
 $config_path = __DIR__ . '/../../../config/config.php';
 require_once($config_path);
+require_once(__DIR__ . '/../../Controllers/auth_helper.php');
 require_once(__DIR__ . '/../../Controllers/user/PasswordResetController.php');
 
 // Nếu đã đăng nhập thì chuyển về trang chủ
 if (isset($_SESSION['user_id'])) {
-    header('Location: ' . BASE_URL . 'app/View/Home.php');
+    header('Location: ' . BASE_URL . 'public/index.php');
     exit();
 }
 
@@ -16,16 +17,11 @@ $error_message = '';
 
 // Xử lý form submit
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    requirePostAndCsrf(false);
     $result = $controller->requestReset($_POST);
     
     if ($result['success']) {
         $success_message = $result['message'];
-        // Trong môi trường development, hiển thị link reset
-        if (isset($result['token'])) {
-            $reset_link = BASE_URL . "app/View/user/reset_password.php?token=" . $result['token'];
-            $success_message .= "<br><br><strong>Link reset mật khẩu (chỉ dành cho test):</strong><br>";
-            $success_message .= "<a href='$reset_link' class='btn btn-sm btn-outline-primary mt-2'>Đặt lại mật khẩu</a>";
-        }
     } else {
         $error_message = $result['message'];
     }
@@ -35,6 +31,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Quên mật khẩu - Cửa Hàng Đồ Cũ</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -192,7 +189,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         <?php if ($success_message): ?>
             <div class="success-message">
                 <i class="fas fa-check-circle me-2"></i>
-                <?php echo $success_message; ?>
+                <?php echo htmlspecialchars($success_message, ENT_QUOTES, 'UTF-8'); ?>
             </div>
         <?php endif; ?>
         
@@ -205,6 +202,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         
         <?php if (!$success_message): ?>
         <form method="POST" id="forgotPasswordForm">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken(), ENT_QUOTES, 'UTF-8'); ?>">
             <div class="mb-3">
                 <label for="email" class="form-label">Email đăng ký</label>
                 <div class="input-group">

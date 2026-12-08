@@ -109,7 +109,7 @@ class CartModel
      */
     public function findProductById(int $product_id)
     {
-        $stmt = $this->pdo->prepare("SELECT id, title, price, status, stock_quantity, condition_status FROM products WHERE id = ?");
+        $stmt = $this->pdo->prepare("SELECT id, user_id, title, price, status, stock_quantity, condition_status FROM products WHERE id = ?");
         $stmt->execute([$product_id]);
         return $stmt->fetch(PDO::FETCH_ASSOC);
     }

@@ -7,6 +7,7 @@ class CartCountManager {
         this.intervalId = null;
         this.lastCount = 0;
         this.isUserLoggedIn = false;
+        this.isFetching = false;
         
         this.init();
     }
@@ -23,11 +24,16 @@ class CartCountManager {
     }
 
     startPeriodicUpdate() {
-        // Update immediately
-        this.updateCartCount();
+        this.stopPeriodicUpdate();
+        if (!document.hidden && document.visibilityState === 'visible') {
+            this.updateCartCount();
+        }
         
-        // Then update periodically
+        // Then update periodically only while page is visible
         this.intervalId = setInterval(() => {
+            if (document.hidden || document.visibilityState !== 'visible') {
+                return;
+            }
             this.updateCartCount();
         }, this.updateInterval);
     }
@@ -40,6 +46,10 @@ class CartCountManager {
     }
 
     async updateCartCount() {
+        if (this.isFetching || document.hidden || document.visibilityState !== 'visible') {
+            return;
+        }
+        this.isFetching = true;
         try {
             const response = await fetch(this.apiUrl, {
                 method: 'GET',
@@ -61,6 +71,8 @@ class CartCountManager {
             }
         } catch (error) {
             console.error('Error updating cart count:', error);
+        } finally {
+            this.isFetching = false;
         }
     }
 

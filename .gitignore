@@ -30,9 +30,12 @@
 Thumbs.db
 desktop.ini
 .agent
-# Upload files (nếu có)
+# Upload files (chỉ track .gitkeep và .htaccess chống RCE; ignore toàn bộ file runtime)
 /public/uploads/*
 !/public/uploads/.gitkeep
+!/public/uploads/.htaccess
+/public/assets/uploads/*
+!/public/assets/uploads/.htaccess
 
 # Docker volumes (nếu có lưu trong source)
 # mysql_data/
@@ -44,3 +47,4 @@ config/firebase_admin_sdk.json
 .agent/
 .gemini/
 .antigravity/
+.agents/remediation/.runtime/

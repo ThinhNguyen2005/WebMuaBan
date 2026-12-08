@@ -1,3 +1,5 @@
+let isAdminChatInFlight = false;
+
 function jump_to_bottom() {
     const chatBox = document.getElementById("chatBox");
     if (chatBox) {
@@ -39,21 +41,25 @@ function open_box_chat() {
             const username = this.getAttribute('data-username');
             const avatar = this.querySelector('.w-11').textContent;
             const fullName = this.querySelector('.font-semibold').textContent;
-            
-            chatHeader.innerHTML = `
-                <div class="w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold text-sm">
-                    ${avatar}
-                </div>
-                <div class="flex-1">
-                    <h2 class="text-sm font-bold text-gray-900 dark:text-white">
-                        ${fullName}
-                    </h2>
-                    <p class="text-xs text-green-600 dark:text-green-400 flex items-center gap-1">
-                        <span class="w-2 h-2 bg-green-500 rounded-full"></span>
-                        Đang hoạt động
-                    </p>
-                </div>
-            `;
+
+            chatHeader.innerHTML = '';
+            const avatarEl = document.createElement('div');
+            avatarEl.className = 'w-10 h-10 rounded-full bg-gray-600 flex items-center justify-center text-white font-semibold text-sm';
+            avatarEl.textContent = (avatar || '').trim();
+
+            const infoEl = document.createElement('div');
+            infoEl.className = 'flex-1';
+            const headingEl = document.createElement('h2');
+            headingEl.className = 'text-sm font-bold text-gray-900 dark:text-white';
+            headingEl.textContent = (fullName || '').trim();
+            const statusEl = document.createElement('p');
+            statusEl.className = 'text-xs text-green-600 dark:text-green-400 flex items-center gap-1';
+            statusEl.innerHTML = '<span class="w-2 h-2 bg-green-500 rounded-full"></span>Đang hoạt động';
+
+            infoEl.appendChild(headingEl);
+            infoEl.appendChild(statusEl);
+            chatHeader.appendChild(avatarEl);
+            chatHeader.appendChild(infoEl);
             
             // Reset scroll state khi chọn user mới
             can_jump_bottom = true;
@@ -151,7 +157,8 @@ function showToast(message, type) {
 }
 
 function load_messages() {
-    if (!userId) return;
+    if (!userId || isAdminChatInFlight) return;
+    isAdminChatInFlight = true;
     
     // Lưu trạng thái scroll trước khi load
     const chatBox = document.getElementById("chatBox");
@@ -160,15 +167,12 @@ function load_messages() {
     const base = window.baseUrl || '/';
     fetch(base + "app/Controllers/message/GetMessagesController.php", {
         method: "POST",
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: "user_id=" + userId + "&role=admin"
+        body: new URLSearchParams({ user_id: userId, role: 'admin' })
     })
         .then(response => response.json())
         .then(data => {
             const messagesBox = document.getElementById("messagesBox");
-            messagesBox.innerHTML = ''; // Clear previous messages
+            messagesBox.replaceChildren();
             
             if (data.length === 0) {
                 messagesBox.innerHTML = `
@@ -204,7 +208,8 @@ function load_messages() {
                         actionButtons = `
                             <div class="absolute right-0 top-0 opacity-0 group-hover:opacity-100 transition-opacity bg-white dark:bg-gray-800 rounded-lg shadow-lg border border-gray-200 dark:border-gray-700 p-1 flex gap-1 z-10">
                                 <button 
-                                    onclick="editMessage(${message.id}, '${escapeHtml(message.content).replace(/'/g, "\\'")}', this.closest('[data-message-id]'))"
+                                    type="button"
+                                    data-action="edit-msg"
                                     class="p-1.5 text-blue-600 hover:bg-blue-50 dark:hover:bg-blue-900/20 rounded transition-colors"
                                     title="Sửa"
                                 >
@@ -213,7 +218,8 @@ function load_messages() {
                                     </svg>
                                 </button>
                                 <button 
-                                    onclick="deleteMessage(${message.id}, this.closest('[data-message-id]'))"
+                                    type="button"
+                                    data-action="delete-msg"
                                     class="p-1.5 text-red-600 hover:bg-red-50 dark:hover:bg-red-900/20 rounded transition-colors"
                                     title="Xóa"
                                 >
@@ -231,12 +237,22 @@ function load_messages() {
                             <div class="px-4 py-2.5 rounded-2xl rounded-br-sm bg-blue-600 shadow-sm">
                                 <p class="text-sm text-white leading-relaxed">${escapeHtml(message.content)}</p>
                             </div>
-                            <span class="text-[10px] text-gray-400 mt-1">${time}</span>
+                            <span class="text-[10px] text-gray-400 mt-1">${escapeHtml(time)}</span>
                         </div>
                         <div class="w-8 h-8 rounded-full bg-blue-600 flex items-center justify-center text-white font-semibold text-xs flex-shrink-0">
                             A
                         </div>
                     `;
+                    if (canEdit) {
+                        const editBtn = messageElement.querySelector('[data-action="edit-msg"]');
+                        const deleteBtn = messageElement.querySelector('[data-action="delete-msg"]');
+                        if (editBtn) {
+                            editBtn.addEventListener('click', () => editMessage(message.id, message.content, messageElement));
+                        }
+                        if (deleteBtn) {
+                            deleteBtn.addEventListener('click', () => deleteMessage(message.id, messageElement));
+                        }
+                    }
                 } else {
                     // Tin nhắn của user - bên trái, màu xám
                     messageElement.className = 'flex items-end gap-2';
@@ -264,6 +280,9 @@ function load_messages() {
         })
         .catch(err => {
             console.error('Error loading messages:', err);
+        })
+        .finally(() => {
+            isAdminChatInFlight = false;
         });
 }
 
@@ -284,8 +303,7 @@ function send_messages() {
     const base = window.baseUrl || '/';
     fetch(base + "app/Controllers/message/SendMessageController.php", {
         method: "POST",
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: "content=" + encodeURIComponent(content) + "&role=admin" + "&box_chat_id=" + userId
+        body: new URLSearchParams({ content: content, role: 'admin', box_chat_id: userId })
     }).then(res => res.text())
         .then(data => {
             if (data === 'success') {
@@ -320,10 +338,19 @@ document.addEventListener('DOMContentLoaded', () => {
     input.addEventListener('input', updateState);
 });
 
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && document.visibilityState === 'visible' && typeof userId !== 'undefined' && userId) {
+        load_messages();
+    }
+});
+
 window.onload = function () {
     open_box_chat();
     add_scroll_event_to_container();
     setInterval(() => {
+        if (document.hidden || document.visibilityState !== 'visible') {
+            return;
+        }
         if (userId) {
             load_messages();
             // Chỉ auto-scroll nếu user đang ở bottom

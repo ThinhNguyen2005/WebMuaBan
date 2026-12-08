@@ -17,7 +17,7 @@ if (!isset($_SESSION['user_id'])) {
 $user_id = $_SESSION['user_id'];
 
 // Get Filter & Pagination Params
-$page = isset($_GET['page']) ? (int) $_GET['page'] : 1;
+$page = isset($_GET['page']) ? max(1, (int) $_GET['page']) : 1;
 $limit = 6;
 $status_filter = isset($_GET['status']) ? $_GET['status'] : 'all';
 $sort_order = isset($_GET['sort']) ? $_GET['sort'] : 'newest';
@@ -40,8 +40,8 @@ $total_pages = ceil($total_products / $limit);
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <!-- Custom CSS -->
-    <link href="../../../public/assets/css/footer.css" rel="stylesheet">
-    <link href="../../../public/assets/css/my-products.css" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>public/assets/css/footer.css" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>public/assets/css/my-products.css" rel="stylesheet">
 
     <!-- Scripts (Moved to head for stability) -->
     <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
@@ -415,7 +415,7 @@ $total_pages = ceil($total_products / $limit);
     </div>
 
     <!-- Scripts -->
-    <script src="../../../public/assets/js/my_products.js"></script>
+    <script src="<?php echo BASE_URL; ?>public/assets/js/my_products.js"></script>
     <!-- Footer -->
     <div class="footer-wrapper">
         <?php footer(); ?>

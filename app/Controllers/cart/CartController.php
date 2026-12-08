@@ -63,10 +63,16 @@ class CartController
         $user_id = $this->ensureUserIsLoggedIn();
 
         try {
+            if (!$this->pdo->inTransaction()) {
+                require_once __DIR__ . '/../../Services/OrderLifecycleService.php';
+                (new OrderLifecycleService($this->pdo))->expireStaleReservations([(int) $product_id]);
+            }
             $product = $this->cartModel->findProductById($product_id);
 
             if (!$product)
                 throw new \Exception("Sản phẩm không tồn tại.");
+            if ((int) ($product['user_id'] ?? 0) === (int) $user_id)
+                throw new \Exception("Bạn không thể thêm sản phẩm của chính mình vào giỏ hàng.");
             if ($product['status'] != 'active')
                 throw new \Exception("Sản phẩm không còn được bán.");
 
@@ -185,6 +191,12 @@ class CartController
         if (!$product) {
             throw new \Exception("Sản phẩm không tồn tại.");
         }
+        if ((int) ($product['user_id'] ?? 0) === (int) $user_id) {
+            throw new \Exception("Bạn không thể mua sản phẩm của chính mình.");
+        }
+        if ($product['status'] !== 'active') {
+            throw new \Exception("Sản phẩm hiện không còn được bán.");
+        }
 
         if ($product['stock_quantity'] < $quantity) {
             $message = "Số lượng cập nhật vượt quá số lượng tồn kho. ";
@@ -225,36 +237,42 @@ class CartController
         $user_id = $this->ensureUserIsLoggedIn();
         $code = strtoupper(trim($code));
 
-        // Use PHP's time which honors date_default_timezone_set('Asia/Ho_Chi_Minh')
         $now = date('Y-m-d H:i:s');
-        $stmt = $this->pdo->prepare("SELECT * FROM coupons WHERE code = ? AND status = 1 AND (start_date IS NULL OR start_date <= ?) AND (end_date IS NULL OR end_date >= ?)");
+        $stmt = $this->pdo->prepare("SELECT * FROM coupons WHERE code = ? AND status = 1 AND (start_date IS NULL OR start_date <= ?) AND (end_date IS NULL OR end_date >= ?) AND (usage_limit = 0 OR used_count < usage_limit)");
         $stmt->execute([$code, $now, $now]);
         $coupon = $stmt->fetch(PDO::FETCH_ASSOC);
 
         if (!$coupon) {
-            throw new \Exception("Mã giảm giá không hợp lệ hoặc đã hết hạn.");
+            throw new \Exception("Mã giảm giá không hợp lệ hoặc đã hết lượt sử dụng.");
         }
 
         // --- UPDATE: Kiểm tra xem user đang checkout items nào (Selected hay All) ---
         $cartTotal = 0;
-        $mode = 'ALL';
         if (isset($_SESSION['checkout_selected_ids']) && !empty($_SESSION['checkout_selected_ids'])) {
             // Trường hợp Selective Checkout
-            $mode = 'SELECTED (' . $_SESSION['checkout_selected_ids'] . ')';
             $selected_ids = array_map('intval', explode(',', $_SESSION['checkout_selected_ids']));
             $selectedItems = $this->cartModel->getItemsByUserIdAndProductIds($user_id, $selected_ids);
 
-            // Tính tổng tiền thủ công cho các items đã chọn
+            // Tính tổng tiền thủ công dựa trên giá live (ưu tiên current_price)
             $cartTotal = array_reduce($selectedItems, function ($sum, $item) {
-                return $sum + ($item['quantity'] * $item['added_price']);
+                $unitPrice = (float) ($item['current_price'] ?? $item['added_price'] ?? 0);
+                return $sum + ($item['quantity'] * $unitPrice);
             }, 0);
         } else {
             // Trường hợp Checkout All (Mặc định)
-            $cartTotal = $this->getCartTotal();
+            $allItems = $this->getCartItems();
+            $cartTotal = array_reduce($allItems, function ($sum, $item) {
+                $unitPrice = (float) ($item['current_price'] ?? $item['added_price'] ?? 0);
+                return $sum + ($item['quantity'] * $unitPrice);
+            }, 0);
         }
 
-        $logMsg = "CouponDebug: User $user_id apply code $code. Mode: $mode. CartTotal: $cartTotal. MinOrder: {$coupon['min_order_value']}\n";
-        file_put_contents(__DIR__ . '/../../../debug_log.txt', $logMsg, FILE_APPEND);
+        // Kiểm tra xem user đã dùng coupon này cho đơn hàng hợp lệ trước đó chưa
+        $usedStmt = $this->pdo->prepare("SELECT COUNT(*) FROM orders WHERE buyer_id = ? AND coupon_id = ? AND status NOT IN ('cancelled','failed')");
+        $usedStmt->execute([$user_id, (int) $coupon['id']]);
+        if ((int) $usedStmt->fetchColumn() > 0) {
+            throw new \Exception("Bạn đã sử dụng mã giảm giá này cho một đơn hàng trước đó.");
+        }
 
         // --------------------------------------------------------------------------
 
@@ -281,120 +299,123 @@ class CartController
         unset($_SESSION['applied_coupon']);
         return true;
     }
+    public static function handleHttpRequest(PDO $pdo): void
+    {
+        require_once __DIR__ . '/../../Models/cart/CartModel.php';
+        require_once __DIR__ . '/../auth_helper.php';
+        header('Content-Type: application/json; charset=utf-8');
+
+        $cartController = new CartController($pdo);
+        $action = $_POST['action'] ?? $_GET['action'] ?? '';
+        if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST' || in_array($action, ['add', 'update', 'remove', 'clear', 'apply_coupon', 'remove_coupon'], true)) {
+            requirePostAndCsrf(true);
+        }
+        $response = ['success' => false, 'message' => 'Hành động không hợp lệ.'];
+
+        try {
+            switch ($action) {
+                case 'add':
+                    $product_id = (int) ($_POST['product_id'] ?? 0);
+                    $quantity = (int) ($_POST['quantity'] ?? 1);
+
+                    if ($product_id > 0 && $quantity > 0) {
+                        $cartController->addToCart($product_id, $quantity);
+                        $checkout = isset($_POST['checkout']) && $_POST['checkout'] == '1';
+                        $response = [
+                            'success' => true,
+                            'message' => 'Sản phẩm đã được thêm vào giỏ hàng.',
+                            'cart_count' => $cartController->getCartItemCount(),
+                            'checkout' => $checkout
+                        ];
+                    } else {
+                        throw new \Exception('Thông tin sản phẩm không hợp lệ.');
+                    }
+                    break;
+
+                case 'update':
+                    $product_id = (int) ($_POST['product_id'] ?? 0);
+                    $quantity = (int) ($_POST['quantity'] ?? 0);
+                    if ($product_id > 0) {
+                        $cartController->updateCartItemQuantity($product_id, $quantity);
+                        $response = [
+                            'success' => true,
+                            'message' => 'Giỏ hàng đã được cập nhật.',
+                            'cart_count' => $cartController->getCartItemCount(),
+                            'total' => $cartController->getCartTotal()
+                        ];
+                    } else {
+                        throw new \Exception('ID sản phẩm không hợp lệ.');
+                    }
+                    break;
+
+                case 'remove':
+                    $product_id = (int) ($_POST['product_id'] ?? 0);
+                    if ($product_id > 0) {
+                        $cartController->removeCartItem($product_id);
+                        $response = [
+                            'success' => true,
+                            'message' => 'Sản phẩm đã được xóa khỏi giỏ hàng.',
+                            'cart_count' => $cartController->getCartItemCount(),
+                            'total' => $cartController->getCartTotal()
+                        ];
+                    } else {
+                        throw new \Exception('ID sản phẩm không hợp lệ.');
+                    }
+                    break;
+
+                case 'clear':
+                    $cartController->clearCart();
+                    $response = ['success' => true, 'message' => 'Giỏ hàng đã được xóa sạch.'];
+                    break;
+
+                case 'count':
+                    $response = [
+                        'success' => true,
+                        'count' => $cartController->getCartItemCount()
+                    ];
+                    break;
+
+                case 'apply_coupon':
+                    $code = $_POST['code'] ?? '';
+                    if (empty($code)) {
+                        throw new \Exception("Vui lòng nhập mã giảm giá.");
+                    }
+                    $coupon = $cartController->validateCoupon($code);
+                    $response = [
+                        'success' => true,
+                        'message' => 'Áp dụng mã giảm giá thành công!',
+                        'coupon' => $coupon,
+                        'cart_total' => $cartController->getCartTotal(),
+                        'final_total' => $cartController->getDiscountedTotal()
+                    ];
+                    break;
+
+                case 'remove_coupon':
+                    $cartController->removeCoupon();
+                    $response = ['success' => true, 'message' => 'Đã gỡ mã giảm giá.'];
+                    break;
+            }
+        } catch (StockException $e) {
+            $response = [
+                'success' => false,
+                'message' => $e->getMessage(),
+                'error_type' => 'stock_error'
+            ];
+            http_response_code(422);
+        } catch (\Exception $e) {
+            $response = ['success' => false, 'message' => $e->getMessage()];
+            http_response_code(400);
+        }
+
+        echo json_encode($response, JSON_UNESCAPED_UNICODE);
+        exit;
+    }
 }
 
 /**
  * Xử lý các yêu cầu AJAX trực tiếp
  */
-if (basename($_SERVER['PHP_SELF']) === basename(__FILE__)) {
+if (!defined('APP_FRONT_CONTROLLER_DISPATCH') && basename($_SERVER['PHP_SELF'] ?? '') === basename(__FILE__)) {
     require_once(__DIR__ . '/../../../config/config.php');
-    require_once(__DIR__ . '/../../Models/cart/CartModel.php');
-    header('Content-Type: application/json');
-
-    $cartController = new CartController($pdo);
-    $action = $_POST['action'] ?? $_GET['action'] ?? '';
-    $response = ['success' => false, 'message' => 'Hành động không hợp lệ.'];
-
-    try {
-        switch ($action) {
-            case 'add':
-                $product_id = (int) ($_POST['product_id'] ?? 0);
-                $quantity = (int) ($_POST['quantity'] ?? 1);
-
-                if ($product_id > 0 && $quantity > 0) {
-
-                    $cartController->addToCart($product_id, $quantity);
-                    $checkout = isset($_POST['checkout']) && $_POST['checkout'] == '1';
-                    // Logging đã được xử lý trong method addToCart()
-                    $response = [
-                        'success' => true,
-                        'message' => 'Sản phẩm đã được thêm vào giỏ hàng.',
-                        'cart_count' => $cartController->getCartItemCount(),
-                        'checkout' => $checkout
-                    ];
-                } else {
-                    throw new \Exception('Thông tin sản phẩm không hợp lệ.');
-                }
-                break;
-
-            case 'update':
-                $product_id = (int) ($_POST['product_id'] ?? 0);
-                $quantity = (int) ($_POST['quantity'] ?? 0);
-                if ($product_id > 0) {
-                    $cartController->updateCartItemQuantity($product_id, $quantity);
-                    $response = [
-                        'success' => true,
-                        'message' => 'Giỏ hàng đã được cập nhật.',
-                        'cart_count' => $cartController->getCartItemCount(),
-                        'total' => $cartController->getCartTotal()
-                    ];
-                } else {
-                    throw new \Exception('ID sản phẩm không hợp lệ.');
-                }
-                break;
-
-            case 'remove':
-                $product_id = (int) ($_POST['product_id'] ?? 0);
-                if ($product_id > 0) {
-                    // Logging đã được xử lý trong method removeCartItem()
-                    $cartController->removeCartItem($product_id);
-                    $response = [
-                        'success' => true,
-                        'message' => 'Sản phẩm đã được xóa khỏi giỏ hàng.',
-                        'cart_count' => $cartController->getCartItemCount(),
-                        'total' => $cartController->getCartTotal()
-                    ];
-                } else {
-                    throw new \Exception('ID sản phẩm không hợp lệ.');
-                }
-                break;
-
-            case 'clear':
-                $cartController->clearCart();
-                $response = ['success' => true, 'message' => 'Giỏ hàng đã được xóa sạch.'];
-                break;
-
-            case 'count':
-                $response = [
-                    'success' => true,
-                    'count' => $cartController->getCartItemCount()
-                ];
-                break;
-
-            case 'apply_coupon':
-                $code = $_POST['code'] ?? '';
-                if (empty($code))
-                    throw new \Exception("Vui lòng nhập mã giảm giá.");
-                $coupon = $cartController->validateCoupon($code);
-                $response = [
-                    'success' => true,
-                    'message' => 'Áp dụng mã giảm giá thành công!',
-                    'coupon' => $coupon,
-                    'cart_total' => $cartController->getCartTotal(),
-                    'final_total' => $cartController->getDiscountedTotal()
-                ];
-                break;
-
-            case 'remove_coupon':
-                $cartController->removeCoupon();
-                $response = ['success' => true, 'message' => 'Đã gỡ mã giảm giá.'];
-                break;
-        }
-    } catch (StockException $e) {
-
-        $response = array(
-            'success' => false,
-            'message' => $e->getMessage(),
-            'error_type' => 'stock_error'
-        );
-        http_response_code(422); // Unprocessable Entity - phù hợp cho lỗi validation/tồn kho
-    } catch (\Exception $e) {
-
-        $response = array('success' => false, 'message' => $e->getMessage());
-        http_response_code(400); // Bad Request
-    }
-
-
-    echo json_encode($response);
-    exit;
+    CartController::handleHttpRequest($pdo);
 }

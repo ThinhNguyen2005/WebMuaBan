@@ -25,9 +25,7 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
     ?>
 
     <!-- Header Simple CSS -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/header-simple.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/notifications.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/footer.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/header-simple.css'), ENT_QUOTES, 'UTF-8'); ?>">
 
     <header class="header-simple d-lg-none">
         <!-- Header Top Bar: Menu, Logo, Actions -->
@@ -44,7 +42,7 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
 
                 <!-- Center: Logo -->
                 <div class="header-top-center">
-                    <a href="<?php echo BASE_URL; ?>public/index.php?page=home" class="header-logo">
+                    <a href="<?php echo BASE_URL; ?>public/index.php?page=home" class="header-logo" aria-label="Trang chủ HIHand">
                         <i class="fas fa-recycle header-logo-icon"></i>
                         <span class="header-logo-text">HIHand</span>
                     </a>
@@ -56,7 +54,7 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
                             <?php if ($is_logged_in): ?>
                             <!-- Notifications -->
                             <a href="<?php echo BASE_URL; ?>app/View/extra/notifications.php" class="header-icon-btn"
-                                title="Thông báo">
+                                title="Thông báo" aria-label="Thông báo">
                                 <i class="fas fa-bell"></i>
                                         <?php if ($unread_notifications > 0): ?>
                                     <span class="header-icon-badge"><?php echo min($unread_notifications, 99); ?></span>
@@ -64,16 +62,14 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
                             </a>
 
                             <!-- Cart -->
-                            <a href="<?php echo BASE_URL; ?>app/View/cart/index.php" class="header-icon-btn" title="Giỏ hàng">
+                            <a href="<?php echo BASE_URL; ?>app/View/cart/index.php" class="header-icon-btn" title="Giỏ hàng" aria-label="Giỏ hàng">
                                 <i class="fas fa-shopping-cart"></i>
-                                        <?php if ($cart_count > 0): ?>
-                                    <span class="header-icon-badge"><?php echo min($cart_count, 99); ?></span>
-                              <?php endif; ?>
+                                <span class="header-icon-badge cart-count" style="display: <?php echo $cart_count > 0 ? 'flex' : 'none'; ?>;"><?php echo min((int) $cart_count, 99); ?></span>
                             </a>
 
                             <!-- Desktop Account Menu -->
                             <div class="dropdown d-none d-lg-block">
-                                <button class="header-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                <button class="header-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản">
                                     <i class="fas fa-user-circle"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
@@ -108,18 +104,24 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
                                     <li>
                                         <hr class="dropdown-divider">
                                     </li>
-                                    <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>public/index.php?page=logout">
-                                            <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
+                                    <li>
+                                        <form method="POST" action="<?php echo BASE_URL; ?>logout" class="m-0">
+                                            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRF(), ENT_QUOTES, 'UTF-8'); ?>">
+                                            <button type="submit" class="dropdown-item">
+                                                <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+                                            </button>
+                                        </form>
+                                    </li>
                                 </ul>
                             </div>
                             <?php else: ?>
                             <!-- Guest: Login/Register Buttons -->
                             <div class="header-auth-buttons">
-                                <a href="<?php echo BASE_URL; ?>public/index.php?page=login" class="header-btn-login">
+                                <a href="<?php echo BASE_URL; ?>public/index.php?page=login" class="header-btn-login" aria-label="Đăng nhập">
                                     <i class="fas fa-sign-in-alt"></i>
                                     <span>Đăng nhập</span>
                                 </a>
-                                <a href="<?php echo BASE_URL; ?>public/index.php?page=register" class="header-btn-register">
+                                <a href="<?php echo BASE_URL; ?>public/index.php?page=register" class="header-btn-register" aria-label="Đăng ký">
                                     <i class="fas fa-user-plus"></i>
                                     <span>Đăng ký</span>
                                 </a>
@@ -138,7 +140,7 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
                         action="<?php echo BASE_URL; ?>app/View/extra/search_advanced.php" id="headerSearchFormElement">
                         <input type="text" class="header-search-input" name="q" placeholder="Tìm sản phẩm..."
                             value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>" autocomplete="off">
-                        <button type="button" class="header-search-btn" id="headerSearchBtn">
+                        <button type="button" class="header-search-btn" id="headerSearchBtn" aria-label="Tìm kiếm">
                             <i class="fas fa-search"></i>
                         </button>
                     </form>
@@ -227,10 +229,13 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
                             </li>
                             <li class="header-menu-divider"></li>
                             <li class="header-menu-item">
-                                <a href="<?php echo BASE_URL; ?>public/index.php?page=logout" class="header-menu-link">
-                                    <i class="fas fa-sign-out-alt"></i>
-                                    <span>Đăng xuất</span>
-                                </a>
+                                <form method="POST" action="<?php echo BASE_URL; ?>logout" class="m-0">
+                                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRF(), ENT_QUOTES, 'UTF-8'); ?>">
+                                    <button type="submit" class="header-menu-link w-100 border-0 bg-transparent text-start">
+                                        <i class="fas fa-sign-out-alt"></i>
+                                        <span>Đăng xuất</span>
+                                    </button>
+                                </form>
                             </li>
                         </ul>
                     </div>

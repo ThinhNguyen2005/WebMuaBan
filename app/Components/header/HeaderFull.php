@@ -23,10 +23,10 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
     ?>
 
     <!-- Header Component CSS -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/components/header.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/header-mobile-fix.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/notifications.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/footer.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/components/header.css'), ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/header-mobile-fix.css'), ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/notifications.css'), ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/footer.css'), ENT_QUOTES, 'UTF-8'); ?>">
 
     <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm fixed-top d-none d-lg-block" id="mainHeader"
         style="min-height: auto;">
@@ -130,7 +130,7 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
                         <input type="text" id="search-input-desktop" name="q" placeholder="Bạn tìm gì hôm nay?"
                             class="desktop-search-input"
                             value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>" autocomplete="off">
-                        <button type="submit" class="desktop-search-btn">
+                        <button type="submit" class="desktop-search-btn" aria-label="Tìm kiếm">
                             <i class="fas fa-search"></i>
                         </button>
                     </form>
@@ -169,7 +169,7 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
                 <?php if (isset($_SESSION['user_id'])): ?>
                     <!-- Notifications -->
                     <a href="<?php echo BASE_URL; ?>app/View/extra/notifications.php"
-                        class="btn btn-link text-dark p-1 position-relative notifications-bell" title="Thông báo">
+                        class="btn btn-link text-dark p-1 position-relative notifications-bell" title="Thông báo" aria-label="Thông báo">
                         <i class="fas fa-bell" style="font-size: 20px;"></i>
                         <?php if ($unread_notifications > 0): ?>
                             <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
@@ -184,15 +184,12 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
 
                     <!-- Cart -->
                     <a href="<?php echo BASE_URL; ?>app/View/cart/index.php"
-                        class="btn btn-link text-dark p-1 position-relative" title="Giỏ hàng">
+                        class="btn btn-link text-dark p-1 position-relative" title="Giỏ hàng" aria-label="Giỏ hàng">
                         <i class="fas fa-shopping-cart" style="font-size: 20px;"></i>
-                        <?php if ($cart_count > 0): ?>
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count"
-                                style="font-size: 12px; padding: 0.2em 0.4em;">
-                                <?php echo min($cart_count, 9); ?>
-                                <?php echo $cart_count > 9 ? '+' : ''; ?>
-                            </span>
-                        <?php endif; ?>
+                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count"
+                            style="font-size: 12px; padding: 0.2em 0.4em; display: <?php echo $cart_count > 0 ? 'flex' : 'none'; ?>;">
+                            <?php echo $cart_count > 9 ? '9+' : (int) $cart_count; ?>
+                        </span>
                     </a>
 
                     <!-- Account Dropdown -->
@@ -230,8 +227,12 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
                             <li>
                                 <hr class="dropdown-divider">
                             </li>
-                            <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>public/index.php?page=logout"><i
-                                        class="fas fa-sign-out-alt me-2"></i>Đăng xuất</a></li>
+                            <li>
+                                <form method="POST" action="<?php echo BASE_URL; ?>logout" class="m-0">
+                                    <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRF(), ENT_QUOTES, 'UTF-8'); ?>">
+                                    <button type="submit" class="dropdown-item"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</button>
+                                </form>
+                            </li>
                         </ul>
                     </div>
 
@@ -293,10 +294,10 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
     </script>
 
     <!-- Notifications Popup JS -->
-    <script src="<?php echo BASE_URL; ?>public/assets/js/notifications.js"></script>
-    <script src="<?php echo BASE_URL; ?>public/assets/js/search-autocomplete.js"></script>
-    <script src="<?php echo BASE_URL; ?>public/assets/js/cart-count-realtime.js"></script>
-    <script src="<?php echo BASE_URL; ?>public/assets/js/search-placeholder-animation.js"></script>
+    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/notifications.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
+    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/search-autocomplete.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
+    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/cart-count-realtime.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
+    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/search-placeholder-animation.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
 
     <!-- Global userId variable for chat system -->
     <script>
@@ -304,7 +305,7 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
         window.baseUrl = '<?php echo BASE_URL; ?>';
         let userId = window.userId;
     </script>
-    <script src="<?php echo BASE_URL; ?>public/assets/js/components/header.js"></script>
+    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/components/header.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
 
     <?php
 }

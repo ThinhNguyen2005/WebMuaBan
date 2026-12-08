@@ -73,10 +73,12 @@ document.addEventListener('DOMContentLoaded', function() {
 
                 try {
                     const formData = new URLSearchParams();
+                    formData.append('action', 'bulk');
                     formData.append('bulk_action', action);
                     ids.forEach(id => formData.append('ids[]', id));
 
-                    const response = await fetch('../../Models/admin/AdminModelAPI.php?action=bulk', {
+                    const baseUrl = window.baseUrl || window.BASE_URL || '/';
+                    const response = await fetch(`${baseUrl}api/admin/products/moderate?action=bulk`, {
                         method: 'POST',
                         headers: {
                             'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'

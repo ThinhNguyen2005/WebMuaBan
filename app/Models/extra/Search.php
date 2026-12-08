@@ -56,16 +56,25 @@ class SearchModel
 
         $where_sql = implode(' AND ', $where_conditions);
 
+        $limitInt = max(1, min(100, (int) $limit));
+        $offsetInt = max(0, (int) $offset);
+
         $sql = "SELECT p.*, pi.image_path, c.name as category_name, c.slug as category_slug
                 FROM products p
                 LEFT JOIN product_images pi ON p.id = pi.product_id AND pi.is_primary = 1
                 LEFT JOIN categories c ON p.category_id = c.id
                 WHERE $where_sql
                 $order_clause
-                LIMIT $limit OFFSET $offset";
+                LIMIT ? OFFSET ?";
 
         $stmt = $pdo->prepare($sql);
-        $stmt->execute($params);
+        $idx = 1;
+        foreach ($params as $val) {
+            $stmt->bindValue($idx++, $val);
+        }
+        $stmt->bindValue($idx++, $limitInt, PDO::PARAM_INT);
+        $stmt->bindValue($idx, $offsetInt, PDO::PARAM_INT);
+        $stmt->execute();
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 

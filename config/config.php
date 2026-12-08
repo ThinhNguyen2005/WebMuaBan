@@ -82,6 +82,7 @@ if (!function_exists('resolveDbConfig')) {
      */
     function resolveDbConfig()
     {
+        $isProd = strtolower((string) getConfig('APP_ENV', 'development')) === 'production';
         $host = getConfig('DB_HOST');
         $port = getConfig('DB_PORT');
         $name = getConfig('DB_NAME');
@@ -105,11 +106,15 @@ if (!function_exists('resolveDbConfig')) {
             }
         }
 
-        $host = $host ?? getConfig('MYSQLHOST', 'localhost');
+        $host = $host ?? getConfig('MYSQLHOST', $isProd ? null : 'localhost');
         $port = $port ?? getConfig('MYSQLPORT', '3306');
-        $name = $name ?? getConfig('MYSQLDATABASE', 'muabandocu');
-        $user = $user ?? getConfig('MYSQLUSER', 'root');
-        $pass = $pass ?? getConfig('MYSQLPASSWORD', '');
+        $name = $name ?? getConfig('MYSQLDATABASE', $isProd ? null : 'muabandocu');
+        $user = $user ?? getConfig('MYSQLUSER', $isProd ? null : 'root');
+        $pass = $pass ?? getConfig('MYSQLPASSWORD', $isProd ? null : '');
+
+        if ($isProd && (empty($host) || empty($name) || empty($user) || $pass === null || $pass === '')) {
+            throw new RuntimeException('Missing required production database configuration.');
+        }
 
         $sslRaw = strtolower((string) getConfig('DB_SSL', 'false'));
         $sslEnabled = in_array($sslRaw, ['1', 'true', 'yes', 'on'], true);
@@ -165,6 +170,30 @@ if (!function_exists('buildDbPdoOptions')) {
 }
 
 $isProduction = strtolower((string) getConfig('APP_ENV', 'development')) === 'production';
+
+if ($isProduction) {
+    $missingProd = [];
+    $appUrlCheck = (string) getConfig('APP_URL', '');
+    if ($appUrlCheck === '' || filter_var($appUrlCheck, FILTER_VALIDATE_URL) === false) {
+        $missingProd[] = 'APP_URL';
+    }
+    foreach (['CRON_SECRET_KEY', 'VNPAY_TMN_CODE', 'VNPAY_HASH_SECRET'] as $reqEnv) {
+        if ((string) getConfig($reqEnv, '') === '') {
+            $missingProd[] = $reqEnv;
+        }
+    }
+    if (!empty($missingProd)) {
+        error_log('Production config fail-fast: missing ' . implode(', ', $missingProd));
+        if (PHP_SAPI === 'cli') {
+            fwrite(STDERR, "Configuration error in production environment.\n");
+            exit(1);
+        }
+        http_response_code(500);
+        header('Content-Type: text/plain; charset=utf-8');
+        echo 'Service configuration error.';
+        exit(1);
+    }
+}
 
 // Error reporting theo môi trường
 if ($isProduction) {
@@ -248,27 +277,30 @@ try {
         $db = Database::getInstance();
     }
 
-} catch (PDOException $e) {
+} catch (Throwable $e) {
     error_log("Database connection error: " . $e->getMessage());
 
-    if ($isProduction) {
+    if (defined('HEALTHCHECK_RETURN_ON_DB_ERROR') && HEALTHCHECK_RETURN_ON_DB_ERROR) {
+        $pdo = null;
+        $db = null;
+    } elseif (PHP_SAPI === 'cli') {
+        fwrite(STDERR, "Database connection failed.\n");
+        exit(1);
+    } elseif ($isProduction || strtolower((string) getConfig('APP_DEBUG', 'false')) !== 'true') {
         http_response_code(503);
         echo '<div style="background-color: #f8d7da; color: #721c24; padding: 20px; margin: 20px; border-radius: 5px; border: 1px solid #f5c6cb;">';
         echo '<h2>Không thể kết nối cơ sở dữ liệu</h2>';
         echo '<p>Hệ thống đang bảo trì hoặc gặp sự cố kết nối. Vui lòng thử lại sau.</p>';
         echo '</div>';
-        die();
+        exit(1);
+    } else {
+        http_response_code(503);
+        echo '<div style="background-color: #f8d7da; color: #721c24; padding: 20px; margin: 20px; border-radius: 5px; border: 1px solid #f5c6cb;">';
+        echo '<h2>Lỗi kết nối cơ sở dữ liệu</h2>';
+        echo '<p>Không thể kết nối tới cơ sở dữ liệu phát triển. Kiểm tra log hệ thống để biết chi tiết.</p>';
+        echo '</div>';
+        exit(1);
     }
-
-    // Hiển thị thông báo lỗi chi tiết để debug ở môi trường phát triển
-    echo '<div style="background-color: #f8d7da; color: #721c24; padding: 20px; margin: 20px; border-radius: 5px; border: 1px solid #f5c6cb;">';
-    echo '<h2>Lỗi kết nối cơ sở dữ liệu</h2>';
-    echo '<p><strong>Chi tiết lỗi:</strong> ' . htmlspecialchars($e->getMessage()) . '</p>';
-    echo '<p><strong>Host:</strong> ' . htmlspecialchars((string) $db_host) . '</p>';
-    echo '<p><strong>Database:</strong> ' . htmlspecialchars((string) $db_name) . '</p>';
-    echo '<p><strong>User:</strong> ' . htmlspecialchars((string) $db_user) . '</p>';
-    echo '</div>';
-    die();
 }
 
 // Application constants
@@ -291,13 +323,44 @@ define('MAX_UPLOAD_SIZE', 5 * 1024 * 1024);  // 5MB
 define('ALLOWED_IMAGE_TYPES', ['image/jpeg', 'image/png', 'image/gif']);
 
 // VNPAY Configuration - Sử dụng environment variables để bảo mật
-$vnp_TmnCode = getConfig('VNPAY_TMN_CODE', '5HOTQ8NB');
-$vnp_HashSecret = getConfig('VNPAY_HASH_SECRET', 'JUHW3LNEC8O3JNJNN6AGRQKF81Y94DXZ');
+$vnp_TmnCode = getConfig('VNPAY_TMN_CODE', '');
+$vnp_HashSecret = getConfig('VNPAY_HASH_SECRET', '');
 $vnp_Url = getConfig('VNPAY_URL', 'https://sandbox.vnpayment.vn/paymentv2/vpcpay.html');
-$protocol = isHttpsRequest() ? "https://" : "http://";
-$host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-$vnp_Returnurl = getConfig('VNPAY_RETURN_URL', $protocol . $host . BASE_URL . "app/Controllers/payment/return.php");
+
+$canonicalOrigin = '';
+$configuredAppUrl = trim((string) getConfig('APP_URL', ''));
+if ($configuredAppUrl !== '') {
+    $parsedApp = parse_url($configuredAppUrl);
+    if (is_array($parsedApp) && !empty($parsedApp['scheme']) && !empty($parsedApp['host'])) {
+        $canonicalOrigin = strtolower($parsedApp['scheme']) . '://' . $parsedApp['host']
+            . (!empty($parsedApp['port']) ? ':' . (int) $parsedApp['port'] : '');
+    }
+}
+if ($canonicalOrigin === '') {
+    $protocol = isHttpsRequest() ? "https://" : "http://";
+    $trustedRaw = (string) getConfig('TRUSTED_HOSTS', 'localhost,127.0.0.1,127.0.0.1:18080,localhost:8080');
+    $trustedHosts = array_values(array_filter(array_map('trim', explode(',', strtolower($trustedRaw)))));
+    $rawHost = strtolower(trim((string) ($_SERVER['HTTP_HOST'] ?? 'localhost')));
+    $safeHost = in_array($rawHost, $trustedHosts, true) ? $rawHost : ($trustedHosts[0] ?? 'localhost');
+    $canonicalOrigin = $protocol . $safeHost;
+}
+if (!function_exists('getCanonicalOrigin')) {
+    function getCanonicalOrigin(): string
+    {
+        global $canonicalOrigin;
+        return rtrim((string) $canonicalOrigin, '/');
+    }
+}
+$vnp_Returnurl = getConfig('VNPAY_RETURN_URL', $canonicalOrigin . BASE_URL . "app/Controllers/payment/return.php");
 $vnp_apiUrl = getConfig('VNPAY_API_URL', 'http://sandbox.vnpayment.vn/merchant_webapi/merchant.html');
+
+if (!function_exists('isCodPaymentEnabled')) {
+    function isCodPaymentEnabled(): bool
+    {
+        $raw = strtolower(trim((string) getConfig('PAYMENT_ENABLE_COD', 'true')));
+        return in_array($raw, ['1', 'true', 'yes', 'on'], true);
+    }
+}
 
 // Expire time cho payment
 $startTime = date("YmdHis");
@@ -314,12 +377,18 @@ define('CSRF_TOKEN_NAME', 'csrf_token');
 define('CSRF_TOKEN_EXPIRE', 3600); // 1 hour
 
 /**
- * Validate CSRF token
+ * Validate CSRF token (đồng bộ cùng nguồn $_SESSION['csrf_token'] trong auth_helper)
  */
 function validateCSRF($token)
 {
-    return isset($_SESSION[CSRF_TOKEN_NAME]) &&
-        hash_equals($_SESSION[CSRF_TOKEN_NAME], $token);
+    if (function_exists('validateCSRFToken')) {
+        return validateCSRFToken($token);
+    }
+    return is_string($token)
+        && $token !== ''
+        && isset($_SESSION[CSRF_TOKEN_NAME])
+        && is_string($_SESSION[CSRF_TOKEN_NAME])
+        && hash_equals($_SESSION[CSRF_TOKEN_NAME], $token);
 }
 
 /**
@@ -327,7 +396,10 @@ function validateCSRF($token)
  */
 function generateCSRF()
 {
-    if (!isset($_SESSION[CSRF_TOKEN_NAME])) {
+    if (function_exists('generateCSRFToken')) {
+        return generateCSRFToken();
+    }
+    if (empty($_SESSION[CSRF_TOKEN_NAME]) || !is_string($_SESSION[CSRF_TOKEN_NAME])) {
         $_SESSION[CSRF_TOKEN_NAME] = bin2hex(random_bytes(32));
         $_SESSION[CSRF_TOKEN_NAME . '_time'] = time();
     }

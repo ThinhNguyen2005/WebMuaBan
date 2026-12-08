@@ -1,6 +1,7 @@
 <?php
 $config_path = __DIR__ . '/../../../config/config.php';
 require_once($config_path);
+require_once(__DIR__ . '/../../Controllers/auth_helper.php');
 
 if (isset($_SESSION['user_id'])) {
     header('Location: ' . BASE_URL . 'public/index.php');
@@ -21,6 +22,7 @@ if (isset($_SESSION['logout_message'])) {
 }
 
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    requirePostAndCsrf(false);
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     $remember_me = isset($_POST['remember_me']);
@@ -32,12 +34,10 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             $_SESSION['success_toast'] = "Đăng nhập thành công!";
             $redirect_url = BASE_URL . 'public/index.php';
             if (isset($_SESSION['login_redirect_url'])) {
-                $redirect_url = $_SESSION['login_redirect_url'];
+                $redirect_url = sanitizeLocalRedirect((string) $_SESSION['login_redirect_url'], BASE_URL . 'public/index.php');
                 unset($_SESSION['login_redirect_url']);
             } elseif (isset($_GET['redirect'])) {
-                if (filter_var($_GET['redirect'], FILTER_VALIDATE_URL) === FALSE || parse_url($_GET['redirect'], PHP_URL_HOST) === null) {
-                    $redirect_url = $_GET['redirect'];
-                }
+                $redirect_url = sanitizeLocalRedirect((string) $_GET['redirect'], BASE_URL . 'public/index.php');
             }
             header('Location: ' . $redirect_url);
             exit();
@@ -54,6 +54,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 <head>
     <meta charset="UTF-8">
+    <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng nhập - Trao Đổi Đồ Cũ</title>
     <link rel="icon" href="<?php echo BASE_URL; ?>public/assets/images/favicon.ico" type="image/x-icon">
@@ -386,19 +387,20 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
             <?php if (!empty($error_message)): ?>
                 <div class="alert alert-danger alert-custom alert-dismissible fade show">
-                    <?php echo $error_message; ?>
+                    <?php echo htmlspecialchars((string) $error_message, ENT_QUOTES, 'UTF-8'); ?>
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             <?php endif; ?>
 
             <?php if (!empty($success_message)): ?>
                 <div class="alert alert-success alert-custom alert-dismissible fade show">
-                    <?php echo $success_message; ?>
+                    <?php echo htmlspecialchars((string) $success_message, ENT_QUOTES, 'UTF-8'); ?>
                     <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
                 </div>
             <?php endif; ?>
 
             <form method="POST">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken(), ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="form-group">
                     <label class="form-label" for="email">Email</label>
                     <input type="email" class="form-control" id="email" name="email"

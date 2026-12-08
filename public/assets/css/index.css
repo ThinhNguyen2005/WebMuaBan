@@ -209,16 +209,26 @@ body {
 }
 
 .btn-transparent {
-  background: rgba(255, 255, 255, 0.2);
-  color: rgb(53, 67, 196);
+  background: rgba(15, 23, 42, 0.58);
+  color: #ffffff;
   backdrop-filter: blur(10px);
-  border: 1px solid rgba(255, 255, 255, 0.3);
+  border: 1.5px solid rgba(255, 255, 255, 0.78);
 }
 
 .btn-transparent:hover {
-  background: rgba(255, 255, 255, 0.3);
+  background: rgba(15, 23, 42, 0.78);
   transform: translateY(-2px);
-  color: white;
+  color: #ffffff;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid #2563eb !important;
+  outline-offset: 2px !important;
 }
 
 /* Section Styles */

@@ -69,6 +69,43 @@ class Auth {
      */
     public function login($email, $password, $remember_me = false) {
         try {
+            $identifier = strtolower(trim((string) $email));
+            $ipStr = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
+
+            if ($identifier !== '') {
+                try {
+                    $rlStmt = $this->pdo->prepare("
+                        SELECT COUNT(*)
+                        FROM rate_limits
+                        WHERE action = 'login_failed'
+                          AND identifier = ?
+                          AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+                    ");
+                    $rlStmt->execute([$identifier]);
+                    if ((int) $rlStmt->fetchColumn() >= 5) {
+                        return ['success' => false, 'message' => 'Quá nhiều lần đăng nhập thất bại. Vui lòng thử lại sau.'];
+                    }
+                } catch (PDOException $rlEx) {
+                    error_log("Login rate limit check error: " . $rlEx->getMessage());
+                    return ['success' => false, 'message' => 'Hệ thống xác thực tạm thời gián đoạn. Vui lòng thử lại sau.'];
+                }
+            }
+
+            $recordFailedAttempt = function () use ($identifier, $ipStr) {
+                if ($identifier === '') {
+                    return;
+                }
+                try {
+                    $ins = $this->pdo->prepare("
+                        INSERT INTO rate_limits (action, identifier, ip_address, created_at)
+                        VALUES ('login_failed', ?, ?, NOW())
+                    ");
+                    $ins->execute([$identifier, $ipStr]);
+                } catch (PDOException $rlInsEx) {
+                    error_log("Login rate limit insert error: " . $rlInsEx->getMessage());
+                }
+            };
+
             $stmt = $this->pdo->prepare("
                 SELECT *
                 FROM users WHERE email = ?
@@ -77,6 +114,7 @@ class Auth {
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
             
             if (!$user) {
+                $recordFailedAttempt();
                 $this->logActivity(null, 'login_failed', "Failed login attempt for email: $email");
                 return ['success' => false, 'message' => 'Email hoặc mật khẩu không đúng.'];
             }
@@ -86,8 +124,18 @@ class Auth {
             }
             
             if (!password_verify($password, $user['password'])) {
+                $recordFailedAttempt();
                 $this->logActivity($user['id'], 'login_failed', 'Wrong password');
                 return ['success' => false, 'message' => 'Email hoặc mật khẩu không đúng.'];
+            }
+
+            if ($identifier !== '') {
+                try {
+                    $clear = $this->pdo->prepare("DELETE FROM rate_limits WHERE action = 'login_failed' AND identifier = ?");
+                    $clear->execute([$identifier]);
+                } catch (PDOException $rlClrEx) {
+                    error_log("Login rate limit clear error: " . $rlClrEx->getMessage());
+                }
             }
             
             // Đăng nhập thành công
@@ -276,11 +324,16 @@ class Auth {
             $user = $stmt->fetch(PDO::FETCH_ASSOC);
             
             if (!$user) {
-                return ['success' => false, 'message' => 'Email không tồn tại trong hệ thống.'];
+                return [
+                    'success' => true,
+                    'message' => 'Nếu email tồn tại trong hệ thống, hướng dẫn đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra hộp thư của bạn.',
+                    'email_sent' => false
+                ];
             }
             
-            // Tạo reset token
+            // Tạo reset token (lưu bản băm SHA-256 trong DB, chỉ gửi token gốc qua email)
             $reset_token = bin2hex(random_bytes(32));
+            $token_hash = hash('sha256', $reset_token);
             $expires_at = date('Y-m-d H:i:s', strtotime('+1 hour'));
             
             // Xóa token cũ của email này (nếu có)
@@ -292,7 +345,7 @@ class Auth {
                 INSERT INTO password_resets (email, token, expires_at, created_at) 
                 VALUES (?, ?, ?, NOW())
             ");
-            $stmt->execute([$email, $reset_token, $expires_at]);
+            $stmt->execute([$email, $token_hash, $expires_at]);
             
             $this->logActivity($user['id'], 'password_reset_request', 'Password reset requested');
             
@@ -301,8 +354,7 @@ class Auth {
             
             return [
                 'success' => true, 
-                'message' => 'Đã gửi email hướng dẫn reset mật khẩu. Vui lòng kiểm tra email của bạn.',
-                'token' => $reset_token, // Chỉ để test, production sẽ gửi qua email
+                'message' => 'Nếu email tồn tại trong hệ thống, hướng dẫn đặt lại mật khẩu đã được gửi. Vui lòng kiểm tra hộp thư của bạn.',
                 'user_name' => $user['full_name'],
                 'email_sent' => $email_sent
             ];
@@ -317,14 +369,18 @@ class Auth {
      * Kiểm tra token reset password có hợp lệ không
      */
     public function validateResetToken($token) {
+        if (!is_string($token) || $token === '') {
+            return ['success' => false, 'message' => 'Token không hợp lệ hoặc đã hết hạn.'];
+        }
         try {
+            $token_hash = hash('sha256', $token);
             $stmt = $this->pdo->prepare("
                 SELECT pr.email, u.id, u.full_name 
                 FROM password_resets pr 
                 JOIN users u ON pr.email = u.email 
                 WHERE pr.token = ? AND pr.expires_at > NOW() AND u.status = 'active'
             ");
-            $stmt->execute([$token]);
+            $stmt->execute([$token_hash]);
             $result = $stmt->fetch(PDO::FETCH_ASSOC);
             
             if ($result) {
@@ -366,8 +422,9 @@ class Auth {
             $stmt->execute([$hashed_password, $validation['email']]);
             
             // Xóa token đã sử dụng
+            $token_hash = hash('sha256', $token);
             $stmt = $this->pdo->prepare("DELETE FROM password_resets WHERE token = ?");
-            $stmt->execute([$token]);
+            $stmt->execute([$token_hash]);
             
             // Xóa tất cả remember tokens của user này để bắt buộc đăng nhập lại
             $stmt = $this->pdo->prepare("DELETE FROM remember_tokens WHERE user_id = ?");
@@ -390,13 +447,10 @@ class Auth {
         try {
             require_once(__DIR__ . '/../EmailService.php');
             $emailService = new EmailService();
-            return $emailService->sendPasswordResetEmail($email, $user_name, $token);
+            return (bool) $emailService->sendPasswordResetEmail($email, $user_name, $token);
         } catch (Exception $e) {
             error_log("Send password reset email error: " . $e->getMessage());
-            // Fallback: log link để test
-            $reset_link = BASE_URL . "app/View/user/reset_password.php?token=" . $token;
-            error_log("Password reset link for $email: $reset_link");
-            return true;
+            return false;
         }
     }
     
@@ -429,8 +483,8 @@ class Auth {
             return ['valid' => false, 'message' => 'Email không hợp lệ.'];
         }
         
-        if (strlen($password) < 6) {
-            return ['valid' => false, 'message' => 'Mật khẩu phải có ít nhất 6 ký tự.'];
+        if (strlen($password) < 8) {
+            return ['valid' => false, 'message' => 'Mật khẩu phải có ít nhất 8 ký tự.'];
         }
         
         if (strlen($full_name) < 2) {
@@ -441,14 +495,18 @@ class Auth {
     }
     
     private function startUserSession($user) {
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            session_regenerate_id(true);
+        }
         $_SESSION['user_id'] = $user['id'];
         $_SESSION['user_email'] = $user['email'];
         $_SESSION['user_name'] = $user['full_name'];
         $_SESSION['username'] = $user['username'];
-        $_SESSION['user_role'] = $user['role'];
-        $_SESSION['user_phone'] = $user['phone'];
-        $_SESSION['user_address'] = $user['address'];
+        $_SESSION['user_role'] = $user['role'] ?? 'user';
+        $_SESSION['user_phone'] = $user['phone'] ?? '';
+        $_SESSION['user_address'] = $user['address'] ?? '';
         $_SESSION['login_time'] = time();
+        $_SESSION['last_regeneration'] = time();
     }
     
     private function updateLastLogin($user_id) {
@@ -477,7 +535,15 @@ class Auth {
             $stmt->execute([$user_id, $hashed_token, $expires_at]);
             
             // Set cookie với các tham số bảo mật
-            $cookie_result = setcookie('remember_token', $token, time() + (30 * 24 * 60 * 60), '/', '', false, true);
+            $isSecure = function_exists('isHttpsRequest') ? isHttpsRequest() : false;
+            $cookie_result = setcookie('remember_token', $token, [
+                'expires' => time() + (30 * 24 * 60 * 60),
+                'path' => '/',
+                'domain' => '',
+                'secure' => $isSecure,
+                'httponly' => true,
+                'samesite' => 'Lax',
+            ]);
             
             error_log("Remember token set - Database: " . ($stmt->rowCount() > 0 ? 'Success' : 'Failed') . ", Cookie: " . ($cookie_result ? 'Success' : 'Failed'));
             
@@ -490,7 +556,7 @@ class Auth {
         try {
             $hashed_token = hash('sha256', $token);
             $stmt = $this->pdo->prepare("
-                SELECT rt.user_id, u.id, u.email, u.full_name, u.username, u.status
+                SELECT rt.user_id, u.id, u.email, u.full_name, u.username, u.role, u.phone, u.address, u.status
                 FROM remember_tokens rt
                 JOIN users u ON rt.user_id = u.id
                 WHERE rt.token = ? AND rt.expires_at > NOW() AND u.status = 'active'
@@ -613,7 +679,7 @@ if (!function_exists('requireAdmin')) {
  */
 if (!function_exists('e')) {
     function e($string) {
-        return htmlspecialchars($string, ENT_QUOTES, 'UTF-8');
+        return htmlspecialchars((string) ($string ?? ''), ENT_QUOTES, 'UTF-8');
     }
 }
 
@@ -622,7 +688,7 @@ if (!function_exists('e')) {
  */
 if (!function_exists('generateCSRFToken')) {
     function generateCSRFToken() {
-        if (!isset($_SESSION['csrf_token'])) {
+        if (empty($_SESSION['csrf_token']) || !is_string($_SESSION['csrf_token'])) {
             $_SESSION['csrf_token'] = bin2hex(random_bytes(32));
         }
         return $_SESSION['csrf_token'];
@@ -634,7 +700,11 @@ if (!function_exists('generateCSRFToken')) {
  */
 if (!function_exists('validateCSRFToken')) {
     function validateCSRFToken($token) {
-        return isset($_SESSION['csrf_token']) && hash_equals($_SESSION['csrf_token'], $token);
+        return is_string($token)
+            && $token !== ''
+            && isset($_SESSION['csrf_token'])
+            && is_string($_SESSION['csrf_token'])
+            && hash_equals($_SESSION['csrf_token'], $token);
     }
 }
 ?>

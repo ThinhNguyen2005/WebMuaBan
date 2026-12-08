@@ -252,7 +252,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                         $imagePath = 'uploads/products/' . ltrim($imagePath, '/');
                       }
                       $imageUrl = BASE_URL . 'public/' . ltrim($imagePath, '/');
-                      $placeholderSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect fill='%23e5e7eb' width='64' height='64'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%239ca3af' font-family='sans-serif' font-size='12'%3ENo Image%3C/text%3E%3C/svg%3E";
+                      $placeholderSvg = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22%3E%3Crect fill=%22%23e5e7eb%22 width=%2264%22 height=%2264%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%239ca3af%22 font-family=%22sans-serif%22 font-size=%2212%22%3ENo Image%3C/text%3E%3C/svg%3E";
                       ?>
                       <img src="<?php echo htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="Ảnh sản phẩm"
                         class="object-cover w-16 h-16 rounded-xl"
@@ -325,14 +325,14 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                       <i class="fas fa-eye"></i>
                       <span>Chi tiết</span>
                     </a>
-                    <a href="<?php echo BASE_URL; ?>app/Models/admin/AdminModelAPI.php?action=toggle_featured&id=<?php echo (int) $product['id']; ?>"
+                    <a href="<?php echo BASE_URL; ?>api/admin/products/moderate?action=toggle_featured&id=<?php echo (int) $product['id']; ?>"
                       class="group relative inline-flex items-center justify-center w-8 h-8 text-amber-600 bg-amber-50 rounded-lg hover:bg-amber-500 hover:text-white transition-all dark:bg-amber-500/10 dark:text-amber-400 action-btn">
                       <i class="fas fa-star-half-alt text-[12px]"></i>
                       <span
                         class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-[10px] text-white bg-gray-900 rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50">Bỏ
                         nổi bật</span>
                     </a>
-                    <a href="<?php echo BASE_URL; ?>app/Models/admin/AdminModelAPI.php?action=delete&id=<?php echo (int) $product['id']; ?>"
+                    <a href="<?php echo BASE_URL; ?>api/admin/products/moderate?action=delete&id=<?php echo (int) $product['id']; ?>"
                       class="group relative inline-flex items-center justify-center w-8 h-8 text-red-600 bg-red-50 rounded-lg hover:bg-red-600 hover:text-white transition-all dark:bg-red-500/10 dark:text-red-400 delete action-btn">
                       <i class="fas fa-trash text-[12px]"></i>
                       <span
@@ -397,7 +397,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                         $imagePath = 'uploads/products/' . ltrim($imagePath, '/');
                       }
                       $imageUrl = BASE_URL . 'public/' . ltrim($imagePath, '/');
-                      $placeholderSvg = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Crect fill='%23e5e7eb' width='64' height='64'/%3E%3Ctext x='50%25' y='50%25' text-anchor='middle' dy='.3em' fill='%239ca3af' font-family='sans-serif' font-size='12'%3ENo Image%3C/text%3E%3C/svg%3E";
+                      $placeholderSvg = "data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 width=%2264%22 height=%2264%22%3E%3Crect fill=%22%23e5e7eb%22 width=%2264%22 height=%2264%22/%3E%3Ctext x=%2250%25%22 y=%2250%25%22 text-anchor=%22middle%22 dy=%22.3em%22 fill=%22%239ca3af%22 font-family=%22sans-serif%22 font-size=%2212%22%3ENo Image%3C/text%3E%3C/svg%3E";
                       ?>
                       <img src="<?php echo htmlspecialchars($imageUrl, ENT_QUOTES, 'UTF-8'); ?>" alt="Ảnh sản phẩm"
                         class="object-cover w-16 h-16 rounded-xl cursor-zoom-in lightbox-trigger"
@@ -471,14 +471,14 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                       <i class="fas fa-eye"></i>
                       <span>Chi tiết</span>
                     </a>
-                    <a href="<?php echo BASE_URL; ?>app/Models/admin/AdminModelAPI.php?action=toggle_featured&id=<?php echo (int) $product['id']; ?>"
+                    <a href="<?php echo BASE_URL; ?>api/admin/products/moderate?action=toggle_featured&id=<?php echo (int) $product['id']; ?>"
                       class="group relative inline-flex items-center justify-center w-8 h-8 text-emerald-600 bg-emerald-50 rounded-lg hover:bg-emerald-600 hover:text-white transition-all dark:bg-emerald-500/10 dark:text-emerald-400 action-btn">
                       <i class="fas fa-star text-[12px]"></i>
                       <span
                         class="absolute bottom-full left-1/2 -translate-x-1/2 mb-2 px-2 py-1 text-[10px] text-white bg-gray-900 rounded opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity whitespace-nowrap z-50">Nổi
                         bật</span>
                     </a>
-                    <a href="<?php echo BASE_URL; ?>app/Models/admin/AdminModelAPI.php?action=delete&id=<?php echo (int) $product['id']; ?>"
+                    <a href="<?php echo BASE_URL; ?>api/admin/products/moderate?action=delete&id=<?php echo (int) $product['id']; ?>"
                       class="group relative inline-flex items-center justify-center w-8 h-8 text-red-600 bg-red-50 rounded-lg hover:bg-red-600 hover:text-white transition-all dark:bg-red-500/10 dark:text-red-400 delete action-btn">
                       <i class="fas fa-trash text-[12px]"></i>
                       <span
@@ -594,7 +594,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                   <div class="flex items-center justify-end gap-2">
                     <a href="<?php echo BASE_URL; ?>app/View/product/Product_detail.php?id=<?php echo (int) $product['id']; ?>"
                       target="_blank" class="text-gray-500 hover:text-emerald-600"><i class="fas fa-eye"></i></a>
-                    <a href="<?php echo BASE_URL; ?>app/Models/admin/AdminModelAPI.php?action=delete&id=<?php echo (int) $product['id']; ?>"
+                    <a href="<?php echo BASE_URL; ?>api/admin/products/moderate?action=delete&id=<?php echo (int) $product['id']; ?>"
                       class="text-gray-500 hover:text-red-600 delete"><i class="fas fa-trash"></i></a>
                   </div>
                 </td>
@@ -702,7 +702,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                 <td class="px-4 py-3 text-xs"><?php echo htmlspecialchars($product['created_at']); ?></td>
                 <td class="px-4 py-3 text-xs actions">
                   <div class="flex items-center justify-end gap-2">
-                    <a href="<?php echo BASE_URL; ?>app/Models/admin/AdminModelAPI.php?action=delete&id=<?php echo (int) $product['id']; ?>"
+                    <a href="<?php echo BASE_URL; ?>api/admin/products/moderate?action=delete&id=<?php echo (int) $product['id']; ?>"
                       class="text-gray-400 hover:text-red-600 delete"><i class="fas fa-trash"></i></a>
                   </div>
                 </td>
@@ -824,7 +824,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
 <script src="<?php echo BASE_URL; ?>public/assets/js/main.js"></script>
-<script src="<?php echo BASE_URL; ?>public/assets/js/admin_Product.js?v=<?php echo time(); ?>"></script>
+<script src="<?php echo htmlspecialchars(assetUrl('assets/js/admin_Product.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
 <script src="<?php echo BASE_URL; ?>public/assets/js/admin_products_manage.js"></script>
 <script>
   // Tab navigation cho sản phẩm
@@ -928,7 +928,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
           formData.append('field', field);
           formData.append('value', newValue);
 
-          const response = await fetch('<?php echo htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8'); ?>app/Models/admin/AdminModelAPI.php', {
+          const response = await fetch('<?php echo htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8'); ?>api/admin/products/moderate', {
             method: 'POST',
             headers: {
               'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
@@ -967,7 +967,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
           const fieldLabel = field === 'status' ? 'trạng thái' : 'tình trạng';
           showToast('success', 'Thành công', `Đã cập nhật ${fieldLabel} thành công`);
 
-          // Logging đã được xử lý ở phía server trong AdminModelAPI.php
+          // Logging đã được xử lý ở phía server trong AdminProductApiController
 
         } catch (error) {
           console.error('Update error:', error);
@@ -1009,13 +1009,23 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
         const fullImgUrl = this.getAttribute('data-full-img');
         const overlay = document.createElement('div');
         overlay.className = 'fixed inset-0 z-[100] flex items-center justify-center bg-black/90 backdrop-blur-sm cursor-zoom-out animate-fadeIn';
-        overlay.innerHTML = `
-            <div class="relative max-w-4xl max-h-[90vh] p-4">
-              <img src="${fullImgUrl}" class="max-w-full max-h-[85vh] rounded-lg shadow-2xl animate-zoomIn">
-              <button class="absolute -top-10 right-0 text-white text-3xl hover:text-gray-300">&times;</button>
-              <p class="absolute -bottom-10 left-0 right-0 text-center text-white/70 text-sm">Click bất cứ đâu để đóng</p>
-            </div>
-          `;
+        const inner = document.createElement('div');
+        inner.className = 'relative max-w-4xl max-h-[90vh] p-4';
+        const imgEl = document.createElement('img');
+        imgEl.src = fullImgUrl || '';
+        imgEl.alt = 'Ảnh sản phẩm phóng to';
+        imgEl.className = 'max-w-full max-h-[85vh] rounded-lg shadow-2xl animate-zoomIn';
+        const closeBtn = document.createElement('button');
+        closeBtn.type = 'button';
+        closeBtn.className = 'absolute -top-10 right-0 text-white text-3xl hover:text-gray-300';
+        closeBtn.textContent = '×';
+        const hintP = document.createElement('p');
+        hintP.className = 'absolute -bottom-10 left-0 right-0 text-center text-white/70 text-sm';
+        hintP.textContent = 'Click bất cứ đâu để đóng';
+        inner.appendChild(imgEl);
+        inner.appendChild(closeBtn);
+        inner.appendChild(hintP);
+        overlay.appendChild(inner);
         overlay.onclick = () => overlay.remove();
         document.body.appendChild(overlay);
       });

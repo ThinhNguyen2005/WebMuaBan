@@ -1,6 +1,12 @@
-    <html lang="en">
+<?php
+require_once(__DIR__ . "/../../../config/config.php");
+require_once(__DIR__ . "/../auth_helper.php");
+requireAdmin();
+?>
+<html lang="vi">
         <head>
             <meta charset="utf-8">
+            <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
             <meta http-equiv="X-UA-Compatible" content="IE=edge">
             <meta name="viewport" content="width=device-width, initial-scale=1">
             <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
@@ -10,8 +16,7 @@
             <!-- Bootstrap core CSS -->
             <link href="../../../assets/css/bootstrap.min.css" rel="stylesheet"/>
             <!-- Custom styles for this template -->
-            <link href="../../../assets/css/jumbotron-narrow.css" rel="stylesheet">  
-            <script src="../../../assets/js/jquery-1.11.3.min.js"></script>
+            <link href="../../../assets/css/jumbotron-narrow.css" rel="stylesheet">
         </head>
         <body>
             <div class="container">
@@ -20,7 +25,7 @@
                 </div>
                 <div style="width: 100%;padding-top:0px;font-weight: bold;color: #333333"><h3>Querydr</h3></div>
                 <div style="width: 100% ;border-bottom: 2px solid black;padding-bottom: 20px" >
-                    <form action="/vnpay_php/vnpay_query.php" id="frmCreateOrder" method="post">        
+                    <form action="" id="frmCreateOrder" method="post">        
                         <div class="form-group">
                             <label >OrderID</label>
                             <input class="form-control" data-val="true"  name="orderid" type="text" value="" />
@@ -35,15 +40,12 @@
 
 
                 <?php
-                /*
-                * To change this license header, choose License Headers in Project Properties.
-                * To change this template file, choose Tools | Templates
-                * and open the template in the editor.
-                */
-                    require_once(__DIR__ . "/../../../config/config.php");
-
                 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                    $orderid = $_POST["orderid"];
+                    requirePostAndCsrf(false);
+                    if (empty($vnp_TmnCode) || empty($vnp_HashSecret)) {
+                        echo '<div class="alert alert-danger">VNPay chưa được cấu hình trên máy chủ.</div>';
+                    } else {
+                    $orderid = trim((string) ($_POST["orderid"] ?? ''));
                     $hashSecret = $vnp_HashSecret;
                     $ipaddr = $_SERVER['REMOTE_ADDR'];
                     $inputData = array(
@@ -80,7 +82,8 @@
                     curl_setopt($ch, CURLOPT_HEADER, 0);
                     $data = curl_exec($ch);
                     curl_close($ch);
-                    echo $data;
+                    echo '<pre>' . htmlspecialchars((string) $data, ENT_QUOTES, 'UTF-8') . '</pre>';
+                    }
                 }
                 ?>
             </div>

@@ -1,28 +1,73 @@
 <?php
 require_once __DIR__ . '/../../../config/config.php';
+require_once __DIR__ . '/../../Services/NotificationService.php';
 
-function createNotification($pdo, $data) {
-    try {
-        $sql = "INSERT INTO notifications (user_id, title, message, type, is_read) 
-                VALUES (:user_id, :title, :message, :type, 0)";
-        $stmt = $pdo->prepare($sql);
-        $result = $stmt->execute([
-            ':user_id' => $data['user_id'] ?: null, // NULL = All users
-            ':title' => $data['title'],
-            ':message' => $data['message'],
-            ':type' => $data['type'] ?? 'admin'
-        ]);
-        return $result ? true : ['error' => 'Execute failed', 'info' => $stmt->errorInfo()];
-    } catch (PDOException $e) {
-        return ['error' => $e->getMessage(), 'code' => $e->getCode()];
+/**
+ * Class wrapper for DI Container & OOP callers alongside procedural backward-compatibility wrappers.
+ */
+class NotificationModel
+{
+    private PDO $pdo;
+    private NotificationService $service;
+
+    public function __construct(?PDO $pdo = null)
+    {
+        if ($pdo instanceof PDO) {
+            $this->pdo = $pdo;
+        } else {
+            global $pdo;
+            $this->pdo = $pdo instanceof PDO ? $pdo : Database::getInstance()->getConnection();
+        }
+        $this->service = new NotificationService($this->pdo);
+    }
+
+    public function create(array $data): bool
+    {
+        return $this->service->createNotification($data);
+    }
+
+    public function getForUser(int $userId, string $status = 'all', int $limit = 100): array
+    {
+        return $this->service->getUserNotifications($userId, $status, $limit);
+    }
+
+    public function countUnread(int $userId): int
+    {
+        return $this->service->countUnread($userId);
+    }
+
+    public function markRead(int $notificationId, int $userId, bool $isRead = true): bool
+    {
+        return $this->service->markRead($notificationId, $userId, $isRead);
+    }
+
+    public function markAllRead(int $userId): int
+    {
+        return $this->service->markAllRead($userId);
+    }
+
+    public function deleteForUser(int $notificationId, int $userId): bool
+    {
+        return $this->service->deleteForUser($notificationId, $userId);
+    }
+
+    public function deleteAllRead(int $userId): int
+    {
+        return $this->service->deleteAllReadForUser($userId);
     }
 }
 
-function getSentNotifications($pdo) {
+function createNotification($pdo, $data)
+{
+    return (new NotificationService($pdo))->createNotification((array) $data);
+}
+
+function getSentNotifications($pdo)
+{
     try {
-        $sql = "SELECT n.*, u.username 
-                FROM notifications n 
-                LEFT JOIN users u ON n.user_id = u.id 
+        $sql = "SELECT n.*, u.username
+                FROM notifications n
+                LEFT JOIN users u ON n.user_id = u.id
                 WHERE n.type = 'admin'
                 ORDER BY n.created_at DESC";
         $stmt = $pdo->query($sql);
@@ -32,16 +77,18 @@ function getSentNotifications($pdo) {
     }
 }
 
-function deleteNotification($pdo, $id) {
+function deleteNotification($pdo, $id)
+{
     try {
         $stmt = $pdo->prepare("DELETE FROM notifications WHERE id = :id");
-        return $stmt->execute([':id' => $id]);
+        return $stmt->execute([':id' => (int) $id]);
     } catch (PDOException $e) {
         return false;
     }
 }
 
-function getAllUsers($pdo) {
+function getAllUsers($pdo)
+{
     try {
         $stmt = $pdo->query("SELECT id, username, email FROM users WHERE role != 'admin' ORDER BY username ASC");
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -50,69 +97,35 @@ function getAllUsers($pdo) {
     }
 }
 
-// User notification management functions
-function markNotificationAsRead($pdo, $notificationId, $userId) {
-    try {
-        $stmt = $pdo->prepare("UPDATE notifications SET is_read = 1 WHERE id = :id AND user_id = :user_id");
-        return $stmt->execute([':id' => $notificationId, ':user_id' => $userId]);
-    } catch (PDOException $e) {
-        return false;
-    }
+function markNotificationAsRead($pdo, $notificationId, $userId)
+{
+    return (new NotificationService($pdo))->markRead((int) $notificationId, (int) $userId, true);
 }
 
-function markNotificationAsUnread($pdo, $notificationId, $userId) {
-    try {
-        $stmt = $pdo->prepare("UPDATE notifications SET is_read = 0 WHERE id = :id AND user_id = :user_id");
-        return $stmt->execute([':id' => $notificationId, ':user_id' => $userId]);
-    } catch (PDOException $e) {
-        return false;
-    }
+function markNotificationAsUnread($pdo, $notificationId, $userId)
+{
+    return (new NotificationService($pdo))->markRead((int) $notificationId, (int) $userId, false);
 }
 
-function markAllAsRead($pdo, $userId) {
-    try {
-        $stmt = $pdo->prepare("UPDATE notifications SET is_read = 1 WHERE user_id = :user_id AND is_read = 0");
-        $stmt->execute([':user_id' => $userId]);
-        return $stmt->rowCount();
-    } catch (PDOException $e) {
-        return 0;
-    }
+function markAllAsRead($pdo, $userId)
+{
+    return (new NotificationService($pdo))->markAllRead((int) $userId);
 }
 
-function deleteNotificationForUser($pdo, $notificationId, $userId) {
-    try {
-        $stmt = $pdo->prepare("DELETE FROM notifications WHERE id = :id AND user_id = :user_id");
-        return $stmt->execute([':id' => $notificationId, ':user_id' => $userId]);
-    } catch (PDOException $e) {
-        return false;
-    }
+function deleteNotificationForUser($pdo, $notificationId, $userId)
+{
+    return (new NotificationService($pdo))->deleteForUser((int) $notificationId, (int) $userId);
 }
 
-function deleteAllReadNotifications($pdo, $userId) {
-    try {
-        $stmt = $pdo->prepare("DELETE FROM notifications WHERE user_id = :user_id AND is_read = 1");
-        $stmt->execute([':user_id' => $userId]);
-        return $stmt->rowCount();
-    } catch (PDOException $e) {
-        return 0;
-    }
+function deleteAllReadNotifications($pdo, $userId)
+{
+    return (new NotificationService($pdo))->deleteAllReadForUser((int) $userId);
 }
 
-function getNotificationsByStatus($pdo, $userId, $status = 'all') {
+function getNotificationsByStatus($pdo, $userId, $status = 'all')
+{
     try {
-        $sql = "SELECT * FROM notifications WHERE user_id = :user_id";
-        
-        if ($status === 'unread') {
-            $sql .= " AND is_read = 0";
-        } elseif ($status === 'read') {
-            $sql .= " AND is_read = 1";
-        }
-        
-        $sql .= " ORDER BY created_at DESC";
-        
-        $stmt = $pdo->prepare($sql);
-        $stmt->execute([':user_id' => $userId]);
-        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+        return (new NotificationService($pdo))->getUserNotifications((int) $userId, (string) $status);
     } catch (PDOException $e) {
         return [];
     }

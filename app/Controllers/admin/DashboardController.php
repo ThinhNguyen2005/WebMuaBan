@@ -9,6 +9,7 @@ ini_set('display_errors', 0);
 ob_start();
 
 require_once __DIR__ . '/../../../config/config.php';
+require_once __DIR__ . '/../auth_helper.php';
 
 // Clear any output that may have been generated
 while (ob_get_level() > 0) {
@@ -18,11 +19,8 @@ while (ob_get_level() > 0) {
 // Set JSON header
 header('Content-Type: application/json; charset=utf-8');
 
-// Check admin permission
-if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin') {
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
-    exit;
-}
+// Check admin permission via DB
+requireAdminJson();
 
 $action = $_GET['action'] ?? '';
 
@@ -38,13 +36,29 @@ try {
     } elseif ($action === 'get_years') {
         $years = getAvailableYears($pdo);
         echo json_encode(['success' => true, 'years' => $years], JSON_UNESCAPED_UNICODE);
+    } elseif ($action === 'metrics') {
+        echo json_encode([
+            'success' => true,
+            'metrics' => getDashboardMetrics($pdo),
+        ], JSON_UNESCAPED_UNICODE);
     } else {
         echo json_encode(['success' => false, 'message' => 'Invalid action'], JSON_UNESCAPED_UNICODE);
     }
-} catch (Exception $e) {
-    echo json_encode(['success' => false, 'message' => 'Server error: ' . $e->getMessage()], JSON_UNESCAPED_UNICODE);
+} catch (Throwable $e) {
+    error_log('DashboardController error: ' . $e->getMessage());
+    http_response_code(500);
+    echo json_encode(['success' => false, 'message' => 'Không thể tải dữ liệu bảng điều khiển lúc này.'], JSON_UNESCAPED_UNICODE);
 }
 exit;
+
+function getDashboardMetrics(PDO $pdo): array {
+    return [
+        'total_orders' => (int) $pdo->query("SELECT COUNT(*) FROM orders")->fetchColumn(),
+        'paid_orders' => (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE payment_status = 'paid'")->fetchColumn(),
+        'pending_orders' => (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE status = 'pending'")->fetchColumn(),
+        'unread_messages' => (int) $pdo->query("SELECT COUNT(*) FROM box_chat WHERE is_read = 0")->fetchColumn(),
+    ];
+}
 
 function getDateRange($period, $year = null) {
     $year = $year ?? date('Y');
@@ -327,11 +341,15 @@ function getTopProducts($pdo, $startDate, $endDate, $limit = 10) {
         LEFT JOIN product_images pi ON p.id = pi.product_id AND pi.is_primary = 1
         LEFT JOIN order_items oi ON p.id = oi.product_id
         LEFT JOIN orders o ON oi.order_id = o.id AND o.created_at BETWEEN ? AND ? AND o.payment_status = 'paid'
+        WHERE p.status != 'deleted'
         GROUP BY p.id, p.title, pi.image_path, p.price, p.stock_quantity
         ORDER BY total_sold DESC
         LIMIT ?
     ");
-    $stmt->execute([$startDate, $endDate, $limit]);
+    $stmt->bindValue(1, $startDate);
+    $stmt->bindValue(2, $endDate);
+    $stmt->bindValue(3, max(1, min(100, (int) $limit)), PDO::PARAM_INT);
+    $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
@@ -354,7 +372,10 @@ function getTopCustomers($pdo, $startDate, $endDate, $limit = 5) {
         ORDER BY total_spent DESC
         LIMIT ?
     ");
-    $stmt->execute([$startDate, $endDate, $limit]);
+    $stmt->bindValue(1, $startDate);
+    $stmt->bindValue(2, $endDate);
+    $stmt->bindValue(3, max(1, min(100, (int) $limit)), PDO::PARAM_INT);
+    $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }
 
@@ -409,6 +430,7 @@ function getRecentOrdersDetailed($pdo, $limit = 10) {
         ORDER BY o.created_at DESC
         LIMIT ?
     ");
-    $stmt->execute([$limit]);
+    $stmt->bindValue(1, max(1, min(100, (int) $limit)), PDO::PARAM_INT);
+    $stmt->execute();
     return $stmt->fetchAll(PDO::FETCH_ASSOC);
 }

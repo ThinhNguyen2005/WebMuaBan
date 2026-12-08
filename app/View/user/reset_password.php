@@ -1,19 +1,21 @@
 <?php
 // Trang reset mật khẩu với token
+header('Referrer-Policy: no-referrer');
 $config_path = __DIR__ . '/../../../config/config.php';
 require_once($config_path);
+require_once(__DIR__ . '/../../Controllers/auth_helper.php');
 require_once(__DIR__ . '/../../Controllers/user/PasswordResetController.php');
 
 // Nếu đã đăng nhập thì chuyển về trang chủ
 if (isset($_SESSION['user_id'])) {
-    header('Location: ' . BASE_URL . 'app/View/Home.php');
+    header('Location: ' . BASE_URL . 'public/index.php');
     exit();
 }
 
 $controller = new PasswordResetController($pdo);
 $success_message = '';
 $error_message = '';
-$token = $_GET['token'] ?? '';
+$token = trim((string) ($_POST['token'] ?? $_GET['token'] ?? ''));
 $user_info = null;
 
 // Kiểm tra token hợp lệ
@@ -29,16 +31,19 @@ if (empty($token)) {
 }
 
 // Xử lý form submit
-if ($_SERVER['REQUEST_METHOD'] == 'POST' && $user_info) {
-    $data = $_POST;
-    $data['token'] = $token;
-    
-    $result = $controller->resetPassword($data);
-    
-    if ($result['success']) {
-        $success_message = $result['message'];
-    } else {
-        $error_message = $result['message'];
+if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    requirePostAndCsrf(false);
+    if ($user_info) {
+        $data = $_POST;
+        $data['token'] = $token;
+
+        $result = $controller->resetPassword($data);
+
+        if ($result['success']) {
+            $success_message = $result['message'];
+        } else {
+            $error_message = $result['message'];
+        }
     }
 }
 ?>
@@ -46,6 +51,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $user_info) {
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đặt lại mật khẩu - Cửa Hàng Đồ Cũ</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -268,7 +274,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST' && $user_info) {
                 </a>
             </div>
         <?php elseif ($user_info): ?>
-        <form method="POST" id="resetPasswordForm">
+        <form method="POST" action="<?php echo BASE_URL; ?>reset-password" id="resetPasswordForm">
+            <input type="hidden" name="token" value="<?php echo htmlspecialchars($token, ENT_QUOTES, 'UTF-8'); ?>">
+            <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken(), ENT_QUOTES, 'UTF-8'); ?>">
             <div class="mb-3">
                 <label for="new_password" class="form-label">Mật khẩu mới</label>
                 <div class="input-group">

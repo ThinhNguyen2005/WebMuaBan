@@ -1,6 +1,16 @@
 document.addEventListener("DOMContentLoaded", function () {
   const paymentOptions = document.querySelectorAll(".payment-option");
   const checkoutForm = document.getElementById("checkout-form");
+  const submitBtn = document.querySelector(".btn-checkout-action");
+
+  function syncPaymentButtonLabel(method) {
+    if (!submitBtn) return;
+    if (method === 'cod') {
+      submitBtn.innerHTML = '<i class="fas fa-check-circle me-2"></i>XÁC NHẬN ĐẶT HÀNG (COD)';
+    } else {
+      submitBtn.innerHTML = '<i class="fas fa-lock me-2"></i>THANH TOÁN QUA VNPAY';
+    }
+  }
 
   // Handle payment option selection styling
   paymentOptions.forEach((option) => {
@@ -8,9 +18,9 @@ document.addEventListener("DOMContentLoaded", function () {
       const radio = this.querySelector('input[type="radio"]');
       if (radio && !radio.disabled) {
         radio.checked = true;
-        // Update active class
         paymentOptions.forEach(opt => opt.classList.remove('active'));
         this.classList.add('active');
+        syncPaymentButtonLabel(radio.value);
       }
     });
   });
@@ -18,20 +28,27 @@ document.addEventListener("DOMContentLoaded", function () {
   // Validation before submit
   if (checkoutForm) {
     checkoutForm.addEventListener("submit", function (e) {
-      const fullname = document.getElementById('txt_billing_fullname').value;
-      const province = document.getElementById('province').value;
-      const district = document.getElementById('district').value;
-      const ward = document.getElementById('ward').value;
-      const address = document.getElementById('specific_address').value;
+      const fullnameEl = document.getElementById('txt_billing_fullname');
+      const provinceEl = document.getElementById('province');
+      const districtEl = document.getElementById('district');
+      const wardEl = document.getElementById('ward');
+      const addressEl = document.getElementById('specific_address');
+      const fullname = fullnameEl ? fullnameEl.value : '';
+      const province = provinceEl ? provinceEl.value : '';
+      const district = districtEl ? districtEl.value : '';
+      const ward = wardEl ? wardEl.value : '';
+      const address = addressEl ? addressEl.value : '';
 
-      // Bỏ district vì dùng API v2 (2 cấp)
-      if (!fullname || !province || !ward || !address) {
+      // Bỏ district vì dùng API v2 (2 cấp), đồng thời cho phép nhập địa chỉ cụ thể nếu API tỉnh/phường offline
+      const hasFallbackAddress = document.getElementById('txt_inv_addr1')?.value?.trim() !== '';
+      if (!fullname || (!hasFallbackAddress && (!province || !ward) && !address) || !address) {
         e.preventDefault();
         showToast("Vui lòng điền đầy đủ thông tin giao hàng", "error");
         return;
       }
 
-      showToast("Đang chuyển hướng đến cổng thanh toán...", "success");
+      const selectedMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'vnpay';
+      showToast(selectedMethod === 'cod' ? "Đang tạo đơn hàng COD..." : "Đang chuyển hướng đến cổng thanh toán...", "success");
     });
   }
 
@@ -51,6 +68,12 @@ document.addEventListener("DOMContentLoaded", function () {
     toast.id = toastId;
     toast.style.display = "flex";
 
+    const escapedMsg = String(message ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&#39;');
     toast.innerHTML = `
         <div class="toast-icon">
             <i class="fas ${type === "error" ? "fa-exclamation-circle" : "fa-check-circle"}"></i>
@@ -62,7 +85,7 @@ document.addEventListener("DOMContentLoaded", function () {
                     <i class="fas fa-times"></i>
                 </button>
             </div>
-            <div class="toast-message">${message}</div>
+            <div class="toast-message">${escapedMsg}</div>
         </div>
     `;
 
@@ -98,9 +121,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
     try {
       const baseUrl = window.baseUrl || (window.APP_CONFIG ? window.APP_CONFIG.baseUrl : '/');
+      const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
       const response = await fetch(`${baseUrl}app/Controllers/cart/CartController.php`, {
         method: 'POST',
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        headers: {
+          'Content-Type': 'application/x-www-form-urlencoded',
+          ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
+        },
         body: `action=apply_coupon&code=${encodeURIComponent(code)}`
       });
       const data = await response.json();
@@ -162,9 +189,13 @@ document.addEventListener("DOMContentLoaded", function () {
 
       try {
         const baseUrl = window.baseUrl || (window.APP_CONFIG ? window.APP_CONFIG.baseUrl : '/');
+        const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         const response = await fetch(`${baseUrl}app/Controllers/cart/CartController.php`, {
           method: 'POST',
-          headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+          headers: {
+            'Content-Type': 'application/x-www-form-urlencoded',
+            ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
+          },
           body: 'action=remove_coupon'
         });
 

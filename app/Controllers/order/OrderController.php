@@ -249,27 +249,47 @@ function updateOrderPaymentStatus(PDO $pdo, $order_id, $payment_status) {
  * @return bool True nếu thành công
  */
 function cancelOrder(PDO $pdo, $order_id, $user_id, $reason = null) {
-    // Kiểm tra xem đơn hàng có thể hủy không
-    $stmt = $pdo->prepare("SELECT status FROM orders WHERE id = ? AND buyer_id = ?");
-    $stmt->execute([$order_id, $user_id]);
-    $order = $stmt->fetch(PDO::FETCH_ASSOC);
-    
-    if (!$order) {
-        return false; // Không tìm thấy đơn hàng hoặc không có quyền
+    require_once __DIR__ . '/../../Services/OrderLifecycleService.php';
+    $service = new OrderLifecycleService($pdo);
+    $res = $service->cancelOrder((int) $order_id, (int) $user_id, (string) ($reason ?? 'Khách hàng hủy đơn'));
+    return !empty($res['success']);
+}
+
+function handleOrderApiAction(PDO $pdo, string $action): void {
+    require_once __DIR__ . '/../auth_helper.php';
+    require_once __DIR__ . '/../../Services/OrderLifecycleService.php';
+
+    requireLoginJson();
+    requirePostAndCsrf(true);
+
+    $userId = (int) ($_SESSION['user_id'] ?? 0);
+    $jsonBody = getRequestJsonBody();
+    $orderId = isset($_POST['order_id']) ? (int) $_POST['order_id'] : (int) ($jsonBody['order_id'] ?? 0);
+    $reason = isset($_POST['reason']) ? (string) $_POST['reason'] : (string) ($jsonBody['reason'] ?? 'Khách hàng hủy đơn');
+
+    $service = new OrderLifecycleService($pdo);
+    header('Content-Type: application/json; charset=utf-8');
+
+    if ($orderId <= 0) {
+        http_response_code(400);
+        echo json_encode(['success' => false, 'message' => 'ID đơn hàng không hợp lệ.'], JSON_UNESCAPED_UNICODE);
+        exit;
     }
-    
-    if ($order['status'] === 'success') {
-        return false; // Không thể hủy đơn hàng đã thành công
+
+    if ($action === 'cancel') {
+        $result = $service->cancelOrder($orderId, $userId, $reason);
+    } elseif ($action === 'reorder') {
+        $result = $service->reorder($orderId, $userId);
+    } else {
+        http_response_code(400);
+        $result = ['success' => false, 'message' => 'Hành động đơn hàng không hợp lệ.'];
     }
-    
-    // Cập nhật trạng thái thành 'failed'
-    $update_stmt = $pdo->prepare("
-        UPDATE orders 
-        SET status = 'failed', notes = CONCAT(IFNULL(notes, ''), '\nLý do hủy: ', ?), updated_at = NOW() 
-        WHERE id = ? AND buyer_id = ?
-    ");
-    
-    return $update_stmt->execute([$reason ?? 'Khách hàng hủy đơn', $order_id, $user_id]);
+
+    if (empty($result['success'])) {
+        http_response_code(400);
+    }
+    echo json_encode($result, JSON_UNESCAPED_UNICODE);
+    exit;
 }
 
 /**
@@ -333,7 +353,14 @@ function generateOrderNumber() {
  */
 function formatOrderStatus($status) {
     $statuses = [
+        'pending' => ['text' => 'Chờ xử lý', 'class' => 'badge-warning'],
+        'confirmed' => ['text' => 'Đã xác nhận', 'class' => 'badge-info'],
+        'shipping' => ['text' => 'Đang giao hàng', 'class' => 'badge-primary'],
+        'delivered' => ['text' => 'Đã giao hàng', 'class' => 'badge-success'],
         'success' => ['text' => 'Thành công', 'class' => 'badge-success'],
+        'cancelled' => ['text' => 'Đã hủy', 'class' => 'badge-secondary'],
+        'expired' => ['text' => 'Hết hạn giữ chỗ', 'class' => 'badge-secondary'],
+        'reconciliation_required' => ['text' => 'Cần đối soát', 'class' => 'badge-danger'],
         'failed' => ['text' => 'Thất bại', 'class' => 'badge-danger']
     ];
     

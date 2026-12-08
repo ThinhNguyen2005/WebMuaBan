@@ -1,12 +1,10 @@
 <?php
 require_once('../../../config/config.php');
+require_once('../auth_helper.php');
 
-// Kiểm tra quyền admin
-if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin') {
-    http_response_code(403);
-    echo json_encode(['error' => 'Không có quyền']);
-    exit;
-}
+header('Content-Type: application/json; charset=utf-8');
+requireAdminJson();
+requirePostAndCsrf(true);
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -52,7 +50,8 @@ try {
     
     echo json_encode(['success' => true, 'message' => 'Đã cập nhật tin nhắn']);
 } catch (PDOException $e) {
+    error_log('UpdateMessageController error: ' . $e->getMessage());
     http_response_code(500);
-    echo json_encode(['error' => 'Lỗi: ' . $e->getMessage()]);
+    echo json_encode(['error' => 'Không thể cập nhật tin nhắn lúc này'], JSON_UNESCAPED_UNICODE);
 }
 

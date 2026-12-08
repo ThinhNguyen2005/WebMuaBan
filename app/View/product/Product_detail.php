@@ -62,24 +62,69 @@ if (isset($_SESSION['user_id'])) {
 
 <head>
     <meta charset="UTF-8">
+    <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title><?php echo htmlspecialchars($product['title']); ?> - Web Mua Bán Đồ Cũ</title>
 
-    <!-- Meta tags để tránh adblock -->
+    <!-- Meta SEO, OpenGraph & JSON-LD -->
+    <?php
+    $productTitleText = (string) ($product['title'] ?? 'Sản phẩm');
+    $productDescText = trim((string) preg_replace('/\s+/', ' ', strip_tags((string) ($product['description'] ?? $productTitleText))));
+    if (function_exists('mb_substr') && mb_strlen($productDescText, 'UTF-8') > 160) {
+        $productDescText = mb_substr($productDescText, 0, 157, 'UTF-8') . '...';
+    }
+    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
+    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
+    $basePrefix = rtrim(BASE_URL, '/');
+    $canonicalUrl = $scheme . '://' . $host . ($basePrefix === '/' ? '' : $basePrefix) . '/product?id=' . (int) $product['id'];
+    $firstImageRel = !empty($product_images[0]['image_path']) ? ltrim((string) $product_images[0]['image_path'], '/') : '';
+    $ogImageUrl = $firstImageRel !== '' ? ($scheme . '://' . $host . ($basePrefix === '/' ? '' : $basePrefix) . '/public/' . $firstImageRel) : '';
+    $isProductActive = (($product['status'] ?? '') === 'active') && ((int) ($product['stock_quantity'] ?? 1) > 0);
+    $productJsonLd = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Product',
+        'name' => $productTitleText,
+        'description' => $productDescText,
+        'url' => $canonicalUrl,
+        'offers' => [
+            '@type' => 'Offer',
+            'priceCurrency' => 'VND',
+            'price' => (float) ($product['price'] ?? 0),
+            'availability' => $isProductActive ? 'https://schema.org/InStock' : 'https://schema.org/OutOfStock',
+            'url' => $canonicalUrl,
+        ],
+    ];
+    if ($ogImageUrl !== '') {
+        $productJsonLd['image'] = [$ogImageUrl];
+    }
+    ?>
+    <meta name="description" content="<?php echo htmlspecialchars($productDescText, ENT_QUOTES, 'UTF-8'); ?>">
+    <?php if (($product['status'] ?? '') === 'active'): ?>
+    <meta name="robots" content="index, follow">
+    <?php else: ?>
     <meta name="robots" content="noindex, nofollow">
-    <meta name="googlebot" content="noindex, nofollow">
+    <?php endif; ?>
+    <link rel="canonical" href="<?php echo htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8'); ?>">
+    <meta property="og:type" content="product">
+    <meta property="og:title" content="<?php echo htmlspecialchars($productTitleText, ENT_QUOTES, 'UTF-8'); ?>">
+    <meta property="og:description" content="<?php echo htmlspecialchars($productDescText, ENT_QUOTES, 'UTF-8'); ?>">
+    <meta property="og:url" content="<?php echo htmlspecialchars($canonicalUrl, ENT_QUOTES, 'UTF-8'); ?>">
+    <?php if ($ogImageUrl !== ''): ?>
+    <meta property="og:image" content="<?php echo htmlspecialchars($ogImageUrl, ENT_QUOTES, 'UTF-8'); ?>">
+    <?php endif; ?>
+    <script type="application/ld+json"><?php echo json_encode($productJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?></script>
 
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="<?php echo BASE_URL; ?>public/assets/css/footer.css" rel="stylesheet">
+    <link href="<?php echo htmlspecialchars(assetUrl('assets/css/footer.css'), ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/product_detail.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/product_detail.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <!-- Shopee Style Product Detail -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/product-detail-shopee.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/review-modal.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/product-detail-shopee.css'), ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/review-modal.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <!-- Mobile Responsive CSS for Product Pages (Loaded last for override) -->
     <link rel="stylesheet"
-        href="<?php echo BASE_URL; ?>public/assets/css/mobile-product-pages.css?v=<?php echo time(); ?>">
+        href="<?php echo htmlspecialchars(assetUrl('assets/css/mobile-product-pages.css'), ENT_QUOTES, 'UTF-8'); ?>">
 
     <!-- Thêm style inline để đảm bảo review system hiển thị -->
     <style>
@@ -202,7 +247,7 @@ if (isset($_SESSION['user_id'])) {
         </div>
     </div>
 
-    <div class="product-detail-container">
+    <main id="main-content" class="product-detail-container">
         <!-- Breadcrumb
         <nav class="breadcrumb-custom">
             <ol class="breadcrumb mb-0">
@@ -229,10 +274,10 @@ if (isset($_SESSION['user_id'])) {
                                 <!-- Navigation Arrows -->
                                 <?php if (count($product_images) > 1): ?>
                                     <div class="image-navigation">
-                                        <button class="nav-arrow" onclick="previousImage()" title="Ảnh trước">
+                                        <button type="button" class="nav-arrow" onclick="previousImage()" title="Ảnh trước" aria-label="Ảnh trước">
                                             <i class="fas fa-chevron-left"></i>
                                         </button>
-                                        <button class="nav-arrow" onclick="nextImage()" title="Ảnh tiếp theo">
+                                        <button type="button" class="nav-arrow" onclick="nextImage()" title="Ảnh tiếp theo" aria-label="Ảnh tiếp theo">
                                             <i class="fas fa-chevron-right"></i>
                                         </button>
                                     </div>
@@ -293,8 +338,8 @@ if (isset($_SESSION['user_id'])) {
                                         <i class="fas fa-tags me-1"></i> Giá tốt nhất trong 30 ngày qua
                                     </div>
                                 </div>
-                                <button class="wishlist-btn" id="wishlistBtn"
-                                    onclick="toggleWishlist(<?php echo $product['id']; ?>)" title="Yêu thích">
+                                <button type="button" class="wishlist-btn" id="wishlistBtn"
+                                    onclick="toggleWishlist(<?php echo $product['id']; ?>)" title="Yêu thích" aria-label="Yêu thích sản phẩm">
                                     <i class="far fa-heart"></i>
                                 </button>
                             </div>
@@ -552,7 +597,20 @@ if (isset($_SESSION['user_id'])) {
 
                 <div id="reviewsList">
                     <?php
-                    $stmt = $pdo->prepare('SELECT * FROM review_products WHERE product_id = ? ORDER BY sent_at DESC');
+                    $stmt = $pdo->prepare('
+                        SELECT r.*,
+                               EXISTS (
+                                   SELECT 1
+                                   FROM orders o
+                                   INNER JOIN order_items oi ON oi.order_id = o.id
+                                   WHERE o.buyer_id = r.user_id
+                                     AND oi.product_id = r.product_id
+                                     AND (o.payment_status = "paid" OR o.status IN ("delivered", "success"))
+                               ) AS is_verified_purchase
+                        FROM review_products r
+                        WHERE r.product_id = ?
+                        ORDER BY r.sent_at DESC
+                    ');
                     $stmt->execute([$product_id]);
 
                     $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);
@@ -563,6 +621,7 @@ if (isset($_SESSION['user_id'])) {
                             $review_sent_at = $review['sent_at'];
                             $review_content = $review['content'];
                             $is_recommended = isset($review['is_recommended']) && $review['is_recommended'] == 1;
+                            $is_verified_purchase = !empty($review['is_verified_purchase']);
 
                             echo '<div class="review-item border-bottom pb-4 mb-4">
                             <div class="d-flex justify-content-between mb-2">
@@ -579,10 +638,10 @@ if (isset($_SESSION['user_id'])) {
                                 <div class="text-warning small me-3">
                                     ' . str_repeat('<i class="fas fa-star"></i>', (int) ($review['rating'] ?? 5)) . '
                                     ' . str_repeat('<i class="far fa-star"></i>', 5 - (int) ($review['rating'] ?? 5)) . '
-                                </div>
+                                </div>' . ($is_verified_purchase ? '
                                 <div class="verified-badge text-success small">
-                                    <i class="fas fa-check-circle me-1"></i>Đã mua tại WebMuaBanDoCu
-                                </div>
+                                    <i class="fas fa-check-circle me-1"></i>Đã mua hàng
+                                </div>' : '') . '
                             </div>
 
                             <div class="review-text text-dark mb-3" style="font-size: 15px; line-height: 1.5;">' . nl2br(htmlspecialchars($review_content)) . '</div>
@@ -646,7 +705,7 @@ if (isset($_SESSION['user_id'])) {
                     <div class="related-grid">
                         <?php foreach ($related_products as $related): ?>
                             <div class="related-item"
-                                onclick="window.location.href='?page=product_detail&id=<?php echo $related['id']; ?>'">
+                                onclick="window.location.href='<?php echo BASE_URL; ?>product?id=<?php echo (int) $related['id']; ?>'">
                                 <?php if ($related['image_path']): ?>
                                     <img src="<?php echo BASE_URL; ?>public/<?php echo htmlspecialchars($related['image_path']); ?>"
                                         alt="<?php echo htmlspecialchars($related['title']); ?>" class="related-image">
@@ -668,7 +727,7 @@ if (isset($_SESSION['user_id'])) {
                     </div>
                 </div>
             <?php endif; ?>
-        </div>
+        </main>
         <!-- End product-detail-container -->
 
         <script>let product_id = <?php echo $product_id ?></script>

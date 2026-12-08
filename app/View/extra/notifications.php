@@ -7,13 +7,12 @@ if (!isset($_SESSION['user_id'])) {
     header('Location: ' . BASE_URL . 'app/View/user/login.php');
     exit;
 }
-$user_id = $_SESSION['user_id'];
-$stmt = $pdo->prepare("SELECT * FROM notifications WHERE user_id = ? ORDER BY created_at DESC");
-$stmt->execute([$user_id]);
-$notifications = $stmt->fetchAll(PDO::FETCH_ASSOC);
+require_once __DIR__ . '/../../Models/admin/NotificationModel.php';
+$user_id = (int) $_SESSION['user_id'];
+$notifications = getNotificationsByStatus($pdo, $user_id, 'all');
 
 // Count unread
-$unreadCount = count(array_filter($notifications, fn($n) => !$n['is_read']));
+$unreadCount = count(array_filter($notifications, fn($n) => empty($n['is_read'])));
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -22,12 +21,21 @@ $unreadCount = count(array_filter($notifications, fn($n) => !$n['is_read']));
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Thông báo của tôi</title>
-    <link rel="stylesheet" href="../../../public/assets/css/footer.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/footer.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        if (typeof tailwind !== 'undefined') {
+            tailwind.config = { corePlugins: { preflight: false } };
+        }
+    </script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" defer></script>
     <!-- Mobile Responsive CSS for Notifications Page -->
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/mobile-notifications-page.css">
     <style>
+        @media (max-width: 991.98px) { #mainHeader { display: none !important; } }
+        @media (min-width: 992px) { .header-simple { display: none !important; } }
         .notification-card {
             transition: all 0.3s ease;
         }

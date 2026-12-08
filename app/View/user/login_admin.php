@@ -2,9 +2,9 @@
 // Sử dụng đường dẫn tuyệt đối thay vì tương đối để tránh lỗi khi được gọi từ router
 $config_path = __DIR__ . '/../../../config/config.php';
 require_once($config_path);
-// Autoloader sẽ tự động load Auth class
+require_once(__DIR__ . '/../../Controllers/auth_helper.php');
 
-// Nếu đã đăng nhập thì chuyển về trang chủ
+// Nếu đã đăng nhập thì chuyển về trang chủ hoặc admin
 if (isset($_SESSION['user_id'])) {
     header('Location: ' . BASE_URL . 'public/index.php');
     exit();
@@ -24,8 +24,9 @@ if (isset($_SESSION['logout_message'])) {
     unset($_SESSION['logout_message']);
 }
 
-// Xử lý đăng nhập
+// Xử lý đăng nhập quản trị
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    requirePostAndCsrf(false);
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
     $remember_me = isset($_POST['remember_me']);
@@ -34,20 +35,30 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $result = $auth->login($email, $password, $remember_me);
         
         if ($result['success']) {
-            // Ưu tiên chuyển hướng về trang đã lưu trong session, sau đó là GET param, cuối cùng là trang chủ
-            $redirect_url = BASE_URL . 'public/index.php'; // Mặc định là trang chủ
-            if (isset($_SESSION['login_redirect_url'])) {
-                $redirect_url = $_SESSION['login_redirect_url'];
-                unset($_SESSION['login_redirect_url']); // Xóa session sau khi sử dụng
-            } elseif (isset($_GET['redirect'])) {
-                // Kiểm tra tính hợp lệ của URL từ GET để tránh Open Redirect Vulnerability
-                if (filter_var($_GET['redirect'], FILTER_VALIDATE_URL) === FALSE || parse_url($_GET['redirect'], PHP_URL_HOST) === null) {
-                    $redirect_url = $_GET['redirect'];
+            // Xác minh vai trò admin trực tiếp từ DB
+            $uid = (int) ($_SESSION['user_id'] ?? 0);
+            $roleStmt = $pdo->prepare("SELECT role, status FROM users WHERE id = ? LIMIT 1");
+            $roleStmt->execute([$uid]);
+            $roleRow = $roleStmt->fetch(PDO::FETCH_ASSOC);
+
+            if (!$roleRow || $roleRow['role'] !== 'admin' || $roleRow['status'] !== 'active') {
+                $auth->logout();
+                if (session_status() === PHP_SESSION_NONE) {
+                    session_start();
                 }
+                $error_message = 'Tài khoản không có quyền truy cập trang quản trị.';
+            } else {
+                $redirect_url = BASE_URL . 'admin';
+                if (isset($_SESSION['login_redirect_url'])) {
+                    $redirect_url = sanitizeLocalRedirect((string) $_SESSION['login_redirect_url'], BASE_URL . 'admin');
+                    unset($_SESSION['login_redirect_url']);
+                } elseif (isset($_GET['redirect'])) {
+                    $redirect_url = sanitizeLocalRedirect((string) $_GET['redirect'], BASE_URL . 'admin');
+                }
+
+                header('Location: ' . $redirect_url);
+                exit();
             }
-            
-            header('Location: ' . $redirect_url);
-            exit();
         } else {
             $error_message = $result['message'];
         }
@@ -60,6 +71,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
+    <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng nhập - Web Mua Bán Đồ Cũ</title>    <link href="../../../assets/css/bootstrap.min.css" rel="stylesheet">
     <style>
@@ -107,6 +119,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             <?php endif; ?>
             
             <form method="POST">
+                <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRFToken(), ENT_QUOTES, 'UTF-8'); ?>">
                 <div class="form-group mb-3">
                     <label for="email">Email:</label>
                     <input type="email" 

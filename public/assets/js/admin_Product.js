@@ -1,5 +1,15 @@
 // Xử lý tất cả action buttons bằng AJAX với confirm + lý do từ chối
 // Sử dụng Event Delegation để hỗ trợ cả nút tĩnh (trong bảng) và nút động (trong modal)
+function escapeHtmlAdminProduct(text) {
+    if (text === null || text === undefined) return '';
+    return String(text)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 document.addEventListener('click', function (e) {
     // Tìm thẻ a.action-btn gần nhất
     const btn = e.target.closest('a.action-btn:not(.delete)');
@@ -21,13 +31,28 @@ document.addEventListener('click', function (e) {
         btn.classList.add('disabled');
 
         try {
+            const payload = new URLSearchParams();
+            url.searchParams.forEach((value, key) => {
+                payload.set(key, value);
+            });
             Object.entries(extraParams).forEach(([key, value]) => {
                 if (value !== undefined && value !== null) {
-                    url.searchParams.set(key, value);
+                    payload.set(key, value);
                 }
             });
+            const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+            if (csrfMeta && !payload.has('csrf_token')) {
+                payload.set('csrf_token', csrfMeta.getAttribute('content') || '');
+            }
 
-            const response = await fetch(url.toString(), { credentials: 'same-origin' });
+            const response = await fetch(`${url.origin}${url.pathname}`, {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                },
+                body: payload.toString(),
+                credentials: 'same-origin'
+            });
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
@@ -118,7 +143,8 @@ document.addEventListener('click', function (e) {
         showConfirmDialog(
             'Xác nhận duyệt sản phẩm',
             '<p class="text-xs text-gray-600 dark:text-gray-300">Bạn có chắc muốn duyệt sản phẩm này? Thao tác này sẽ hiển thị sản phẩm cho người dùng.</p>',
-            () => doRequest()
+            () => doRequest(),
+            { isHtml: true }
         );
     } else if (action === 'reject') {
         let productTitle = 'sản phẩm này';
@@ -126,10 +152,11 @@ document.addEventListener('click', function (e) {
             const titleCell = productRow.querySelector('td:nth-child(2) .text-sm');
             if (titleCell) productTitle = titleCell.textContent.trim();
         }
+        const safeProductTitle = escapeHtmlAdminProduct(productTitle);
 
         const messageHtml = `
             <p class="mb-2 text-xs text-gray-600 dark:text-gray-300">
-                Bạn có chắc muốn từ chối <span class="font-semibold">"${productTitle}"</span>? Thao tác này sẽ gửi thông báo đến người bán.
+                Bạn có chắc muốn từ chối <span class="font-semibold">"${safeProductTitle}"</span>? Thao tác này sẽ gửi thông báo đến người bán.
             </p>
             <label class="block mb-1 text-[11px] font-medium text-gray-500 dark:text-gray-400">Lý do từ chối</label>
             <textarea
@@ -152,7 +179,7 @@ document.addEventListener('click', function (e) {
                 const reason = reasonEl ? reasonEl.value.trim() : '';
                 doRequest({ reason });
             },
-            { confirmLabel: 'Xác nhận từ chối', confirmVariant: 'danger' }
+            { confirmLabel: 'Xác nhận từ chối', confirmVariant: 'danger', isHtml: true }
         );
     } else {
         // toggle_featured và các action khác
@@ -178,7 +205,24 @@ document.addEventListener('DOMContentLoaded', function () {
                     this.classList.add('disabled');
 
                     try {
-                        const response = await fetch(url, { credentials: 'same-origin' });
+                        const delUrl = new URL(url, window.location.origin);
+                        const delPayload = new URLSearchParams();
+                        delUrl.searchParams.forEach((value, key) => {
+                            delPayload.set(key, value);
+                        });
+                        const csrfMeta = document.querySelector('meta[name="csrf-token"]');
+                        if (csrfMeta && !delPayload.has('csrf_token')) {
+                            delPayload.set('csrf_token', csrfMeta.getAttribute('content') || '');
+                        }
+
+                        const response = await fetch(`${delUrl.origin}${delUrl.pathname}`, {
+                            method: 'POST',
+                            headers: {
+                                'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                            },
+                            body: delPayload.toString(),
+                            credentials: 'same-origin'
+                        });
                         if (!response.ok) {
                             throw new Error(`HTTP error! status: ${response.status}`);
                         }
@@ -266,20 +310,20 @@ function showConfirmDialog(title, message, confirmCallback, options = {}) {
     const existing = document.getElementById('admin-confirm-overlay');
     if (existing) existing.remove();
 
-    const overlay = document.createElement('div');
+    const overlay = document.createElement('dialog');
     overlay.id = 'admin-confirm-overlay';
-    overlay.className = 'fixed inset-0 z-[9999] flex items-center justify-center bg-black/40 backdrop-blur-sm';
+    overlay.setAttribute('closedby', 'any');
+    overlay.className = 'm-auto w-full max-w-lg px-6 py-5 bg-white rounded-2xl shadow-2xl border border-gray-200 dark:bg-gray-900 dark:border-gray-700 backdrop:bg-black/40 backdrop:backdrop-blur-sm';
 
+    const safeTitle = escapeHtmlAdminProduct(title);
+    const safeConfirmLabel = escapeHtmlAdminProduct(confirmLabel);
     overlay.innerHTML = `
-      <div class="w-full max-w-lg px-6 py-5 bg-white rounded-2xl shadow-2xl border border-gray-200 dark:bg-gray-900 dark:border-gray-700">
         <div class="flex items-start justify-between mb-3">
           <h3 class="text-sm font-semibold text-gray-900 dark:text-gray-100">
-            ${title}
+            ${safeTitle}
           </h3>
         </div>
-        <div class="text-xs text-gray-600 dark:text-gray-300 mb-4 space-y-2" id="admin-confirm-message">
-          ${message}
-        </div>
+        <div class="text-xs text-gray-600 dark:text-gray-300 mb-4 space-y-2" id="admin-confirm-message"></div>
         <div class="flex justify-end gap-2 text-xs pt-2 border-t border-gray-100 dark:border-gray-800">
           <button type="button"
             class="px-3 py-1.5 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-100 dark:border-gray-700 dark:text-gray-300 dark:hover:bg-gray-800"
@@ -289,13 +333,23 @@ function showConfirmDialog(title, message, confirmCallback, options = {}) {
           <button type="button"
             class="${confirmClass}"
             data-role="confirm">
-            ${confirmLabel}
+            ${safeConfirmLabel}
           </button>
         </div>
-      </div>
     `;
+    const msgContainer = overlay.querySelector('#admin-confirm-message');
+    if (msgContainer) {
+        if (options.isHtml) {
+            msgContainer.innerHTML = String(message ?? '');
+        } else {
+            msgContainer.textContent = String(message ?? '');
+        }
+    }
 
     document.body.appendChild(overlay);
+    if (typeof overlay.showModal === 'function') {
+        overlay.showModal();
+    }
 
     const cancelBtn = overlay.querySelector('[data-role="cancel"]');
     const confirmBtn = overlay.querySelector('[data-role="confirm"]');
@@ -318,13 +372,19 @@ function showConfirmDialog(title, message, confirmCallback, options = {}) {
     }
 
     const close = () => {
+        if (overlay.open && typeof overlay.close === 'function') {
+            overlay.close();
+        }
         overlay.remove();
     };
 
     cancelBtn.addEventListener('click', close);
-    overlay.addEventListener('click', (e) => {
-        if (e.target === overlay) close();
-    });
+    overlay.addEventListener('cancel', close);
+    if (!('closedBy' in HTMLDialogElement.prototype)) {
+        overlay.addEventListener('click', (e) => {
+            if (e.target === overlay) close();
+        });
+    }
 
     confirmBtn.addEventListener('click', () => {
         close();

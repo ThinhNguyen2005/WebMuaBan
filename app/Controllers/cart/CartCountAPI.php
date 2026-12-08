@@ -27,11 +27,12 @@ try {
         'count' => (int) $cart_count
     ]);
 
-} catch (Exception $e) {
+} catch (Throwable $e) {
+    error_log('CartCountAPI error: ' . $e->getMessage());
     echo json_encode([
         'success' => false,
-        'error' => $e->getMessage(),
+        'error' => 'Không thể lấy số lượng giỏ hàng',
         'count' => 0
-    ]);
+    ], JSON_UNESCAPED_UNICODE);
 }
 ?>

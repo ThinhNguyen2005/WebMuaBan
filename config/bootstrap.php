@@ -12,10 +12,18 @@
 ob_start();
 
 // Định nghĩa các đường dẫn cơ bản
-define('BASE_PATH', realpath(__DIR__ . '/..'));
-define('APP_PATH', BASE_PATH . '/app');
-define('CONFIG_PATH', BASE_PATH . '/config');
-define('PUBLIC_PATH', BASE_PATH . '/public');
+if (!defined('BASE_PATH')) {
+    define('BASE_PATH', realpath(__DIR__ . '/..'));
+}
+if (!defined('APP_PATH')) {
+    define('APP_PATH', BASE_PATH . '/app');
+}
+if (!defined('CONFIG_PATH')) {
+    define('CONFIG_PATH', BASE_PATH . '/config');
+}
+if (!defined('PUBLIC_PATH')) {
+    define('PUBLIC_PATH', BASE_PATH . '/public');
+}
 
 // Load config chỉ khi file tồn tại (config.php sẽ tự cấu hình error reporting theo APP_ENV)
 if (file_exists(__DIR__ . '/config.php')) {

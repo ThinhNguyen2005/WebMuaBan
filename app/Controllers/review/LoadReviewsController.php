@@ -14,7 +14,21 @@ try {
         exit;
     }
 
-    $stmt = $pdo->prepare("SELECT * FROM review_products WHERE product_id = ? ORDER BY sent_at ASC");
+    $stmt = $pdo->prepare("
+        SELECT r.*,
+               EXISTS (
+                   SELECT 1
+                   FROM orders o
+                   INNER JOIN order_items oi ON oi.order_id = o.id
+                   WHERE o.buyer_id = r.user_id
+                     AND oi.product_id = r.product_id
+                     AND (o.payment_status = 'paid' OR o.status IN ('delivered', 'success'))
+                     AND o.status NOT IN ('cancelled', 'failed', 'expired', 'reconciliation_required')
+               ) AS is_verified_purchase
+        FROM review_products r
+        WHERE r.product_id = ?
+        ORDER BY r.sent_at ASC
+    ");
     $stmt->execute([$product_id]);
 
     $reviews = $stmt->fetchAll(PDO::FETCH_ASSOC);

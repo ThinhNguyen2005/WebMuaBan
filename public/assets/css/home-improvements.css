@@ -262,9 +262,14 @@
 }
 
 .hero-btn.btn-transparent {
-  background: rgba(255, 255, 255, 0.15);
-  color: white;
-  border: 2px solid rgba(255, 255, 255, 0.4);
+  background: rgba(15, 23, 42, 0.58);
+  color: #ffffff;
+  border: 2px solid rgba(255, 255, 255, 0.78);
+}
+
+.hero-btn.btn-transparent:hover {
+  background: rgba(15, 23, 42, 0.78);
+  color: #ffffff;
 }
 
 @media (max-width: 767px) {

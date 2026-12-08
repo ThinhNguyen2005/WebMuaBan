@@ -1,23 +1,22 @@
 <?php
+require_once __DIR__ . '/../../../config/config.php';
+require_once __DIR__ . '/../auth_helper.php';
 require_once __DIR__ . '/../../Models/admin/CouponModel.php';
 
 // Handle Actions
 if (isset($_GET['action'])) {
-    // Suppress warnings to prevent JSON errors
     error_reporting(0);
     ini_set('display_errors', 0);
 
-    // Clear any previous output
     if (ob_get_length())
         ob_clean();
 
-    header('Content-Type: application/json');
+    header('Content-Type: application/json; charset=utf-8');
 
-    // Check admin permission
-    session_start();
-    if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin') {
-        echo json_encode(['success' => false, 'message' => 'Unauthorized']);
-        exit;
+    // Check admin permission via DB
+    requireAdminJson();
+    if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+        requirePostAndCsrf(true);
     }
 
     $action = $_GET['action'];
@@ -39,8 +38,10 @@ if (isset($_GET['action'])) {
             if (createCoupon($pdo, $data)) {
                 echo json_encode(['success' => true, 'message' => 'Tạo mã giảm giá thành công!']);
             }
-        } catch (\Exception $e) {
-            echo json_encode(['success' => false, 'message' => 'Lỗi [' . get_class($e) . ' ' . $e->getCode() . ']: ' . $e->getMessage()]);
+        } catch (\Throwable $e) {
+            error_log('CouponController create error: ' . $e->getMessage());
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Không thể tạo mã giảm giá. Vui lòng kiểm tra dữ liệu hoặc mã đã tồn tại.'], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
