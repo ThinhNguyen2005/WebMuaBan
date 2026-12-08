@@ -76,8 +76,9 @@ jobs:
           sudo a2enmod mpm_prefork php8.3 rewrite headers expires deflate
           sudo cp .docker/apache/000-default.conf /etc/apache2/sites-available/000-default.conf
           sudo sed -i "s|/var/www/html|${GITHUB_WORKSPACE}|g" /etc/apache2/sites-available/000-default.conf
-          sudo sed -i 's/Listen 80/Listen 18080/' /etc/apache2/ports.conf
           sudo sed -i 's/<VirtualHost \*:80>/<VirtualHost *:18080>/' /etc/apache2/sites-available/000-default.conf
+          sudo sed -i 's|/proc/self/fd/2|\${APACHE_LOG_DIR}/error.log|g; s|/proc/self/fd/1|\${APACHE_LOG_DIR}/access.log|g' /etc/apache2/sites-available/000-default.conf
+          printf "Listen 18080\n" | sudo tee /etc/apache2/ports.conf > /dev/null
           sudo tee /etc/apache2/conf-enabled/qa-env.conf > /dev/null <<'EOF'
           SetEnv DB_HOST 127.0.0.1
           SetEnv DB_PORT 13307
@@ -97,7 +98,8 @@ jobs:
           p="${GITHUB_WORKSPACE}"
           while [ "$p" != "/" ]; do sudo chmod o+x "$p"; p="$(dirname "$p")"; done
           sudo apache2ctl configtest
-          sudo systemctl restart apache2
+          sudo systemctl restart apache2 || { sudo journalctl -xeu apache2.service --no-pager -n 60; sudo tail -n 60 /var/log/apache2/error.log 2>/dev/null || true; exit 1; }
+          curl -fsS http://127.0.0.1:18080/health.php
 
       - name: Run full integration & boundary test suite
         env:
