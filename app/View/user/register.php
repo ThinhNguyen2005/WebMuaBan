@@ -505,15 +505,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js";
         import { getAuth, signInWithPopup, GoogleAuthProvider } from "https://www.gstatic.com/firebasejs/10.0.0/firebase-auth.js";
 
-        const firebaseConfig = {
-            apiKey: "AIzaSyALO-2UL8aJKPW8DdOr9bofn8FqKbHEAxY",
-            authDomain: "shoptnd-ac1b6.firebaseapp.com",
-            projectId: "shoptnd-ac1b6",
-            storageBucket: "shoptnd-ac1b6.firebasestorage.app",
-            messagingSenderId: "707060274885",
-            appId: "1:707060274885:web:63c8f340f7d1443edac2ac",
-            measurementId: "G-11K2GFQDM7"
-        };
+        const firebaseConfig = <?php echo json_encode([
+            'apiKey' => getConfig('FIREBASE_WEB_API_KEY', 'AIzaSyBRn7tHnvAdKsblHCAh506U_PN99LUm1EI'),
+            'authDomain' => getConfig('FIREBASE_AUTH_DOMAIN', 'webmuaban-edf7a.firebaseapp.com'),
+            'projectId' => getConfig('FIREBASE_PROJECT_ID', 'webmuaban-edf7a'),
+            'storageBucket' => getConfig('FIREBASE_STORAGE_BUCKET', 'webmuaban-edf7a.firebasestorage.app'),
+            'messagingSenderId' => getConfig('FIREBASE_MESSAGING_SENDER_ID', '772997448670'),
+            'appId' => getConfig('FIREBASE_APP_ID', '1:772997448670:web:29a5716bdfb54f9560934f'),
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE); ?>;
 
         const app = initializeApp(firebaseConfig);
         const auth = getAuth(app);
