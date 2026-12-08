@@ -6,7 +6,9 @@
 <!-- Chat Trigger Button -->
 <div id="chat-trigger" class="position-fixed"
     style="bottom: 20px; right: 20px; z-index: 9990; cursor: pointer; transition: all 0.3s;"
-    onclick="toggle_chat_widget()">
+    role="button" tabindex="0" aria-label="Mở khung chat hỗ trợ"
+    onclick="toggle_chat_widget()"
+    onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggle_chat_widget();}">
     <div class="rounded-circle d-flex align-items-center justify-content-center text-white shadow-lg chat-trigger-btn"
         style="width: 56px; height: 56px; background: linear-gradient(135deg, #2563eb, #4f46e5);">
         <i class="fas fa-comment-dots" style="font-size: 24px;"></i>
@@ -36,9 +38,9 @@
                 </small>
             </div>
         </div>
-        <button onclick="toggle_chat_widget()"
+        <button type="button" onclick="toggle_chat_widget()"
             class="btn btn-sm text-white rounded-circle p-0 d-flex align-items-center justify-content-center"
-            style="width: 36px; height: 36px; background: rgba(255,255,255,0.2);">
+            style="width: 36px; height: 36px; background: rgba(255,255,255,0.2);" aria-label="Đóng khung chat">
             <i class="fas fa-times"></i>
         </button>
     </div>
@@ -66,9 +68,9 @@
                 style="resize: none; font-size: 16px; max-height: 80px; min-height: 38px;"
                 placeholder="Nhập tin nhắn..." onkeypress="on_key_press(event)"></textarea>
 
-            <button onclick="send_messages()"
+            <button type="button" onclick="send_messages()"
                 class="btn btn-primary btn-sm rounded-circle d-flex align-items-center justify-content-center flex-shrink-0"
-                style="width: 40px; height: 40px;">
+                style="width: 40px; height: 40px;" aria-label="Gửi tin nhắn">
                 <i class="fas fa-paper-plane"></i>
             </button>
         </div>

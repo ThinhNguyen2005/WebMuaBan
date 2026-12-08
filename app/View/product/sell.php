@@ -30,7 +30,7 @@ if (method_exists($categoryModel, 'getAllActive')) {
     <title>Đăng bán sản phẩm - Web Mua Bán Đồ Cũ</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="../../../public/assets/css/footer.css" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>public/assets/css/footer.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/index.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/sell.css">
@@ -79,7 +79,8 @@ if (method_exists($categoryModel, 'getAllActive')) {
         <div class="sell-desc">
             Đăng bán đồ cũ của bạn một cách dễ dàng
         </div>
-        <form method="POST" action="<?php echo BASE_URL; ?>app/Models/sell/SellModel.php" enctype="multipart/form-data">
+        <form method="POST" action="<?php echo BASE_URL; ?>api/sell/create" enctype="multipart/form-data">
+            <?php if (function_exists('csrfField')) echo csrfField(); ?>
             <div class="mb-3">
                 <label for="title" class="form-label">Tiêu đề sản phẩm</label>
                 <input type="text" id="title" name="title" class="form-control" placeholder="Nhập tiêu đề sản phẩm..."
@@ -105,7 +106,7 @@ if (method_exists($categoryModel, 'getAllActive')) {
                 <input type="text" id="price" name="price" class="form-control" placeholder="Ví dụ: 500.000" required>
             </div>
             <div class="mb-3">
-                <label for="category" class="form-label">Tình trạng</label>
+                <label for="condition" class="form-label">Tình trạng</label>
                 <div class="custom-select-wrapper">
                     <select id="condition" name="condition_status" class="form-select condition-select" required>
                         <option value="">Chọn tình trạng</option>
@@ -138,11 +139,11 @@ if (method_exists($categoryModel, 'getAllActive')) {
             </div>
             <div class="mb-3">
                 <label for="purchase_date" class="form-label">Mua từ bao giờ <span style="color:red">*</span></label>
-                <input type="date" id="purchase_date" class="form-control" required>
+                <input type="date" id="purchase_date" name="purchase_date" class="form-control" required>
             </div>
             <div class="mb-3">
                 <label for="attachments" class="form-label">Sản phẩm đính kèm <span style="color:red">*</span></label>
-                <input type="text" id="attachments" class="form-control"
+                <input type="text" id="attachments" name="attachments" class="form-control"
                     placeholder="Ví dụ: Sạc, hộp, giấy tờ,không có..." required>
             </div>
             <div class="mb-3">
@@ -161,7 +162,7 @@ if (method_exists($categoryModel, 'getAllActive')) {
         </form>
     </div>
     <script>
-        userId = <?php echo $_SESSION['user_id'] ?>
+        userId = <?php echo (int) $_SESSION['user_id']; ?>;
     </script>
     <script src="<?php echo BASE_URL; ?>public/assets/js/main.js"> </script>
     <script src="<?php echo BASE_URL; ?>public/assets/js/user_chat_system.js"> </script>

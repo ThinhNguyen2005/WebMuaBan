@@ -89,7 +89,17 @@ document.querySelectorAll('.delete-btn').forEach(btn => {
             'Xác nhận xóa',
             'Bạn chắc chắn muốn xóa?',
             function onConfirm() {
-                fetch((window.baseUrl || '') + 'app/Models/product/ProductUserModel.php?action=delete_ajax&id=' + id)
+                const body = new URLSearchParams();
+                body.append('action', 'delete_ajax');
+                body.append('id', id);
+                fetch((window.baseUrl || '/') + 'api/my-products', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8'
+                    },
+                    body: body.toString(),
+                    credentials: 'same-origin'
+                })
                     .then(res => res.json())
                     .then(data => {
                         if (data.success) {
@@ -149,9 +159,10 @@ document.getElementById('editForm').addEventListener('submit', function (e) {
     let rawPrice = formData.get('price').toString().replace(/\./g, '');
     formData.set('price', rawPrice);
 
-    fetch((window.baseUrl || '') + 'app/Models/product/ProductUserModel.php', {
+    fetch((window.baseUrl || '/') + 'api/my-products', {
         method: 'POST',
-        body: formData
+        body: formData,
+        credentials: 'same-origin'
     })
         .then(res => res.json())
         .then(data => {
@@ -208,7 +219,9 @@ $(document).ready(function () {
         $('#edit_images_preview').html('<div class="text-muted small fst-italic">Đang tải dữ liệu...</div>');
 
         // Fetch Details
-        fetch((window.baseUrl || '') + `app/Models/product/ProductUserModel.php?action=get_details_ajax&id=${id}`)
+        fetch((window.baseUrl || '/') + `api/my-products?action=get_details_ajax&id=${encodeURIComponent(id)}`, {
+            credentials: 'same-origin'
+        })
             .then(res => res.json())
             .then(res => {
                 if (res.success) {

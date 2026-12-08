@@ -1,4 +1,14 @@
 // Toast notification function
+function escapeReviewHtml(str) {
+    if (str === null || str === undefined) return '';
+    return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+}
+
 function showToast(type, title, message) {
     let toastContainer = document.getElementById('toast-container');
     if (!toastContainer) {
@@ -28,7 +38,7 @@ function showToast(type, title, message) {
     toastEl.innerHTML = `
         <div class="d-flex">
             <div class="toast-body">
-                <strong>${title}</strong> ${message}
+                <strong>${escapeReviewHtml(title)}</strong> ${escapeReviewHtml(message)}
             </div>
             <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
         </div>
@@ -102,9 +112,13 @@ function create_review_form(review) {
     }
 
     const isRecommended = review.is_recommended == 1;
+    const isVerifiedPurchase = review.is_verified_purchase == 1 || review.is_verified_purchase === true;
     const sent_at = review.sent_at ? new Date(review.sent_at) : new Date();
     const formattedDate = sent_at.toLocaleDateString('vi-VN');
-    const firstLetter = review.username ? review.username.charAt(0).toUpperCase() : '?';
+    const safeUsername = escapeReviewHtml(review.username || 'Người dùng');
+    const safeContent = escapeReviewHtml(review.content || '');
+    const rawName = (review.username && String(review.username).trim()) ? String(review.username).trim() : '?';
+    const firstLetter = escapeReviewHtml(rawName.charAt(0).toUpperCase());
 
     return `
     <div class="review-item border-bottom pb-4 mb-4">
@@ -113,7 +127,7 @@ function create_review_form(review) {
                 <div class="reviewer-avatar fw-bold bg-secondary text-white rounded-circle d-flex align-items-center justify-content-center me-2" style="width:28px; height:28px; font-size:14px;">
                     ${firstLetter}
                 </div>
-                <div class="reviewer-name fw-bold text-dark">${review.username}</div>
+                <div class="reviewer-name fw-bold text-dark">${safeUsername}</div>
             </div>
             ${isRecommended ? '<div class="text-success small fw-medium"><i class="fas fa-check-circle me-1"></i>Sẽ giới thiệu</div>' : ''}
         </div>
@@ -122,12 +136,10 @@ function create_review_form(review) {
             <div class="text-warning small me-3">
                 ${starsHtml}
             </div>
-            <div class="verified-badge text-success small">
-                <i class="fas fa-check-circle me-1"></i>Đã mua tại WebMuaBanDoCu
-            </div>
+            ${isVerifiedPurchase ? '<div class="verified-badge text-success small"><i class="fas fa-check-circle me-1"></i>Đã mua hàng</div>' : ''}
         </div>
 
-        <div class="review-text text-dark mb-3" style="font-size: 15px; line-height: 1.5;">${review.content}</div>
+        <div class="review-text text-dark mb-3" style="font-size: 15px; line-height: 1.5;">${safeContent}</div>
         
         <div class="review-footer d-flex justify-content-between align-items-center">
             <div class="review-actions small">
@@ -218,9 +230,12 @@ function add_event_button_send() {
         send_review();
     });
     
-    // Allow Enter key to submit (but allow Shift+Enter for new line) - Modal textarea
+    // Allow Enter key to submit (but allow Shift+Enter for new line and ignore IME composition) - Modal textarea
     if(inputReview) {
         inputReview.addEventListener('keydown', function(e) {
+            if (e.isComposing || e.keyCode === 229) {
+                return;
+            }
             if (e.key === 'Enter' && !e.shiftKey) {
                 e.preventDefault();
                 send_review();
@@ -346,7 +361,7 @@ function load_reviews() {
         }
         
         // Don't clear if summary box is inside, but now it's outside
-        reviewsBox.innerHTML = ''; // Clear previous reviews
+        reviewsBox.replaceChildren();
         
         if (reviews && reviews.length > 0) {
             reviews.forEach(review => {

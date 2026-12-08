@@ -28,24 +28,24 @@ require_once __DIR__ . '/../Components/footer/Footer.php';
 
 <head>
     <meta charset="UTF-8">
+    <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Web Mua Bán Đồ Cũ</title>
+    <meta name="description" content="Web Mua Bán Đồ Cũ - Sàn giao dịch mua bán đồ cũ uy tín, giá tốt, kiểm duyệt rõ ràng và thanh toán an toàn.">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <!-- Load Tailwind (via admin-style.css) -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/admin-style.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/index.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/index.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <!-- Mobile & Tablet Responsive Enhancement - MUST LOAD AFTER header CSS -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/mobile-responsive-enhanced.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/mobile-responsive-enhanced.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <!-- Unified Product Card Styles (Home & Search) -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/unified-product-cards.css?v=<?php echo time(); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/unified-product-cards.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <!-- Product Card Compact Optimization (Disabled to allow Woodmart design) -->
     <!-- <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/product-card-compact.css"> -->
     <!-- Home Page Improvements - Hero & Product Cards -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/home-improvements.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/home-improvements.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <!-- Recent Orders Enhanced Styling -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/recent-orders-enhanced.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/recent-orders-enhanced.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <!-- Chat Widget Modern Styles -->
 
     
@@ -77,6 +77,7 @@ require_once __DIR__ . '/../Components/footer/Footer.php';
     // Get dynamic hero content from theme settings
     $heroContent = $frontendTheme->getHeroContent();
     ?>
+    <main id="main-content">
     <div class="container">
         <div class="hero">
             <div class="hero-content">
@@ -94,11 +95,6 @@ require_once __DIR__ . '/../Components/footer/Footer.php';
                 </div>
             </div>
         </div>
-    </div>
-
-    <div id="clerk-auth-container"
-        style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; justify-content: center; align-items: center;">
-        <div id="sign-in-widget-container" style="background: white; padding: 20px; border-radius: 8px;"></div>
     </div>
 
 
@@ -152,7 +148,7 @@ require_once __DIR__ . '/../Components/footer/Footer.php';
                                     <?php endif; ?>
                                 </div>
                                 
-                                <div class="product-meta" style="display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; margin-bottom: 8px;">
+                                <div class="product-meta" style="display: flex; justify-content: space-between; font-size: 11px; color: #4b5563; margin-bottom: 8px;">
                                     <span class="location"><i class="fas fa-location-dot me-1"></i><?php echo htmlspecialchars($product['location'] ?? 'Toàn quốc'); ?></span>
                                     <span class="time"><i class="far fa-clock me-1"></i><?php echo isset($product['created_at']) ? date('d/m/Y', strtotime($product['created_at'])) : 'Vừa xong'; ?></span>
                                 </div>
@@ -168,7 +164,7 @@ require_once __DIR__ . '/../Components/footer/Footer.php';
                                     </div>
                                     
                                     <?php if ($product['stock_quantity'] > 0): ?>
-                                    <button type="button" class="btn-add-cart-footer" onclick="event.stopPropagation(); addToCart(event, <?php echo $product['id']; ?>)" title="Thêm vào giỏ">
+                                    <button type="button" class="btn-add-cart-footer" onclick="event.stopPropagation(); addToCart(event, <?php echo $product['id']; ?>)" title="Thêm vào giỏ" aria-label="Thêm vào giỏ hàng">
                                         <i class="fas fa-cart-plus"></i>
                                     </button>
                                     <?php endif; ?>
@@ -226,7 +222,7 @@ require_once __DIR__ . '/../Components/footer/Footer.php';
                                     <?php endif; ?>
                                 </div>
 
-                                <div class="product-meta" style="display: flex; justify-content: space-between; font-size: 11px; color: #9ca3af; margin-bottom: 8px;">
+                                <div class="product-meta" style="display: flex; justify-content: space-between; font-size: 11px; color: #4b5563; margin-bottom: 8px;">
                                     <span class="location"><i class="fas fa-location-dot me-1"></i><?php echo htmlspecialchars($product['location'] ?? 'Toàn quốc'); ?></span>
                                     <span class="time"><i class="far fa-clock me-1"></i><?php echo isset($product['created_at']) ? ViewHelper::truncate(date('d/m/Y', strtotime($product['created_at'])), 10) : 'Vừa xong'; ?></span>
                                 </div>
@@ -242,7 +238,7 @@ require_once __DIR__ . '/../Components/footer/Footer.php';
                                     </div>
                                     
                                     <?php if ($product['stock_quantity'] > 0): ?>
-                                    <button type="button" class="btn-add-cart-footer" onclick="event.stopPropagation(); addToCart(event, <?php echo $product['id']; ?>)" title="Thêm vào giỏ">
+                                    <button type="button" class="btn-add-cart-footer" onclick="event.stopPropagation(); addToCart(event, <?php echo $product['id']; ?>)" title="Thêm vào giỏ" aria-label="Thêm vào giỏ hàng">
                                         <i class="fas fa-cart-plus"></i>
                                     </button>
                                     <?php endif; ?>
@@ -358,11 +354,11 @@ require_once __DIR__ . '/../Components/footer/Footer.php';
         <?php endif; ?> -->
     </div>
 
+    </main>
     <?php require_once __DIR__ . '/components/footer.php'; ?>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
 
     <script src="<?php echo BASE_URL; ?>public/assets/js/main.js"></script>
-    <script src="<?php echo BASE_URL; ?>public/assets/js/components/header.js"></script>
 
 </body>
 

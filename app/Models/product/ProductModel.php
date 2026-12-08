@@ -382,8 +382,9 @@ class ProductModel
     {
         try {
             $sql = "UPDATE products SET status = ?, updated_at = NOW() WHERE id = ?";
-            $stmt = $this->db->query($sql, [$status, $id]);
-            return $stmt->rowCount() > 0;
+            $affected = $this->db->execute($sql, [$status, $id]);
+            $this->db->clearCache();
+            return $affected > 0;
             
         } catch (Exception $e) {
             error_log("Error updating product status: " . $e->getMessage());
@@ -398,8 +399,9 @@ class ProductModel
     {
         try {
             $sql = "UPDATE products SET status = 'deleted', updated_at = NOW() WHERE id = ?";
-            $stmt = $this->db->query($sql, [$id]);
-            return $stmt->rowCount() > 0;
+            $affected = $this->db->execute($sql, [$id]);
+            $this->db->clearCache();
+            return $affected > 0;
             
         } catch (Exception $e) {
             error_log("Error soft deleting product: " . $e->getMessage());
@@ -417,14 +419,15 @@ class ProductModel
             
             // Xóa product images trước
             $deleteImagesSql = "DELETE FROM product_images WHERE product_id = ?";
-            $this->db->query($deleteImagesSql, [$id]);
+            $this->db->execute($deleteImagesSql, [$id]);
             
             // Xóa product
             $deleteProductSql = "DELETE FROM products WHERE id = ?";
-            $stmt = $this->db->query($deleteProductSql, [$id]);
+            $affected = $this->db->execute($deleteProductSql, [$id]);
             
             $this->db->commit();
-            return $stmt->rowCount() > 0;
+            $this->db->clearCache();
+            return $affected > 0;
             
         } catch (Exception $e) {
             $this->db->rollback();
@@ -439,16 +442,16 @@ class ProductModel
     public function getFeatured($limit = 8) 
     {
         try {
+            $limitInt = max(1, min(50, (int) $limit));
             $sql = "SELECT p.*, u.username, c.name as category_name 
                     FROM products p
                     JOIN users u ON p.user_id = u.id
                     LEFT JOIN categories c ON p.category_id = c.id
-                    WHERE p.status = 'active'
+                    WHERE p.status = 'active' AND p.featured = 1 AND p.stock_quantity > 0
                     ORDER BY p.created_at DESC
                     LIMIT ?";
                     
-            $stmt = $this->db->query($sql, [$limit]);
-            return $stmt->fetchAll();
+            return $this->db->query($sql, [$limitInt], false);
             
         } catch (Exception $e) {
             error_log("Error getting featured products: " . $e->getMessage());
@@ -480,9 +483,7 @@ class ProductModel
                 $params[] = $conditions['category_id'];
             }
             
-            $stmt = $this->db->query($sql, $params);
-            $result = $stmt->fetch();
-            return $result['total'];
+            return (int) $this->db->queryValue($sql, $params, false);
             
         } catch (Exception $e) {
             error_log("Error counting products: " . $e->getMessage());

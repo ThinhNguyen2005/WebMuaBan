@@ -1,12 +1,16 @@
 <?php
 require_once '../../../config/config.php';
+require_once '../auth_helper.php';
 
 $userId = $_SESSION['user_id'] ?? false;
 
 if (!$userId) {
+    http_response_code(401);
     header('Location: ' . BASE_URL . 'app/View/user/login.php');
     exit;
 }
+
+requirePostAndCsrf(false);
 
 try {
     

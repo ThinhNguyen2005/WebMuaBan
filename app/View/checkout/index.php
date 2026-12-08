@@ -1,17 +1,14 @@
 <?php
 
 require_once(__DIR__ . '/../../../config/config.php');
+require_once(__DIR__ . '/../../Controllers/auth_helper.php');
 include_once __DIR__ . '/../../Components/header/Header.php';
 include_once __DIR__ . '/../../Components/footer/Footer.php';
 require_once __DIR__ . '/../../Models/admin/CouponModel.php';
 
 // Kiểm tra đăng nhập
-$user_id = $_SESSION['user_id'] ?? null;
-if (!$user_id) {
-    $_SESSION['error_message'] = 'Bạn cần đăng nhập để thanh toán.';
-    header('Location: ../auth/login.php');
-    exit;
-}
+$sessionUser = requireLogin();
+$user_id = (int) $sessionUser['user_id'];
 
 // Lấy thông tin giỏ hàng
 // Lấy thông tin giỏ hàng
@@ -90,7 +87,7 @@ usort($activeCoupons, function ($a, $b) {
 // Kiểm tra giỏ hàng có sản phẩm không
 if (empty($cartItems)) {
     $_SESSION['error_message'] = 'Giỏ hàng trống. Vui lòng thêm sản phẩm trước khi thanh toán.';
-    header('Location: ../cart/index.php');
+    header('Location: ' . BASE_URL . 'cart');
     exit;
 }
 
@@ -125,11 +122,6 @@ if ($appliedCoupon) {
 }
 
 $finalTotal = max(0, $cartTotal - $discountAmount);
-
-// DEBUG LOGGING
-$debugMsg = "ViewDebug: CartTotal: $cartTotal | DiscountAmount: $discountAmount | AppliedCoupon: " . print_r($appliedCoupon, true) . "\n";
-file_put_contents(__DIR__ . '/../../../debug_log.txt', $debugMsg, FILE_APPEND);
-echo "<!-- DEBUG: See debug_log.txt -->";
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -137,9 +129,10 @@ echo "<!-- DEBUG: See debug_log.txt -->";
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
     <title>Thanh toán</title>
-    <link href="../../../public/assets/css/checkout.css" rel="stylesheet">
-    <link href="../../../public/assets/css/footer.css" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>public/assets/css/checkout.css" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>public/assets/css/footer.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Mobile Responsive CSS for Checkout Page -->
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/mobile-checkout-page.css">
@@ -182,10 +175,9 @@ echo "<!-- DEBUG: See debug_log.txt -->";
             </div>
         </div>
 
-        <form action="../../Controllers/payment/create_payment.php" method="POST" id="checkout-form">
+        <form action="<?php echo BASE_URL; ?>payment/vnpay/create" method="POST" id="checkout-form">
+            <?php if (function_exists('csrfField')) echo csrfField(); ?>
             <input type="hidden" name="redirect" value="true">
-            <input type="hidden" name="order_id"
-                value="<?php echo 'ORD-' . date('Ymd') . '-' . strtoupper(uniqid()); ?>">
             <input type="hidden" name="amount" value="<?php echo $finalTotal; ?>">
             <input type="hidden" name="order_desc" value="Thanh toan don hang">
             <input type="hidden" name="language" value="vn">
@@ -390,21 +382,21 @@ echo "<!-- DEBUG: See debug_log.txt -->";
                                             <span class="fw-semibold">Thanh toán qua VNPAY</span>
                                             <p class="mb-0 small text-muted">Hỗ trợ ATM, Thẻ Quốc tế, VNPAY-QR</p>
                                         </div>
-                                        <div class="d-flex align-items-center gap-2 bg-white p-1 rounded-2 shadow-sm">
-                                            <img src="https://sandbox.vnpayment.vn/paymentv2/Images/brands/logo-vnpay.png"
-                                                height="18" alt="VNPAY">
+                                        <div class="d-flex align-items-center gap-2 bg-white px-2 py-1 rounded-2 shadow-sm">
+                                            <span class="fw-bold small" style="color:#005baa;letter-spacing:0.5px;">VNPAY</span>
                                             <div class="vr mx-1" style="height: 15px;"></div>
                                             <i class="fab fa-cc-visa text-primary fa-lg"></i>
                                             <i class="fab fa-cc-mastercard text-danger fa-lg"></i>
                                         </div>
                                     </label>
                                 </div>
-                                <div class="form-check payment-option p-3 border rounded-3 mb-2 opacity-50">
+                                <?php $codEnabled = function_exists('isCodPaymentEnabled') ? isCodPaymentEnabled() : true; ?>
+                                <div class="form-check payment-option p-3 border rounded-3 mb-2 <?php echo $codEnabled ? '' : 'opacity-50'; ?>">
                                     <input id="cod" name="payment_method" type="radio" class="form-check-input"
-                                        value="cod" disabled>
-                                    <label class="form-check-label" for="cod">
+                                        value="cod" <?php echo $codEnabled ? '' : 'disabled'; ?>>
+                                    <label class="form-check-label w-100 <?php echo $codEnabled ? 'cursor-pointer' : ''; ?>" for="cod">
                                         <span class="fw-semibold">Thanh toán khi nhận hàng (COD)</span>
-                                        <p class="mb-0 small text-muted">Hiện đang tạm khóa bảo trì</p>
+                                        <p class="mb-0 small text-muted"><?php echo $codEnabled ? 'Thanh toán trực tiếp bằng tiền mặt khi nhận hàng' : 'Hiện đang tạm khóa bảo trì'; ?></p>
                                     </label>
                                 </div>
                             </div>

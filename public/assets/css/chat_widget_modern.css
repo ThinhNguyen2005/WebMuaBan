@@ -183,24 +183,27 @@
     padding: 16px !important;
     display: flex !important;
     flex-direction: column !important;
+    scrollbar-width: thin;
+    scrollbar-color: #d1d5db transparent;
 }
 
-/* Custom scrollbar */
-.chat-messages-container::-webkit-scrollbar {
-    width: 6px;
-}
+@supports not (scrollbar-color: auto) {
+    .chat-messages-container::-webkit-scrollbar {
+        width: 6px;
+    }
 
-.chat-messages-container::-webkit-scrollbar-track {
-    background: transparent;
-}
+    .chat-messages-container::-webkit-scrollbar-track {
+        background: transparent;
+    }
 
-.chat-messages-container::-webkit-scrollbar-thumb {
-    background: #d1d5db;
-    border-radius: 3px;
-}
+    .chat-messages-container::-webkit-scrollbar-thumb {
+        background: #d1d5db;
+        border-radius: 3px;
+    }
 
-.chat-messages-container::-webkit-scrollbar-thumb:hover {
-    background: #9ca3af;
+    .chat-messages-container::-webkit-scrollbar-thumb:hover {
+        background: #9ca3af;
+    }
 }
 
 /* ============================================================
@@ -292,14 +295,18 @@
     padding: 10px 0 !important;
     font-size: 14px !important;
     color: #1f2937 !important;
-    outline: none !important;
     min-width: 0 !important;
     box-shadow: none !important;
 }
 
-.input-wrapper input:focus {
+.input-wrapper input:focus:not(:focus-visible) {
     outline: none !important;
     box-shadow: none !important;
+}
+
+.input-wrapper input:focus-visible {
+    outline: 2px solid #2563eb !important;
+    outline-offset: 1px !important;
 }
 
 .input-wrapper input::placeholder {

@@ -127,17 +127,13 @@ function setupContainer()
         return new CategoryModel();
     });
     
-    $container->register('productUserModel', function($c) {
-        return new ProductUserModel();
-    });
-    
     // User Models
     $container->register('userModel', function($c) {
         return new UserModel();
     });
     
     $container->register('authModel', function($c) {
-        return new Auth();
+        return new Auth($c->get('pdo'));
     });
     
     // Order Models
@@ -147,7 +143,7 @@ function setupContainer()
     
     // Cart Models
     $container->register('cartModel', function($c) {
-        return new CartModel();
+        return new CartModel($c->get('pdo'));
     });
     
     // Admin Models

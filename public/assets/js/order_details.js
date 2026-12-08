@@ -1,7 +1,8 @@
 function cancelOrder(orderId) {
   const reason = prompt("Vui lòng nhập lý do hủy đơn hàng:");
   if (reason !== null && reason.trim() !== "") {
-    fetch("../../modules/order/cancel_order.php", {
+    const base = window.baseUrl || "/";
+    fetch(base + "api/orders/cancel", {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -28,17 +29,13 @@ function cancelOrder(orderId) {
 }
 
 function reorderItems(orderId) {
-  // Thêm orderId làm tham số
   if (
     confirm(
       "Bạn có muốn thêm tất cả sản phẩm trong đơn hàng này vào giỏ hàng không?"
     )
   ) {
-    // TODO: Triển khai logic gọi API để thêm lại sản phẩm vào giỏ hàng.
-    // Ví dụ:
-
-    fetch("../../modules/order/reorder.php", {
-      // Giả sử bạn có endpoint này
+    const base = window.baseUrl || "/";
+    fetch(base + "api/orders/reorder", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ order_id: orderId }),
@@ -46,16 +43,14 @@ function reorderItems(orderId) {
       .then((response) => response.json())
       .then((data) => {
         if (data.success) {
-          alert("Các sản phẩm đã được thêm lại vào giỏ hàng!");
-          // Cập nhật icon giỏ hàng nếu có
+          alert(data.message || "Các sản phẩm đã được thêm lại vào giỏ hàng!");
           if (
             typeof updateCartIcon === "function" &&
             data.cartItemCount !== undefined
           ) {
             updateCartIcon(data.cartItemCount);
           }
-          // Có thể chuyển hướng đến trang giỏ hàng
-          // window.location.href = '../../public/cart/';
+          window.location.href = base + "cart";
         } else {
           alert("Lỗi khi đặt lại đơn hàng: " + data.message);
         }
@@ -64,11 +59,6 @@ function reorderItems(orderId) {
         console.error("Error reordering:", error);
         alert("Lỗi kết nối khi đặt lại đơn hàng.");
       });
-
-    alert(
-      'Chức năng "Đặt lại đơn hàng" đang được phát triển. Yêu cầu Order ID: ' +
-        orderId
-    );
   }
 }
 

@@ -2,18 +2,16 @@
 // app/Controllers/admin/NotificationTemplateController.php
 
 require_once __DIR__ . '/../../../config/config.php';
+require_once __DIR__ . '/../auth_helper.php';
 require_once __DIR__ . '/../../Models/admin/NotificationTemplateModel.php';
 
-// Check admin permission
-if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin') {
-    header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
-    exit;
-}
+// Check admin permission via DB
+requireAdminJson();
 
 $action = $_GET['action'] ?? '';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    requirePostAndCsrf(true);
     if ($action === 'update') {
         $id = $_POST['id'] ?? null;
         $title = $_POST['title'] ?? '';
@@ -44,40 +42,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // Manual trigger: check carts older than 1 minute (test mode)
             $count = $service->checkAbandonedCarts(1);
             echo json_encode(['success' => true, 'message' => "Đã quét và thêm $count thông báo vào hàng đợi (Test Mode: > 1 phút)."]);
-        } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            error_log('NotificationTemplateController trigger_cart error: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Không thể quét giỏ hàng bỏ quên lúc này.'], JSON_UNESCAPED_UNICODE);
         }
     } elseif ($action === 'trigger_send') {
         require_once __DIR__ . '/../../Models/admin/NotificationQueueModel.php';
         require_once __DIR__ . '/../../Models/admin/NotificationModel.php';
         try {
-            $pending = getPendingNotifications($pdo, 50);
-
-            $count = 0;
-            foreach ($pending as $item) {
-                $data = json_decode($item['data'], true);
-                $message = $item['message_template'];
-                if ($data) {
-                    foreach ($data as $key => $value) {
-                        $message = str_replace("{{$key}}", $value, $message);
-                    }
-                }
-                $notificationData = [
-                    'user_id' => $item['user_id'],
-                    'title' => $item['title'],
-                    'message' => $message,
-                    'type' => $item['type']
-                ];
-                if (createNotification($pdo, $notificationData)) {
-                    markAsSent($pdo, $item['id']);
-                    $count++;
-                } else {
-                    markAsFailed($pdo, $item['id']);
-                }
-            }
+            $service = new NotificationService($pdo);
+            $count = $service->dispatchPendingQueue(50);
             echo json_encode(['success' => true, 'message' => "Đã gửi thành công $count thông báo."]);
-        } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => $e->getMessage()]);
+        } catch (Throwable $e) {
+            error_log('NotificationTemplateController trigger_send error: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Không thể gửi hàng đợi thông báo lúc này.'], JSON_UNESCAPED_UNICODE);
         }
     }
 } elseif ($_SERVER['REQUEST_METHOD'] === 'GET') {

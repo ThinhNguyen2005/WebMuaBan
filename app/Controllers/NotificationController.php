@@ -2,22 +2,20 @@
 // app/Controllers/NotificationController.php
 
 require_once __DIR__ . '/../../config/config.php';
+require_once __DIR__ . '/auth_helper.php';
 require_once __DIR__ . '/../Models/admin/NotificationModel.php';
 
 // Check if user is logged in
-if (!isset($_SESSION['user_id'])) {
-    header('Content-Type: application/json');
-    echo json_encode(['success' => false, 'message' => 'Unauthorized']);
-    exit;
-}
+requireLoginJson();
 
-$userId = $_SESSION['user_id'];
+$userId = (int) $_SESSION['user_id'];
 $action = $_GET['action'] ?? '';
 
-header('Content-Type: application/json');
+header('Content-Type: application/json; charset=utf-8');
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $input = json_decode(file_get_contents('php://input'), true);
+    requirePostAndCsrf(true);
+    $input = getRequestJsonBody();
     
     switch ($action) {
         case 'mark_read':

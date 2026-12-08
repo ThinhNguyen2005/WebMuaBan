@@ -45,6 +45,13 @@ function on_key_press(event){
 
 let isChatOpen = false;
 let chatInterval = null;
+let isChatMessagesInFlight = false;
+
+document.addEventListener('visibilitychange', () => {
+    if (!document.hidden && document.visibilityState === 'visible' && isChatOpen) {
+        load_messages();
+    }
+});
 
 function toggle_chat_widget() {
     let chatContainer = document.getElementById("chat-widget");
@@ -65,9 +72,12 @@ function toggle_chat_widget() {
         // Load messages immediately
         load_messages();
         
-        // Start polling
+        // Start polling only when visible
         if (chatInterval) clearInterval(chatInterval);
         chatInterval = setInterval(() => {
+            if (document.hidden || document.visibilityState !== 'visible') {
+                return;
+            }
             load_messages();
             if (can_jump_bottom) {
                 jump_to_bottom();
@@ -106,8 +116,7 @@ function send_messages() {
     input.value = "";
     fetch((window.baseUrl || '') + "app/Controllers/message/SendMessageController.php", {
         method: "POST",
-        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
-        body: "content=" + content + "&role=user"
+        body: new URLSearchParams({ content: content, role: 'user' })
     }).then(res => res.text())
         .then(data => {
             if (data === 'success') {
@@ -124,17 +133,18 @@ function send_messages() {
 }
 
 function load_messages() {
+    if (isChatMessagesInFlight || document.hidden || document.visibilityState !== 'visible') {
+        return;
+    }
+    isChatMessagesInFlight = true;
     fetch((window.baseUrl || '') + "app/Controllers/message/GetMessagesController.php", {
         method: "POST",
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: "user_id=" + userId + "&role=user"
+        body: new URLSearchParams({ user_id: userId || '', role: 'user' })
     })
         .then(response => response.json())
         .then(data => {
             const messagesBox = document.getElementById("messages");
-            messagesBox.innerHTML = ''; // Clear previous messages
+            messagesBox.replaceChildren();
             data.forEach(message => {
                 const messageElement = document.createElement("div");
                 if (message.role === 'user') {
@@ -145,7 +155,12 @@ function load_messages() {
                 messageElement.textContent = `${message.content}`;
                 messagesBox.appendChild(messageElement);
             });
-
+        })
+        .catch(err => {
+            console.error('Chat polling error:', err);
+        })
+        .finally(() => {
+            isChatMessagesInFlight = false;
         });
     }
 

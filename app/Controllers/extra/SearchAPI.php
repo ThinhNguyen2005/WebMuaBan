@@ -1,7 +1,7 @@
 <?php
 // SearchAPI.php - Xử lý AJAX requests cho search suggestions
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
 
 // Bắt đầu output buffering ngay từ đầu
 ob_start();
@@ -9,15 +9,17 @@ ob_start();
 try {
     $configPath = __DIR__ . '/../../../config/config.php';
     if (!file_exists($configPath)) {
-        throw new Exception("Config file not found at: " . $configPath);
+        throw new Exception("Config file not found");
     }
     require_once $configPath;
 } catch (Exception $e) {
-    ob_clean();
-    header('Content-Type: application/json');
+    error_log("SearchAPI init error: " . $e->getMessage());
+    if (ob_get_level()) ob_clean();
+    http_response_code(500);
+    header('Content-Type: application/json; charset=utf-8');
     echo json_encode([
         'success' => false,
-        'error' => 'Initialization error: ' . $e->getMessage()
+        'error' => 'Service initialization error'
     ]);
     exit;
 }
@@ -79,10 +81,13 @@ class SearchAPI
             ]);
             exit;
         } catch (Exception $e) {
-            header('Content-Type: application/json');
+            error_log("SearchAPI error: " . $e->getMessage());
+            if (ob_get_level()) ob_clean();
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
             echo json_encode([
                 'success' => false,
-                'error' => 'Server error: ' . $e->getMessage()
+                'error' => 'Server error'
             ]);
             exit;
         }
@@ -103,7 +108,7 @@ class SearchAPI
 
 // Class is now used by ApiRouter - do not execute directly
 // For backward compatibility, still allow direct access
-if (basename($_SERVER['SCRIPT_FILENAME']) === 'SearchAPI.php') {
+if (!defined('APP_FRONT_CONTROLLER_DISPATCH') && basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'SearchAPI.php') {
     $api = new SearchAPI();
     $api->handleRequest();
 } 

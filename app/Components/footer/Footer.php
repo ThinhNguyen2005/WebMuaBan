@@ -1,7 +1,7 @@
 <?php
 // Ensure BASE_URL is defined
 if (!defined('BASE_URL')) {
-    require_once __DIR__ . '/../../config/config.php';
+    require_once __DIR__ . '/../../../config/config.php';
 }
 
 function footer()
@@ -91,7 +91,7 @@ function footer()
     // Ensure BASE_URL is defined
     $baseUrl = defined('BASE_URL') ? BASE_URL : '/'; // Fallback path if needed
     ?>
-    <link rel="stylesheet" href="<?php echo $baseUrl; ?>public/assets/css/chat_widget_modern.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/chat_widget_modern.css'), ENT_QUOTES, 'UTF-8'); ?>">
 
     <?php
     // Include Chat HTML
@@ -106,7 +106,7 @@ function footer()
     <script>
         window.userId = <?php echo isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : 'null'; ?>;
     </script>
-    <script src="<?php echo $baseUrl; ?>public/assets/js/user_chat_system.js"></script>
+    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/user_chat_system.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
 
     <?php
 }

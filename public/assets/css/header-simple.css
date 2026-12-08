@@ -149,19 +149,25 @@
   font-size: 16px;
   border: none;
   border-radius: 8px 0 0 8px;
-  outline: none;
   transition: all 0.2s ease;
   background: white;
   color: #333;
 }
 
 .header-search-input::placeholder {
-  color: #999;
+  color: #6b7280;
 }
 
-.header-search-input:focus {
+.header-search-input:focus:not(:focus-visible) {
   border: none;
+  outline: none;
   box-shadow: none;
+}
+
+.header-search-input:focus-visible {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.25);
 }
 
 .header-search-btn {

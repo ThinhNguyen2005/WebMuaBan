@@ -1,26 +1,34 @@
 <?php
-function getPendingProducts($pdo) {
-    $stmt = $pdo->query("
-        SELECT p.*, u.username, pi.image_path
-        FROM products p
-        JOIN users u ON p.user_id = u.id
-        LEFT JOIN product_images pi ON p.id = pi.product_id AND pi.is_primary = 1
-        WHERE p.status = 'pending'
-        ORDER BY p.created_at DESC
-    ");
-    return $stmt->fetchAll(PDO::FETCH_ASSOC);
+if (!function_exists('getPendingProducts')) {
+    function getPendingProducts($pdo) {
+        $stmt = $pdo->query("
+            SELECT p.*, u.username, pi.image_path
+            FROM products p
+            JOIN users u ON p.user_id = u.id
+            LEFT JOIN product_images pi ON p.id = pi.product_id AND pi.is_primary = 1
+            WHERE p.status = 'pending'
+            ORDER BY p.created_at DESC
+        ");
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
 }
 
-function updateProductStatus($pdo, $id, $status) {
-    $stmt = $pdo->prepare("UPDATE products SET status = ? WHERE id = ?");
-    return $stmt->execute([$status, $id]);
+if (!function_exists('updateProductStatus')) {
+    function updateProductStatus($pdo, $id, $status) {
+        $stmt = $pdo->prepare("UPDATE products SET status = ? WHERE id = ?");
+        return $stmt->execute([$status, $id]);
     }
+}
 
+if (!function_exists('deleteProduct')) {
     function deleteProduct($pdo, $product_id) {
-        $stmt = $pdo->prepare("DELETE FROM products WHERE id=?" );
-        return $stmt->execute([$product_id]);
+        require_once __DIR__ . '/../../helpers.php';
+        $res = deleteOrArchiveProduct($pdo, (int) $product_id, null);
+        return !empty($res['deleted']);
     }
+}
 
+if (!function_exists('getAllProducts')) {
     /**
      * Lấy danh sách sản phẩm với bộ lọc linh hoạt cho trang quản lý sản phẩm
      */
@@ -30,7 +38,7 @@ function updateProductStatus($pdo, $id, $status) {
             FROM products p
             JOIN users u ON p.user_id = u.id
             LEFT JOIN product_images pi ON p.id = pi.product_id AND pi.is_primary = 1
-            WHERE 1=1
+            WHERE p.status != 'deleted'
         ";
 
         $params = [];
@@ -78,4 +86,5 @@ function updateProductStatus($pdo, $id, $status) {
 
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
+}
 ?>

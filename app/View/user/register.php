@@ -2,7 +2,7 @@
 // Sử dụng đường dẫn tuyệt đối thay vì tương đối để tránh lỗi khi được gọi từ router
 $config_path = __DIR__ . '/../../../config/config.php';
 require_once($config_path);
-// Autoloader sẽ tự động load Auth class
+require_once(__DIR__ . '/../../Controllers/auth_helper.php');
 
 // Nếu đã đăng nhập thì chuyển về trang chủ
 if (isset($_SESSION['user_id'])) {
@@ -16,6 +16,7 @@ $error_message = '';
 
 // Xử lý đăng ký
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
+    requirePostAndCsrf(false);
     $username = trim($_POST['username'] ?? '');
     $email = trim($_POST['email'] ?? '');
     $password = $_POST['password'] ?? '';
@@ -28,6 +29,8 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         $error_message = 'Vui lòng nhập đầy đủ thông tin bắt buộc.';
     } elseif ($password !== $confirm_password) {
         $error_message = 'Mật khẩu xác nhận không khớp.';
+    } elseif (strlen($password) < 8) {
+        $error_message = 'Mật khẩu phải có ít nhất 8 ký tự.';
     } else {
         // Sử dụng Auth class để đăng ký
         $result = $auth->register($username, $email, $password, $full_name, $phone);
@@ -45,6 +48,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
 
 <head>
     <meta charset="UTF-8">
+    <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Đăng ký - Trao Đổi Đồ Cũ</title>
     <link rel="icon" href="<?php echo BASE_URL; ?>public/assets/images/favicon.ico" type="image/x-icon">

@@ -38,8 +38,7 @@ $pending_count = getOrderCountByStatus($pdo, $current_user_id, 'pending');
     <title>Lịch sử đơn hàng - Web Mua Bán Đồ Cũ</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <!-- Font Awesome -->
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link href="../../../public/assets/css/footer.css" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>public/assets/css/footer.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/order-history.css">
@@ -96,7 +95,7 @@ $pending_count = getOrderCountByStatus($pdo, $current_user_id, 'pending');
                 </div>
                 <h3>Chưa có đơn hàng nào</h3>
                 <p>Bạn chưa có đơn hàng nào. Hãy bắt đầu mua sắm!</p>
-                <a href="../../../public/index.php" class="btn-primary">
+                <a href="<?php echo BASE_URL; ?>public/index.php" class="btn-primary">
                     <i class="fas fa-shopping-bag"></i> Bắt đầu mua sắm
                 </a>
             </div>
@@ -106,7 +105,7 @@ $pending_count = getOrderCountByStatus($pdo, $current_user_id, 'pending');
                     <div class="order-header">
                         <div class="order-main-info">
                             <?php if (!empty($order['first_product_image'])): ?>
-                                <img src="../../../public/<?php echo htmlspecialchars($order['first_product_image']); ?>" 
+                                <img src="<?php echo BASE_URL; ?>public/<?php echo htmlspecialchars($order['first_product_image']); ?>" 
                                      alt="Order Product" 
                                      class="order-image"
                                      onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
@@ -214,7 +213,7 @@ $pending_count = getOrderCountByStatus($pdo, $current_user_id, 'pending');
                                 </div>
                             </div>
                             
-                            <a href="order_details.php?id=<?php echo $order['id']; ?>" class="view-details-btn">
+                            <a href="<?php echo BASE_URL; ?>order-details?id=<?php echo (int) $order['id']; ?>" class="view-details-btn">
                                 Xem chi tiết
                             </a>
                         </div>

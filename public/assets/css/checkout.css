@@ -25,19 +25,23 @@
 
 .summary-items {
   overflow-x: hidden !important;
+  scrollbar-width: thin;
+  scrollbar-color: #ccc #f1f1f1;
 }
 
-.summary-items::-webkit-scrollbar {
-  width: 4px;
-}
+@supports not (scrollbar-color: auto) {
+  .summary-items::-webkit-scrollbar {
+    width: 4px;
+  }
 
-.summary-items::-webkit-scrollbar-track {
-  background: #f1f1f1;
-}
+  .summary-items::-webkit-scrollbar-track {
+    background: #f1f1f1;
+  }
 
-.summary-items::-webkit-scrollbar-thumb {
-  background: #ccc;
-  border-radius: 10px;
+  .summary-items::-webkit-scrollbar-thumb {
+    background: #ccc;
+    border-radius: 10px;
+  }
 }
 
 .payment-option {

@@ -14,6 +14,31 @@ class FrontendThemeRenderer {
         $this->themeModel = new ThemeModel();
     }
 
+    private function sanitizeCssColor($value, string $default): string {
+        $val = trim((string) ($value ?? ''));
+        if (preg_match('/^#[0-9a-fA-F]{3,8}$/', $val)) {
+            return $val;
+        }
+        if (preg_match('/^rgba?\(\s*\d{1,3}\s*,\s*\d{1,3}\s*,\s*\d{1,3}(?:\s*,\s*(?:0|1|0?\.\d+))?\s*\)$/', $val)) {
+            return $val;
+        }
+        if (preg_match('/^[a-zA-Z]{3,20}$/', $val)) {
+            return $val;
+        }
+        return $default;
+    }
+
+    private function sanitizeCssUrl(string $path): string {
+        $clean = trim(str_replace(["\r", "\n", "\0", "'", '"', '(', ')', ';', '<', '>'], '', $path));
+        if ($clean === '' || preg_match('/(?:javascript|vbscript|expression|data)\s*:/i', $clean)) {
+            return '';
+        }
+        if (preg_match('#^https?://#i', $clean)) {
+            return $clean;
+        }
+        return BASE_URL . ltrim($clean, '/');
+    }
+
     /**
      * Render CSS variables for frontend pages
      */
@@ -27,20 +52,20 @@ class FrontendThemeRenderer {
             $activeEvent = null;
         }
         
-        // Get colors from settings with defaults
-        $primaryColor = $settings['primary_color']['value'] ?? '#2563eb';
-        $secondaryColor = $settings['secondary_color']['value'] ?? '#7c3aed';
-        $accentColor = $settings['accent_color']['value'] ?? '#10b981';
-        $backgroundColor = $settings['background_color']['value'] ?? '#ffffff';
-        $textColor = $settings['text_color']['value'] ?? '#1f2937';
+        // Get colors from settings with strict CSS whitelist defaults
+        $primaryColor = $this->sanitizeCssColor($settings['primary_color']['value'] ?? '', '#2563eb');
+        $secondaryColor = $this->sanitizeCssColor($settings['secondary_color']['value'] ?? '', '#7c3aed');
+        $accentColor = $this->sanitizeCssColor($settings['accent_color']['value'] ?? '', '#10b981');
+        $backgroundColor = $this->sanitizeCssColor($settings['background_color']['value'] ?? '', '#ffffff');
+        $textColor = $this->sanitizeCssColor($settings['text_color']['value'] ?? '', '#1f2937');
         
         // Override with event theme if active
         if ($activeEvent && isset($activeEvent['theme_config'])) {
             $eventConfig = json_decode($activeEvent['theme_config'], true);
             if ($eventConfig) {
-                $primaryColor = $eventConfig['primary_color'] ?? $primaryColor;
-                $secondaryColor = $eventConfig['secondary_color'] ?? $secondaryColor;
-                $accentColor = $eventConfig['accent_color'] ?? $accentColor;
+                $primaryColor = $this->sanitizeCssColor($eventConfig['primary_color'] ?? $primaryColor, $primaryColor);
+                $secondaryColor = $this->sanitizeCssColor($eventConfig['secondary_color'] ?? $secondaryColor, $secondaryColor);
+                $accentColor = $this->sanitizeCssColor($eventConfig['accent_color'] ?? $accentColor, $accentColor);
             }
         }
         
@@ -77,9 +102,12 @@ class FrontendThemeRenderer {
         
         // Apply to sections via generic class if needed, but CSS variable is better
         
-        // Links
-        echo "a:not(.btn):not(.nav-link) { color: {$primaryColor}; }";
-        echo "a:not(.btn):not(.nav-link):hover { color: {$secondaryColor}; }";
+        // Links (zero-specificity :where scoped to main content so header, hero, and dark footer links keep high-contrast colors)
+        echo ":where(main, .main-content) a:not(.btn):not(.nav-link):not(.hero-btn) { color: {$primaryColor}; }";
+        echo ":where(main, .main-content) a:not(.btn):not(.nav-link):not(.hero-btn):hover { color: {$secondaryColor}; }";
+        echo ".hero-btn.btn-transparent, .hero-btn.btn-transparent:hover { color: #ffffff !important; }";
+        echo "footer a, .footer-links a { color: #cbd5e1; }";
+        echo "footer a:hover, .footer-links a:hover, .social-link { color: #ffffff; }";
         
         // Primary Buttons (multiple selectors for high specificity)
         echo ".btn-primary, 
@@ -183,7 +211,7 @@ class FrontendThemeRenderer {
         echo ".category-icon { color: {$primaryColor} !important; }";
         
         // Footer
-        echo ".footer-link:hover { color: {$primaryColor} !important; }";
+        echo ".footer-link:hover { color: #ffffff !important; }";
         
         // Focus states
         echo "input:focus, textarea:focus, select:focus { 
@@ -200,8 +228,8 @@ class FrontendThemeRenderer {
         
         // Website background image (applied to body, sides visible on wide screens like thegioididong)
         $websiteBg = $settings['website_background']['value'] ?? '';
-        if (!empty($websiteBg)) {
-            $bgUrl = BASE_URL . ltrim($websiteBg, '/');
+        $bgUrl = !empty($websiteBg) ? $this->sanitizeCssUrl((string) $websiteBg) : '';
+        if ($bgUrl !== '') {
             echo "body { 
                 background: url('{$bgUrl}') center top fixed !important;
                 background-size: cover !important;
@@ -225,13 +253,24 @@ class FrontendThemeRenderer {
             }";
         }
         
-        // Hero section background image
+        // Hero section background image (verify local file exists to avoid 403/404 white-on-light contrast loss)
         $heroBg = $settings['hero_background_image']['value'] ?? '';
-        if (!empty($heroBg)) {
-            $heroUrl = BASE_URL . ltrim($heroBg, '/');
+        $heroUrl = !empty($heroBg) ? $this->sanitizeCssUrl((string) $heroBg) : '';
+        if ($heroUrl !== '' && !preg_match('#^https?://#i', $heroUrl)) {
+            $relHero = ltrim(preg_replace('#^' . preg_quote(BASE_URL, '#') . '#', '', $heroUrl), '/');
+            $diskPathA = BASE_PATH . '/' . $relHero;
+            $diskPathB = BASE_PATH . '/public/' . preg_replace('#^public/#', '', $relHero);
+            if (!is_file($diskPathA) && !is_file($diskPathB)) {
+                $heroUrl = '';
+            }
+        }
+        if ($heroUrl !== '') {
             echo ".hero { 
-                background: url('{$heroUrl}') center/cover no-repeat !important;
+                background: linear-gradient(135deg, rgba(15, 23, 42, 0.55), rgba(30, 41, 59, 0.55)), url('{$heroUrl}') center/cover no-repeat !important;
             }";
+            echo ".hero-content { position: relative; z-index: 1; }";
+        } else {
+            echo ".hero { background: linear-gradient(135deg, #1e3a8a 0%, {$primaryColor} 55%, {$secondaryColor} 100%) !important; }";
             echo ".hero-content { position: relative; z-index: 1; }";
         }
         
@@ -284,7 +323,7 @@ class FrontendThemeRenderer {
             return '';
         }
         
-        $bannerHeight = $this->themeModel->getThemeSetting('banner_height', 300);
+        $bannerHeight = max(100, min(1200, (int) $this->themeModel->getThemeSetting('banner_height', 300)));
         $animationEnabled = $this->themeModel->getThemeSetting('animation_enabled', true);
         
         $html = "<div class='frontend-banner-container' style='height: {$bannerHeight}px; position: relative; overflow: hidden; border-radius: 12px; margin-bottom: 2rem; box-shadow: 0 4px 12px rgba(0,0,0,0.1);'>";
@@ -292,13 +331,15 @@ class FrontendThemeRenderer {
         
         foreach ($banners as $index => $banner) {
             $isActive = $index === 0 ? 'active' : '';
-            $animationType = $banner['animation_type'] ?? 'fade';
-            $transitionDuration = $banner['transition_duration'] ?? 500;
+            $rawAnim = (string) ($banner['animation_type'] ?? 'fade');
+            $animationType = in_array($rawAnim, ['fade', 'slide', 'zoom', 'none'], true) ? $rawAnim : 'fade';
+            $transitionDuration = max(0, min(10000, (int) ($banner['transition_duration'] ?? 500)));
+            $bannerImgUrl = htmlspecialchars($this->sanitizeCssUrl((string) ($banner['image_path'] ?? '')), ENT_QUOTES, 'UTF-8');
             
             $html .= "<div class='frontend-banner-slide {$isActive}' ";
             $html .= "data-animation='{$animationType}' ";
             $html .= "data-duration='{$transitionDuration}' ";
-            $html .= "style='background-image: url(" . BASE_URL . ltrim($banner['image_path'], '/') . "); ";
+            $html .= "style='background-image: url({$bannerImgUrl}); ";
             $html .= "background-size: cover; background-position: center; object-fit: cover; ";
             $html .= "position: absolute; top: 0; left: 0; width: 100%; height: 100%; ";
             
@@ -313,11 +354,13 @@ class FrontendThemeRenderer {
             $html .= "'>";
             
             if (!empty($banner['title'])) {
+                $safeTitle = htmlspecialchars((string) $banner['title'], ENT_QUOTES, 'UTF-8');
                 $html .= "<div class='frontend-banner-overlay' style='position: absolute; inset: 0; background: linear-gradient(to right, rgba(0,0,0,0.6), transparent); display: flex; align-items: center;'>";
                 $html .= "<div class='frontend-banner-content' style='padding: 2rem; color: white;'>";
-                $html .= "<h2 style='font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem;'>{$banner['title']}</h2>";
+                $html .= "<h2 style='font-size: 2rem; font-weight: bold; margin-bottom: 0.5rem;'>{$safeTitle}</h2>";
                 if (!empty($banner['description'])) {
-                    $html .= "<p style='font-size: 1rem; opacity: 0.9;'>{$banner['description']}</p>";
+                    $safeDesc = htmlspecialchars((string) $banner['description'], ENT_QUOTES, 'UTF-8');
+                    $html .= "<p style='font-size: 1rem; opacity: 0.9;'>{$safeDesc}</p>";
                 }
                 $html .= "</div></div>";
             }
@@ -394,6 +437,11 @@ class FrontendThemeRenderer {
                 });
                 
                 currentSlide = index;
+            }
+
+            function nextSlide() {
+                const next = (currentSlide + 1) % slides.length;
+                showSlide(next);
             }
             
             indicators.forEach((indicator, index) => {

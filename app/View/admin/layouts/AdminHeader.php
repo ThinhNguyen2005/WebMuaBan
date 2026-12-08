@@ -1,11 +1,9 @@
 <?php
 require_once __DIR__ . '/../../../../config/config.php';
+require_once APP_PATH . '/Controllers/auth_helper.php';
 
-// Đảm bảo chỉ admin truy cập layout này (phòng trường hợp include trực tiếp)
-if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin') {
-    header('Location: ' . BASE_URL . 'app/View/user/login_admin.php');
-    exit;
-}
+// Đảm bảo chỉ admin (đã xác thực từ CSDL) truy cập layout này
+requireAdmin();
 
 // Cho phép view thiết lập tiêu đề riêng, mặc định là Dashboard
 $pageTitle = isset($pageTitle) ? $pageTitle : 'Trang quản trị - Dashboard';
@@ -24,9 +22,10 @@ $currentAdminPage = $currentAdminPage ?? 'dashboard';
       :class="{'dark bg-gray-900': darkMode === true}">
   <head>
     <meta charset="UTF-8" />
+    <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
     <meta
       name="viewport"
-      content="width=device-width, user-scalable=no, initial-scale=1.0, maximum-scale=1.0, minimum-scale=1.0"
+      content="width=device-width, initial-scale=1.0"
     />
     <meta http-equiv="X-UA-Compatible" content="ie=edge" />
     <title><?php echo htmlspecialchars($pageTitle, ENT_QUOTES, 'UTF-8'); ?></title>
@@ -231,19 +230,22 @@ $currentAdminPage = $currentAdminPage ?? 'dashboard';
                       </span>
                       Về trang người dùng
                     </a>
-                    <a
-                      href="<?php echo BASE_URL; ?>app/View/user/logout.php"
-                      class="flex items-center px-4 py-2 text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
-                    >
-                      <span class="mr-2">
-                        <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none"
-                             viewBox="0 0 24 24" stroke="currentColor">
-                          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6A2.25 2.25 0 005.25 5.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l3-3m0 0l3 3m-3-3v12" />
-                        </svg>
-                      </span>
-                      Đăng xuất
-                    </a>
+                    <form method="POST" action="<?php echo BASE_URL; ?>logout" class="m-0">
+                      <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRF(), ENT_QUOTES, 'UTF-8'); ?>">
+                      <button
+                        type="submit"
+                        class="flex w-full items-center px-4 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
+                      >
+                        <span class="mr-2">
+                          <svg class="w-4 h-4" xmlns="http://www.w3.org/2000/svg" fill="none"
+                               viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                  d="M15.75 9V5.25A2.25 2.25 0 0013.5 3h-6A2.25 2.25 0 005.25 5.25v13.5A2.25 2.25 0 007.5 21h6a2.25 2.25 0 002.25-2.25V15M12 9l3-3m0 0l3 3m-3-3v12" />
+                          </svg>
+                        </span>
+                        Đăng xuất
+                      </button>
+                    </form>
                   </div>
                 </div>
               </div>

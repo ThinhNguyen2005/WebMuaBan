@@ -624,6 +624,25 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
         return { labels, values };
     }
 
+    function escapeHtmlAdmin(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
+    }
+
+    function sanitizeAdminMediaUrl(rawPath, fallbackUrl) {
+        const val = String(rawPath || '').trim();
+        if (!val) return fallbackUrl;
+        if (/^(javascript|data|vbscript):/i.test(val)) return fallbackUrl;
+        return val.startsWith('http://') || val.startsWith('https://')
+            ? val
+            : '<?= BASE_URL ?>public/' + val.replace(/^\/+/, '');
+    }
+
     function renderTopProducts(products) {
         const container = document.getElementById('topProductsTable');
         if (!products || products.length === 0) {
@@ -634,7 +653,10 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
         let html = '<div class="space-y-3 pr-1">'; // pr-1 to avoid overlap with scrollbar
 
         products.forEach((product, index) => {
-            const productImg = product.image ? (product.image.startsWith('http') ? product.image : '<?= BASE_URL ?>public/' + product.image) : '<?= BASE_URL ?>public/assets/images/placeholder.png';
+            const productImg = sanitizeAdminMediaUrl(product.image, '<?= BASE_URL ?>public/assets/images/placeholder.png');
+            const safeName = escapeHtmlAdmin(product.name);
+            const safeSold = escapeHtmlAdmin(product.total_sold ?? 0);
+            const safeStock = escapeHtmlAdmin(product.stock_quantity ?? 0);
             
             // Ranks 1, 2, 3 special colors
             let badgeClass = 'bg-gray-100 dark:bg-gray-700 text-gray-500';
@@ -650,23 +672,23 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                             ${index + 1}
                         </span>
                         <div class="w-12 h-12 rounded-xl overflow-hidden border border-gray-100 dark:border-gray-800 shadow-sm">
-                            <img src="${productImg}" alt="${product.name}" 
+                            <img src="${escapeHtmlAdmin(productImg)}" alt="${safeName}" 
                                  class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500">
                         </div>
                     </div>
                     <div class="min-w-0">
-                        <p class="text-xs font-bold text-gray-900 dark:text-white truncate" title="${product.name}">${product.name}</p>
+                        <p class="text-xs font-bold text-gray-900 dark:text-white truncate" title="${safeName}">${safeName}</p>
                         <div class="flex items-center gap-2 mt-1">
                             <span class="inline-flex items-center gap-1 text-[10px] font-bold text-indigo-600 bg-indigo-50 dark:bg-indigo-900/30 px-1.5 py-0.5 rounded-md">
-                                <i class="fas fa-shopping-cart text-[8px]"></i> ${product.total_sold}
+                                <i class="fas fa-shopping-cart text-[8px]"></i> ${safeSold}
                             </span>
-                            <span class="text-[10px] text-gray-400">Kho: ${product.stock_quantity}</span>
+                            <span class="text-[10px] text-gray-400">Kho: ${safeStock}</span>
                         </div>
                     </div>
                 </div>
                 <div class="text-right flex-shrink-0 ml-3 pl-2 border-l border-gray-100 dark:border-gray-800">
-                    <p class="text-[11px] font-black text-emerald-600">${new Intl.NumberFormat('vi-VN').format(product.total_revenue)}₫</p>
-                    <p class="text-[9px] text-gray-400 mt-0.5">${new Intl.NumberFormat('vi-VN').format(product.price)}₫</p>
+                    <p class="text-[11px] font-black text-emerald-600">${new Intl.NumberFormat('vi-VN').format(product.total_revenue || 0)}₫</p>
+                    <p class="text-[9px] text-gray-400 mt-0.5">${new Intl.NumberFormat('vi-VN').format(product.price || 0)}₫</p>
                 </div>
             </div>`;
         });
@@ -685,24 +707,26 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
 
         let html = '';
         customers.forEach((customer, index) => {
-            const avatarUrl = customer.avatar ? (customer.avatar.startsWith('http') ? customer.avatar : '<?= BASE_URL ?>public/' + customer.avatar) : DEFAULT_AVATAR;
+            const avatarUrl = sanitizeAdminMediaUrl(customer.avatar, DEFAULT_AVATAR);
+            const safeUsername = escapeHtmlAdmin(customer.username);
+            const safeOrders = escapeHtmlAdmin(customer.order_count ?? 0);
             html += `
       <div class="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
         <div class="flex items-center gap-3">
           <div class="relative">
-            <img src="${avatarUrl}" alt="${customer.username}" 
+            <img src="${escapeHtmlAdmin(avatarUrl)}" alt="${safeUsername}" 
                  class="w-10 h-10 rounded-full object-cover border-2 border-purple-200 dark:border-purple-800"
-                 onerror="this.onerror=null;this.src='${DEFAULT_AVATAR}';">
+                 onerror="this.onerror=null;this.src=DEFAULT_AVATAR;">
             <span class="absolute -top-1 -right-1 w-5 h-5 bg-purple-600 text-white text-[10px] font-bold rounded-full flex items-center justify-center">${index + 1}</span>
           </div>
           <div>
-            <p class="text-sm font-semibold text-gray-900 dark:text-white">${customer.username}</p>
-            <p class="text-xs text-gray-500 dark:text-gray-400">${customer.order_count} đơn hàng</p>
+            <p class="text-sm font-semibold text-gray-900 dark:text-white">${safeUsername}</p>
+            <p class="text-xs text-gray-500 dark:text-gray-400">${safeOrders} đơn hàng</p>
           </div>
         </div>
         <div class="text-right">
-          <p class="text-sm font-bold text-green-600">${new Intl.NumberFormat('vi-VN').format(customer.total_spent)}₫</p>
-          <p class="text-xs text-gray-400">${new Date(customer.last_order_date).toLocaleDateString('vi-VN')}</p>
+          <p class="text-sm font-bold text-green-600">${new Intl.NumberFormat('vi-VN').format(customer.total_spent || 0)}₫</p>
+          <p class="text-xs text-gray-400">${escapeHtmlAdmin(new Date(customer.last_order_date).toLocaleDateString('vi-VN'))}</p>
         </div>
       </div>
     `;

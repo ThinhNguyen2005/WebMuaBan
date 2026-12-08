@@ -4,7 +4,7 @@ require_once '../../../config/config.php';
 $slug = isset($_GET['slug']) ? $_GET['slug'] : '';
 
 if (!$slug) {
-    header('Location: ../../../public/index.php');
+    header('Location: ' . BASE_URL . 'public/index.php');
     exit;
 }
 
@@ -14,7 +14,7 @@ $stmt->execute([$slug]);
 $category = $stmt->fetch(PDO::FETCH_ASSOC);
 
 if (!$category) {
-    header('Location: ../../../public/index.php');
+    header('Location: ' . BASE_URL . 'public/index.php');
     exit;
 }
 

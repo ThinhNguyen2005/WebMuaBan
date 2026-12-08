@@ -17,10 +17,24 @@ class NotificationsPopup {
     }
 
     init() {
+        const hasNotificationBell = document.querySelector('.notifications-bell, [href*="notifications.php"]') !== null;
+        if (!hasNotificationBell) {
+            return;
+        }
         this.createPopupHTML();
         this.bindEvents();
         this.loadNotifications();
         this.startAutoRefresh();
+    }
+
+    escapeHtml(str) {
+        if (str === null || str === undefined) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#39;');
     }
 
     createPopupHTML() {
@@ -185,6 +199,18 @@ class NotificationsPopup {
             
             // console.log('API Response status:', response.status);
             
+            if (response.status === 401) {
+                this.notifications = {
+                    activities: [],
+                    news: [],
+                    unreadCount: 0,
+                    isLoggedIn: false
+                };
+                this.renderNotifications();
+                this.updateBadges();
+                return;
+            }
+
             if (!response.ok) {
                 throw new Error(`HTTP error! status: ${response.status}`);
             }
@@ -232,15 +258,22 @@ class NotificationsPopup {
         const isLoggedIn = this.notifications.isLoggedIn !== false;
 
         if (!isLoggedIn) {
+            const loginUrl = (window.baseUrl || '/') + 'login';
             activityList.innerHTML = `
                 <div class="empty-state">
                     <i class="fas fa-bell-slash"></i>
                     <p>Vui lòng đăng nhập để xem danh sách hoạt động</p>
-                    <button class="btn-login" onclick="window.location.href=\'' + (window.baseUrl || '') + 'app/View/user/login.php\'">
+                    <button class="btn-login" type="button">
                         Đăng ký / Đăng nhập
                     </button>
                 </div>
             `;
+            const loginBtn = activityList.querySelector('.btn-login');
+            if (loginBtn) {
+                loginBtn.addEventListener('click', () => {
+                    window.location.href = loginUrl;
+                });
+            }
             return;
         }
 
@@ -254,15 +287,20 @@ class NotificationsPopup {
             return;
         }
 
-        const activityHTML = activities.map(activity => `
-            <div class="notification-item ${activity.is_read ? '' : 'unread'}" data-id="${activity.id}">
+        const activityHTML = activities.map(activity => {
+            const safeId = this.escapeHtml(activity.id);
+            const safeMsg = this.escapeHtml(activity.message || '');
+            const safeTime = this.escapeHtml(this.formatTime(activity.created_at));
+            return `
+            <div class="notification-item ${activity.is_read ? '' : 'unread'}" data-id="${safeId}">
                 <div class="notification-content">
-                    <p>${activity.message}</p>
-                    <span class="notification-time">${this.formatTime(activity.created_at)}</span>
+                    <p>${safeMsg}</p>
+                    <span class="notification-time">${safeTime}</span>
                 </div>
                 ${!activity.is_read ? '<div class="unread-dot"></div>' : ''}
             </div>
-        `).join('');
+        `;
+        }).join('');
 
         activityList.innerHTML = activityHTML;
     }
@@ -281,14 +319,18 @@ class NotificationsPopup {
             return;
         }
 
-        const newsHTML = news.map(item => `
+        const newsHTML = news.map(item => {
+            const safeMsg = this.escapeHtml(item.message || '');
+            const safeTime = this.escapeHtml(this.formatTime(item.created_at));
+            return `
             <div class="notification-item">
                 <div class="notification-content">
-                    <p>${item.message}</p>
-                    <span class="notification-time">${this.formatTime(item.created_at)}</span>
+                    <p>${safeMsg}</p>
+                    <span class="notification-time">${safeTime}</span>
                 </div>
             </div>
-        `).join('');
+        `;
+        }).join('');
 
         newsList.innerHTML = newsHTML;
     }
@@ -395,10 +437,11 @@ class NotificationsPopup {
     }
 
     showError(message) {
+        const safeMessage = this.escapeHtml(message || 'Đã có lỗi xảy ra');
         const errorHTML = `
             <div class="error-state">
                 <i class="fas fa-exclamation-triangle"></i>
-                <p>${message}</p>
+                <p>${safeMessage}</p>
                 <button onclick="notificationsPopup.loadNotifications()">Thử lại</button>
             </div>
         `;

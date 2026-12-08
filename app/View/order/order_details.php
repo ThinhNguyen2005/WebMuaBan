@@ -18,7 +18,7 @@ $current_user_id = $user['user_id'];
 $order_id = isset($_GET['id']) ? (int) $_GET['id'] : 0;
 
 if (!$order_id) {
-    header('Location: order_history.php');
+    header('Location: ' . BASE_URL . 'orders');
     exit();
 }
 
@@ -26,7 +26,7 @@ if (!$order_id) {
 $order = getOrderDetails($pdo, $order_id, $current_user_id);
 
 if (!$order) {
-    header('Location: order_history.php');
+    header('Location: ' . BASE_URL . 'orders');
     exit();
 }
 
@@ -41,13 +41,12 @@ $payment_method = formatPaymentMethod($order['payment_method']);
 
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Chi tiết đơn hàng #<?php echo htmlspecialchars($order['order_number']); ?> - Web Mua Bán Đồ Cũ</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
-    <link href="../../../public/assets/css/footer.css" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>public/assets/css/footer.css" rel="stylesheet">
     <!-- Mobile Responsive CSS for Order Pages -->
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/mobile-order-pages.css">
 
@@ -448,7 +447,7 @@ $payment_method = formatPaymentMethod($order['payment_method']);
                             <td>
                                 <div class="product-info">
                                     <?php if (!empty($item['product_image'])): ?>
-                                        <img src="../../../public/<?php echo htmlspecialchars($item['product_image']); ?>"
+                                        <img src="<?php echo BASE_URL; ?>public/<?php echo htmlspecialchars($item['product_image']); ?>"
                                             alt="<?php echo htmlspecialchars($item['product_title']); ?>" class="product-image"
                                             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
                                         <div class="product-image"
@@ -478,23 +477,36 @@ $payment_method = formatPaymentMethod($order['payment_method']);
         </div>
 
         <!-- Order Summary -->
+        <?php
+        $computedItemsSubtotal = 0;
+        foreach ($order['items'] as $itemRow) {
+            $computedItemsSubtotal += (float) ($itemRow['subtotal'] ?? ((float) $itemRow['product_price'] * (int) $itemRow['quantity']));
+        }
+        $dbSubtotal = isset($order['subtotal_amount']) && $order['subtotal_amount'] !== null
+            ? (float) $order['subtotal_amount']
+            : $computedItemsSubtotal;
+        $dbDiscount = (float) ($order['discount_amount'] ?? 0);
+        $dbTotal = (float) ($order['total_amount'] ?? max(0, $dbSubtotal - $dbDiscount));
+        ?>
         <div class="summary-section">
             <h2 class="section-title">Tổng Kết Đơn Hàng</h2>
             <div class="summary-row">
                 <span>Tạm tính</span>
-                <span><?php echo number_format(($order['total_amount'] - 10000 - 20000), 0, ',', '.'); ?> VNĐ</span>
+                <span><?php echo number_format($dbSubtotal, 0, ',', '.'); ?> VNĐ</span>
             </div>
+            <?php if ($dbDiscount > 0): ?>
+                <div class="summary-row">
+                    <span>Giảm giá<?php echo !empty($order['coupon_code']) ? ' (' . htmlspecialchars($order['coupon_code']) . ')' : ''; ?></span>
+                    <span>-<?php echo number_format($dbDiscount, 0, ',', '.'); ?> VNĐ</span>
+                </div>
+            <?php endif; ?>
             <div class="summary-row">
                 <span>Phí vận chuyển</span>
-                <span>10.000 VNĐ</span>
-            </div>
-            <div class="summary-row">
-                <span>Thuế</span>
-                <span>20.000 VNĐ</span>
+                <span>0 VNĐ</span>
             </div>
             <div class="summary-row">
                 <span>Tổng cộng</span>
-                <span><?php echo number_format($order['total_amount'], 0, ',', '.'); ?> VNĐ</span>
+                <span><?php echo number_format($dbTotal, 0, ',', '.'); ?> VNĐ</span>
             </div>
         </div>
 
@@ -527,7 +539,7 @@ $payment_method = formatPaymentMethod($order['payment_method']);
         <div class="actions-section">
             <h2 class="section-title">Thao Tác</h2>
             <div style="display: flex; gap: 15px; flex-wrap: wrap;">
-                <a href="order_history.php" class="btn btn-outline">
+                <a href="<?php echo BASE_URL; ?>orders" class="btn btn-outline">
                     <i class="fas fa-arrow-left"></i> Quay lại
                 </a>
 
@@ -537,7 +549,7 @@ $payment_method = formatPaymentMethod($order['payment_method']);
                     </button>
                 <?php endif; ?>
 
-                <?php if ($order['status'] === 'completed'): ?>
+                <?php if (in_array($order['status'], ['success', 'delivered', 'completed'], true)): ?>
                     <button class="btn btn-primary" onclick="reorderItems(<?php echo $order['id']; ?>)">
                         <i class="fas fa-redo"></i> Đặt lại
                     </button>
@@ -550,7 +562,7 @@ $payment_method = formatPaymentMethod($order['payment_method']);
         </div>
     </div>
 
-    <script src="../../../public/assets/js/order_details.js"></script>
+    <script src="<?php echo BASE_URL; ?>public/assets/js/order_details.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="<?php echo BASE_URL; ?>public/assets/js/user_chat_system.js"></script>
     <?php footer(); ?>

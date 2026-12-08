@@ -1,7 +1,7 @@
 <?php
 // NotificationAPI.php - Xử lý AJAX requests cho notifications
-error_reporting(E_ALL);
-ini_set('display_errors', 1);
+ini_set('display_errors', 0);
+ini_set('log_errors', 1);
 
 // Bắt đầu output buffering ngay từ đầu
 ob_start();
@@ -12,23 +12,25 @@ try {
     $databasePath = __DIR__ . '/../../Core/Database.php';
     
     if (!file_exists($configPath)) {
-        throw new Exception("Config file not found at: " . $configPath);
+        throw new Exception("Config file not found");
     }
     
     if (!file_exists($databasePath)) {
-        throw new Exception("Database file not found at: " . $databasePath);
+        throw new Exception("Database file not found");
     }
     
     require_once $configPath;
     require_once $databasePath;
+    require_once __DIR__ . '/../auth_helper.php';
     
 } catch (Exception $e) {
-    // Clear output buffer và trả về lỗi JSON
-    ob_clean();
-    header('Content-Type: application/json');
+    error_log("NotificationAPI Init Error: " . $e->getMessage());
+    if (ob_get_level()) ob_clean();
+    http_response_code(500);
+    header('Content-Type: application/json; charset=utf-8');
     echo json_encode([
         'success' => false,
-        'error' => 'Initialization error: ' . $e->getMessage()
+        'error' => 'Service initialization error'
     ]);
     exit;
 }
@@ -58,10 +60,11 @@ class NotificationAPI
             
             // Clear output và trả về lỗi
             if (ob_get_level()) ob_clean();
-            header('Content-Type: application/json');
+            http_response_code(500);
+            header('Content-Type: application/json; charset=utf-8');
             echo json_encode([
                 'success' => false,
-                'error' => 'Database connection failed: ' . $e->getMessage()
+                'error' => 'Database connection error'
             ]);
             exit;
         }
@@ -79,13 +82,6 @@ class NotificationAPI
             session_start();
         }
         
-        // Debug log
-        error_log("NotificationAPI called with action: " . ($_GET['action'] ?? 'none'));
-        
-        // Thiết lập CORS headers
-        header('Access-Control-Allow-Origin: *');
-        header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
-        header('Access-Control-Allow-Headers: Content-Type, Accept');
         header('Content-Type: application/json; charset=utf-8');
 
         // Xử lý preflight request
@@ -109,83 +105,26 @@ class NotificationAPI
             }
         } catch (Exception $e) {
             error_log("NotificationAPI Error: " . $e->getMessage());
-            $this->sendError('Server error: ' . $e->getMessage(), 500);
+            $this->sendError('Server error', 500);
         }
     }
 
     public function getNotifications()
     {
         try {
-            // Debug session - add more detailed logging
-            error_log("=== NotificationAPI Debug ===");
-            error_log("Session Status: " . session_status());
-            error_log("Session ID: " . session_id());
-            error_log("Session data: " . print_r($_SESSION, true));
-            error_log("Cookie data: " . print_r($_COOKIE, true));
-            error_log("User ID from session: " . (isset($_SESSION['user_id']) ? $_SESSION['user_id'] : 'NOT SET'));
-            
-            // Nếu user chưa đăng nhập, trả về empty data với tin tức hệ thống
-            if (!isset($_SESSION['user_id'])) {
-                error_log("User not logged in - returning news only");
-                $news = [
-                    [
-                        'id' => 1,
-                        'message' => 'Chào mừng bạn đến với HIHand Shop!',
-                        'created_at' => date('Y-m-d H:i:s', strtotime('-1 hour')),
-                        'is_read' => 0,
-                        'type' => 'news'
-                    ],
-                    [
-                        'id' => 2,
-                        'message' => 'Tính năng chat mới đã ra mắt',
-                        'created_at' => date('Y-m-d H:i:s', strtotime('-2 hours')),
-                        'is_read' => 0,
-                        'type' => 'news'
-                    ],
-                    [
-                        'id' => 3,
-                        'message' => 'Khuyến mãi đặc biệt cuối tuần',
-                        'created_at' => date('Y-m-d H:i:s', strtotime('-1 day')),
-                        'is_read' => 0,
-                        'type' => 'news'
-                    ]
-                ];
-
-                $this->successResponse([
-                    'activities' => [],
-                    'news' => $news,
-                    'unreadCount' => 0,
-                    'isLoggedIn' => false,
-                    'debug' => [
-                        'session_status' => session_status(),
-                        'session_id' => session_id(),
-                        'has_user_id' => isset($_SESSION['user_id'])
-                    ]
-                ]);
+            if (!isLoggedIn() || empty($_SESSION['user_id'])) {
+                $this->errorResponse('Unauthorized', 401);
                 return;
             }
 
-            $user_id = $_SESSION['user_id'];
-            error_log("User logged in with ID: " . $user_id);
+            $user_id = (int) $_SESSION['user_id'];
             
-            // Lấy thông báo hoạt động (notifications)
-            // Bao gồm: thông báo gửi cho user cụ thể HOẶC gửi tất cả (user_id IS NULL)
-            $stmt = $this->db->prepare("
-                SELECT 
-                    id,
-                    title,
-                    message,
-                    created_at,
-                    is_read,
-                    type,
-                    'activity' as display_type
-                FROM notifications 
-                WHERE (user_id = ? OR user_id IS NULL)
-                ORDER BY created_at DESC 
-                LIMIT 20
-            ");
-            $stmt->execute([$user_id]);
-            $activities = $stmt->fetchAll(PDO::FETCH_ASSOC);
+            $service = new NotificationService($this->db);
+            $activities = $service->getUserNotifications($user_id, 'all', 20);
+            foreach ($activities as &$act) {
+                $act['display_type'] = 'activity';
+            }
+            unset($act);
             error_log("Found " . count($activities) . " activities for user " . $user_id);
 
             // Lấy tin tức hệ thống
@@ -213,59 +152,49 @@ class NotificationAPI
                 ]
             ];
 
-            // Đếm thông báo chưa đọc (bao gồm cả gửi tất cả)
-            $stmt = $this->db->prepare("SELECT COUNT(*) FROM notifications WHERE (user_id = ? OR user_id IS NULL) AND is_read = 0");
-            $stmt->execute([$user_id]);
-            $unreadCount = (int) $stmt->fetchColumn();
+            // Đếm thông báo chưa đọc (bao gồm cả broadcast qua notification_reads)
+            $unreadCount = $service->countUnread($user_id);
             error_log("Unread count: " . $unreadCount);
 
             $response_data = [
                 'activities' => $activities,
                 'news' => $news,
                 'unreadCount' => $unreadCount,
-                'isLoggedIn' => true,
-                'debug' => [
-                    'session_status' => session_status(),
-                    'session_id' => session_id(),
-                    'user_id' => $user_id,
-                    'activities_count' => count($activities)
-                ]
+                'isLoggedIn' => true
             ];
             
-            error_log("Sending response: " . json_encode($response_data));
             $this->successResponse($response_data);
 
         } catch (Exception $e) {
             error_log("Exception in getNotifications: " . $e->getMessage());
-            $this->errorResponse('Server error: ' . $e->getMessage(), 500);
+            $this->errorResponse('Server error', 500);
         }
     }
 
     public function markAsRead()
     {
-        if (!isset($_SESSION['user_id'])) {
+        if (!isLoggedIn() || empty($_SESSION['user_id'])) {
             $this->errorResponse('Unauthorized', 401);
             return;
         }
+        requirePostAndCsrf(true);
 
         try {
-            $user_id = $_SESSION['user_id'];
-            $notification_id = $_POST['notification_id'] ?? null;
+            $user_id = (int) $_SESSION['user_id'];
+            $notification_id = isset($_POST['notification_id']) ? (int) $_POST['notification_id'] : 0;
+            $service = new NotificationService($this->db);
 
-            if ($notification_id) {
-                // Đánh dấu một thông báo cụ thể đã đọc
-                $stmt = $this->db->prepare("UPDATE notifications SET is_read = 1 WHERE id = ? AND user_id = ?");
-                $stmt->execute([$notification_id, $user_id]);
+            if ($notification_id > 0) {
+                $service->markRead($notification_id, $user_id, true);
             } else {
-                // Đánh dấu tất cả thông báo đã đọc
-                $stmt = $this->db->prepare("UPDATE notifications SET is_read = 1 WHERE user_id = ? AND is_read = 0");
-                $stmt->execute([$user_id]);
+                $service->markAllRead($user_id);
             }
 
             $this->successResponse(['message' => 'Notifications marked as read']);
 
         } catch (Exception $e) {
-            $this->errorResponse('Server error: ' . $e->getMessage(), 500);
+            error_log("markAsRead error: " . $e->getMessage());
+            $this->errorResponse('Server error', 500);
         }
     }
 
@@ -313,7 +242,7 @@ class NotificationAPI
 
 // Class is now used by ApiRouter - do not execute directly
 // For backward compatibility, still allow direct access
-if (basename($_SERVER['SCRIPT_FILENAME']) === 'NotificationAPI.php') {
+if (!defined('APP_FRONT_CONTROLLER_DISPATCH') && basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'NotificationAPI.php') {
     try {
         $api = new NotificationAPI();
         $api->handleRequest();

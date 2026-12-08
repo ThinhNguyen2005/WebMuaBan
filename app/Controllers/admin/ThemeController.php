@@ -8,6 +8,8 @@ ini_set('log_errors', 1);
 ob_start();
 
 require_once __DIR__ . '/../../../config/config.php';
+require_once __DIR__ . '/../auth_helper.php';
+require_once __DIR__ . '/../../helpers.php';
 require_once __DIR__ . '/../../Models/admin/ThemeModel.php';
 
 class ThemeController {
@@ -35,6 +37,11 @@ class ThemeController {
         exit;
     }
     
+    private function safeErrorMessage(Throwable $exception, string $fallback = 'Thao tác thất bại, vui lòng thử lại sau.'): string {
+        error_log('ThemeController error: ' . $exception->getMessage());
+        return $fallback;
+    }
+
     /**
      * Helper method to handle errors and return JSON
      */
@@ -50,6 +57,15 @@ class ThemeController {
 
     public function handleRequest() {
         $action = $_GET['action'] ?? $_POST['action'] ?? 'index';
+        if ($action === 'index') {
+            requireAdmin();
+        } else {
+            requireAdminJson();
+        }
+        $readOnlyActions = ['index', 'get_settings', 'get_banners', 'get_events', 'get_presets'];
+        if (!in_array($action, $readOnlyActions, true)) {
+            requirePostAndCsrf(true);
+        }
         
         switch ($action) {
             case 'save_settings':
@@ -142,7 +158,7 @@ class ThemeController {
                 'message' => 'Cài đặt đã được lưu'
             ]);
         } catch (Exception $e) {
-            $this->handleError($e->getMessage(), 400, $e);
+            $this->handleError($this->safeErrorMessage($e, 'Không thể lưu cài đặt giao diện'), 400, $e);
         } catch (Throwable $e) {
             $this->handleError('Lỗi hệ thống', 500, $e);
         }
@@ -156,7 +172,7 @@ class ThemeController {
                 'data' => $settings
             ]);
         } catch (Exception $e) {
-            $this->handleError($e->getMessage(), 500, $e);
+            $this->handleError($this->safeErrorMessage($e, 'Không thể tải cài đặt giao diện'), 500, $e);
         } catch (Throwable $e) {
             $this->handleError('Lỗi hệ thống', 500, $e);
         }
@@ -176,27 +192,10 @@ class ThemeController {
                 throw new Exception('Không có file được upload hoặc có lỗi xảy ra');
             }
             
-            $file = $_FILES['banner_image'];
-            $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-            
-            if (!in_array($file['type'], $allowedTypes)) {
-                throw new Exception('Định dạng file không được hỗ trợ');
-            }
-            
-            $uploadDir = BASE_PATH . '/public/uploads/banners/';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-            
-            $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-            $filename = 'banner_' . time() . '_' . uniqid() . '.' . $extension;
-            $filepath = $uploadDir . $filename;
-            
-            if (!move_uploaded_file($file['tmp_name'], $filepath)) {
-                throw new Exception('Không thể lưu file');
-            }
-            
-            $imagePath = '/public/uploads/banners/' . $filename;
+            $stored = saveUploadedImage($_FILES['banner_image'], 'public/uploads/banners', [
+                'prefix' => 'banner_',
+            ]);
+            $imagePath = '/public/uploads/banners/' . $stored['filename'];
             $title = $_POST['title'] ?? null;
             $eventType = $_POST['event_type'] ?? 'default';
             $animationType = $_POST['animation_type'] ?? 'fade';
@@ -215,7 +214,7 @@ class ThemeController {
             }
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -245,7 +244,7 @@ class ThemeController {
             }
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -284,7 +283,7 @@ class ThemeController {
             }
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -327,7 +326,7 @@ class ThemeController {
             }
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -371,7 +370,7 @@ class ThemeController {
             }
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -401,7 +400,7 @@ class ThemeController {
             }
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -414,7 +413,7 @@ class ThemeController {
             echo json_encode(['success' => true, 'data' => $banners], JSON_UNESCAPED_UNICODE);
         } catch (Exception $e) {
             http_response_code(500);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -427,7 +426,7 @@ class ThemeController {
             echo json_encode(['success' => true, 'data' => $events], JSON_UNESCAPED_UNICODE);
         } catch (Exception $e) {
             http_response_code(500);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -492,7 +491,7 @@ class ThemeController {
             ], JSON_UNESCAPED_UNICODE);
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -527,7 +526,7 @@ class ThemeController {
             echo json_encode(['success' => true, 'message' => 'Đã sắp xếp lại banner'], JSON_UNESCAPED_UNICODE);
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -559,31 +558,10 @@ class ThemeController {
                 throw new Exception('Không có file được upload hoặc có lỗi xảy ra');
             }
             
-            $file = $_FILES['website_background'];
-            $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-            
-            if (!in_array($file['type'], $allowedTypes)) {
-                throw new Exception('Định dạng file không được hỗ trợ');
-            }
-            
-            if ($file['size'] > 5 * 1024 * 1024) {
-                throw new Exception('Ảnh quá lớn! Dung lượng tối đa 5MB');
-            }
-            
-            $uploadDir = BASE_PATH . '/public/uploads/backgrounds/';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-            
-            $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-            $filename = 'website_bg_' . time() . '_' . uniqid() . '.' . $extension;
-            $targetPath = $uploadDir . $filename;
-            
-            if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
-                throw new Exception('Không thể lưu file');
-            }
-            
-            $relativePath = 'public/uploads/backgrounds/' . $filename;
+            $stored = saveUploadedImage($_FILES['website_background'], 'public/uploads/backgrounds', [
+                'prefix' => 'website_bg_',
+            ]);
+            $relativePath = $stored['relative_path'];
             
             // Save to database
             $this->themeModel->setThemeSetting('website_background', $relativePath, 'image');
@@ -596,7 +574,7 @@ class ThemeController {
             
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -612,13 +590,15 @@ class ThemeController {
         
         try {
             $input = json_decode(file_get_contents('php://input'), true);
-            $path = $input['path'] ?? '';
+            $path = (string) ($input['path'] ?? ($_POST['path'] ?? ''));
             
-            // Delete file if exists
-            if ($path) {
-                $fullPath = BASE_PATH . '/' . $path;
-                if (file_exists($fullPath)) {
-                    unlink($fullPath);
+            if ($path !== '') {
+                $safePath = resolveContainedPath($path, BASE_PATH . '/public/uploads');
+                if ($safePath === null) {
+                    throw new Exception('Đường dẫn tệp không hợp lệ');
+                }
+                if (file_exists($safePath)) {
+                    unlink($safePath);
                 }
             }
             
@@ -632,7 +612,7 @@ class ThemeController {
             
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -651,31 +631,10 @@ class ThemeController {
                 throw new Exception('Không có file được upload hoặc có lỗi xảy ra');
             }
             
-            $file = $_FILES['hero_background'];
-            $allowedTypes = ['image/jpeg', 'image/png', 'image/gif', 'image/webp'];
-            
-            if (!in_array($file['type'], $allowedTypes)) {
-                throw new Exception('Định dạng file không được hỗ trợ');
-            }
-            
-            if ($file['size'] > 5 * 1024 * 1024) {
-                throw new Exception('Ảnh quá lớn! Dung lượng tối đa 5MB');
-            }
-            
-            $uploadDir = BASE_PATH . '/public/uploads/hero/';
-            if (!is_dir($uploadDir)) {
-                mkdir($uploadDir, 0755, true);
-            }
-            
-            $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-            $filename = 'hero_bg_' . time() . '_' . uniqid() . '.' . $extension;
-            $targetPath = $uploadDir . $filename;
-            
-            if (!move_uploaded_file($file['tmp_name'], $targetPath)) {
-                throw new Exception('Không thể lưu file');
-            }
-            
-            $relativePath = 'public/uploads/hero/' . $filename;
+            $stored = saveUploadedImage($_FILES['hero_background'], 'public/uploads/hero', [
+                'prefix' => 'hero_bg_',
+            ]);
+            $relativePath = $stored['relative_path'];
             
             // Save to database
             $this->themeModel->setThemeSetting('hero_background_image', $relativePath, 'image');
@@ -688,7 +647,7 @@ class ThemeController {
             
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -704,13 +663,15 @@ class ThemeController {
         
         try {
             $input = json_decode(file_get_contents('php://input'), true);
-            $path = $input['path'] ?? '';
+            $path = (string) ($input['path'] ?? ($_POST['path'] ?? ''));
             
-            // Delete file if exists
-            if ($path) {
-                $fullPath = BASE_PATH . '/' . $path;
-                if (file_exists($fullPath)) {
-                    unlink($fullPath);
+            if ($path !== '') {
+                $safePath = resolveContainedPath($path, BASE_PATH . '/public/uploads');
+                if ($safePath === null) {
+                    throw new Exception('Đường dẫn tệp không hợp lệ');
+                }
+                if (file_exists($safePath)) {
+                    unlink($safePath);
                 }
             }
             
@@ -724,7 +685,7 @@ class ThemeController {
             
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -741,7 +702,7 @@ class ThemeController {
             $presets = $this->themeModel->getAllPresets();
             echo json_encode(['success' => true, 'presets' => $presets], JSON_UNESCAPED_UNICODE);
         } catch (Exception $e) {
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -783,7 +744,7 @@ class ThemeController {
             }
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -829,7 +790,7 @@ class ThemeController {
             }
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -861,7 +822,7 @@ class ThemeController {
             }
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -895,7 +856,7 @@ class ThemeController {
             }
         } catch (Exception $e) {
             http_response_code(400);
-            echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
+            echo json_encode(['success' => false, 'message' => $this->safeErrorMessage($e, 'Thao tác giao diện thất bại, vui lòng thử lại.')], JSON_UNESCAPED_UNICODE);
         }
         exit;
     }
@@ -908,8 +869,8 @@ class ThemeController {
 }
 
 // Auto-execute if called directly
-if (basename($_SERVER['PHP_SELF']) === 'ThemeController.php' || 
-    (isset($_GET['action']) || isset($_POST['action']))) {
+if (!defined('APP_FRONT_CONTROLLER_DISPATCH') && (basename($_SERVER['PHP_SELF'] ?? '') === 'ThemeController.php' ||
+    (isset($_GET['action']) || isset($_POST['action'])))) {
     try {
         $controller = new ThemeController();
         $controller->handleRequest();

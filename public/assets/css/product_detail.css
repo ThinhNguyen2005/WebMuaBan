@@ -100,24 +100,28 @@ body {
     justify-content: center;
     align-items: center;
     padding: 0 10px;
+    scrollbar-width: thin;
+    scrollbar-color: #ddd #f1f1f1;
 }
 
-.image-thumbnails::-webkit-scrollbar {
-    height: 6px;
-}
+@supports not (scrollbar-color: auto) {
+    .image-thumbnails::-webkit-scrollbar {
+        height: 6px;
+    }
 
-.image-thumbnails::-webkit-scrollbar-track {
-    background: #f1f1f1;
-    border-radius: 10px;
-}
+    .image-thumbnails::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
 
-.image-thumbnails::-webkit-scrollbar-thumb {
-    background: #ddd;
-    border-radius: 10px;
-}
+    .image-thumbnails::-webkit-scrollbar-thumb {
+        background: #ddd;
+        border-radius: 10px;
+    }
 
-.image-thumbnails::-webkit-scrollbar-thumb:hover {
-    background: #bbb;
+    .image-thumbnails::-webkit-scrollbar-thumb:hover {
+        background: #bbb;
+    }
 }
 
 .thumbnail {

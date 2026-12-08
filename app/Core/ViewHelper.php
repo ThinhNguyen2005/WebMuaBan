@@ -5,6 +5,8 @@
  * Bỏ logic phức tạp ra khỏi templates
  */
 
+require_once __DIR__ . '/../helpers.php';
+
 class ViewHelper
 {
     /**
@@ -12,14 +14,7 @@ class ViewHelper
      */
     public static function getConditionText($status)
     {
-        $conditions = [
-            'new' => 'Mới',
-            'like_new' => 'Như mới',
-            'good' => 'Tốt',
-            'fair' => 'Khá tốt',
-            'poor' => 'Cần sửa'
-        ];
-        return $conditions[$status] ?? 'Tốt';
+        return getConditionText($status);
     }
     
     /**
@@ -27,7 +22,7 @@ class ViewHelper
      */
     public static function formatPrice($price)
     {
-        return number_format((int)$price) . ' VNĐ';
+        return formatPrice($price);
     }
     
     /**
