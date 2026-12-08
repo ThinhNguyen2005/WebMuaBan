@@ -658,12 +658,7 @@ CREATE TABLE IF NOT EXISTS `password_resets` (
   KEY `idx_expires_at` (`expires_at`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Đang đổ dữ liệu cho bảng `password_resets`
---
-
-INSERT INTO `password_resets` (`id`, `email`, `token`, `expires_at`, `created_at`) VALUES
-(3, 'nguyenthinhk52005@gmail.com', '2ac533242b6064dbddd6c1cba0e59a6a9c2d2a46eb77fdddd806ba95c1584dbd', '2025-07-05 17:01:58', '2025-07-05 16:01:58');
+-- Đã loại bỏ seed password_resets chứa dữ liệu thật khỏi bản dump mẫu.
 
 -- --------------------------------------------------------
 
@@ -822,14 +817,7 @@ CREATE TABLE IF NOT EXISTS `rate_limits` (
   KEY `idx_created_at` (`created_at`)
 ) ENGINE=InnoDB AUTO_INCREMENT=4 DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
---
--- Đang đổ dữ liệu cho bảng `rate_limits`
---
-
-INSERT INTO `rate_limits` (`id`, `action`, `identifier`, `ip_address`, `created_at`) VALUES
-(1, 'password_reset', 'nguyenthinhk52005@gmail.com', '192.168.253.1', '2025-07-05 16:01:19'),
-(2, 'password_reset', 'nguyenthinhk52005@gmail.com', '192.168.253.1', '2025-07-05 16:01:34'),
-(3, 'password_reset', 'nguyenthinhk52005@gmail.com', '192.168.253.1', '2025-07-05 16:01:58');
+-- Đã loại bỏ seed rate_limits chứa email/IP thật khỏi bản dump mẫu.
 
 -- --------------------------------------------------------
 
@@ -967,9 +955,9 @@ CREATE TABLE IF NOT EXISTS `users` (
 --
 
 INSERT INTO `users` (`id`, `username`, `email`, `password`, `full_name`, `phone`, `address`, `avatar`, `role`, `status`, `last_login`, `login_attempts`, `locked_until`, `email_verified_at`, `created_at`, `updated_at`) VALUES
-(1, 'Nguyenthinh_3103', 'nguyenthinhk52005@gmail.com', '$2y$10$.0S29JySJJF8qjsWyk1Mw.dBe5mme5jR6zPwpXZp5FcEfB.4huiee', 'Nguyễn Hoàng Gia Thịnh', '0945553902', '46A', NULL, 'admin', 'active', '2026-01-11 09:53:21', 0, NULL, NULL, '2025-07-05 10:35:06', '2026-01-11 09:53:21'),
-(2, 'Nguyenthinh_3101111', 'nguyen@gmail.com', '$2y$10$KKGRuUj/PG4qV.lIsiKF.e1M4MbmKomZru1XQYr8JRB603Cd5.pTq', 'Nguyễn Hoàng Gia Thịnh', '', NULL, NULL, 'user', 'active', '2026-01-09 00:42:12', 0, NULL, NULL, '2025-12-19 17:45:49', '2026-01-09 00:42:12'),
-(3, 'testuser', 'test@example.com', '$2y$10$Ih4UQDnOzRkrlXmIkWEq/exyszo7uflugteGHsGYCccZV.Q2xCHJm', 'Test User', '0123456789', NULL, NULL, 'user', 'active', '2025-12-24 20:23:22', 0, NULL, NULL, '2025-12-24 20:22:59', '2026-01-11 08:49:14');
+(1, 'demo_admin', 'admin@example.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Demo Admin', '0900000001', '100 Demo St', NULL, 'admin', 'active', '2026-01-11 09:53:21', 0, NULL, NULL, '2025-07-05 10:35:06', '2026-01-11 09:53:21'),
+(2, 'demo_seller', 'seller@example.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Demo Seller', '0900000002', '200 Demo St', NULL, 'user', 'active', '2026-01-09 00:42:12', 0, NULL, NULL, '2025-12-19 17:45:49', '2026-01-09 00:42:12'),
+(3, 'demo_buyer', 'buyer@example.test', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'Demo Buyer', '0900000003', NULL, NULL, 'user', 'active', '2025-12-24 20:23:22', 0, NULL, NULL, '2025-12-24 20:22:59', '2026-01-11 08:49:14');
 
 -- --------------------------------------------------------
 
