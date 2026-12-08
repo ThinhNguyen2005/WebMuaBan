@@ -12,6 +12,7 @@ $nFlag = ($phpIni !== false && is_string($phpIni) && basename($phpIni) === 'php-
 
 $runIsolatedConfigSnippet = static function (array $envOverrides, string $code) use ($root, $phpExe, $iniArg, $nFlag): array {
     $env = array_merge(getenv() ?: [], $_ENV);
+    $env['APP_SKIP_DOTENV'] = '1';
     foreach ($env as $k => $v) {
         if (!is_string($k) || is_array($v)) {
             unset($env[$k]);

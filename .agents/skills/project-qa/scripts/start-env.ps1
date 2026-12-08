@@ -233,6 +233,7 @@ CustomLog "$apacheLogsFwd/access.log" common
 
 DocumentRoot "$rootFwd/public"
 
+SetEnv APP_SKIP_DOTENV 1
 SetEnv APP_ENV development
 SetEnv APP_DEBUG false
 SetEnv BASE_URL /

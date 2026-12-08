@@ -14,9 +14,10 @@ if (!defined('APP_PATH'))
 if (!defined('PUBLIC_PATH'))
     define('PUBLIC_PATH', BASE_PATH . '/public');
 
-// Load .env nếu có (ưu tiên biến môi trường hệ thống / Docker / PaaS)
+// Load .env nếu có (ưu tiên biến môi trường hệ thống / Docker / PaaS; tắt bằng APP_SKIP_DOTENV=1 trong QA/test cô lập)
+$skipDotEnv = in_array(strtolower((string) (getenv('APP_SKIP_DOTENV') ?: ($_ENV['APP_SKIP_DOTENV'] ?? $_SERVER['APP_SKIP_DOTENV'] ?? ''))), ['1', 'true', 'yes'], true);
 $env_file = BASE_PATH . '/.env';
-if (file_exists($env_file)) {
+if (!$skipDotEnv && file_exists($env_file)) {
     $lines = file($env_file, FILE_IGNORE_NEW_LINES | FILE_SKIP_EMPTY_LINES);
     foreach ($lines as $line) {
         $trimmedLine = trim($line);
