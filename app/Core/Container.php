@@ -161,10 +161,6 @@ function setupContainer()
     });
     
     // ========== View Services ==========
-    $container->register('viewRenderer', function($c) {
-        return new ViewRenderer();
-    });
-    
     $container->register('viewHelper', function($c) {
         return new ViewHelper();
     });
