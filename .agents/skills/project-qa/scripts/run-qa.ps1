@@ -23,6 +23,7 @@ $verifyDbScript = Join-Path $PSScriptRoot 'verify-db-migrations.ps1'
 if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
 
 $env:PATH = "D:\wamp64\bin\php\php8.3.14;" + $env:PATH
+$env:APP_SKIP_DOTENV = '1'
 $env:APP_ENV = 'development'
 $env:APP_DEBUG = 'false'
 $env:APP_URL = "http://127.0.0.1:$HttpPort/"

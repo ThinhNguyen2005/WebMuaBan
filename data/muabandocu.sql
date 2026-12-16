@@ -463,12 +463,12 @@ INSERT INTO `notifications` (`id`, `user_id`, `title`, `message`, `type`, `is_re
 (84, 2, '', 'Sản phẩm \'aaaaaaaaaaaaaaaaaaaaaaaa\' của bạn đã được duyệt', 'admin', 1, '2025-12-19 18:55:35'),
 (85, NULL, 'aaaaa', 'aaaaaaaa', 'admin', 0, '2025-12-19 19:09:23'),
 (86, NULL, 'aaaaaavvvbbbbbb', 'aabbbb', 'admin', 0, '2025-12-19 19:19:57'),
-(87, 1, 'Bạn bỏ quên sản phẩm trong giỏ hàng!', 'Chào Nguyenthinh_3103, bạn còn {count} sản phẩm trong giỏ hàng. Hãy quay lại và hoàn tất đơn hàng nhé!', 'system', 1, '2025-12-19 19:52:39'),
-(88, 2, 'Bạn bỏ quên sản phẩm trong giỏ hàng!', 'Chào Nguyenthinh_3101111, bạn còn {count} sản phẩm trong giỏ hàng. Hãy quay lại và hoàn tất đơn hàng nhé!', 'system', 1, '2025-12-19 19:52:39'),
-(89, 1, 'Bạn bỏ quên sản phẩm trong giỏ hàng!', 'Chào Nguyenthinh_3103, bạn còn {count} sản phẩm trong giỏ hàng. Hãy quay lại và hoàn tất đơn hàng nhé!', 'system', 1, '2025-12-19 19:52:39'),
-(90, 2, 'Bạn bỏ quên sản phẩm trong giỏ hàng!', 'Chào Nguyenthinh_3101111, bạn còn {count} sản phẩm trong giỏ hàng. Hãy quay lại và hoàn tất đơn hàng nhé!', 'system', 1, '2025-12-19 19:52:39'),
-(91, 1, 'Bạn bỏ quên sản phẩm trong giỏ hàng!', 'Chào Nguyenthinh_3103, bạn còn {count} sản phẩm trong giỏ hàng. Hãy quay lại và hoàn tất đơn hàng nhé!', 'system', 1, '2025-12-19 19:52:39'),
-(92, 2, 'Bạn bỏ quên sản phẩm trong giỏ hàng!', 'Chào Nguyenthinh_3101111, bạn còn {count} sản phẩm trong giỏ hàng. Hãy quay lại và hoàn tất đơn hàng nhé!', 'system', 1, '2025-12-19 19:52:39'),
+(87, 1, 'Bạn bỏ quên sản phẩm trong giỏ hàng!', 'Chào demo_admin, bạn còn {count} sản phẩm trong giỏ hàng. Hãy quay lại và hoàn tất đơn hàng nhé!', 'system', 1, '2025-12-19 19:52:39'),
+(88, 2, 'Bạn bỏ quên sản phẩm trong giỏ hàng!', 'Chào demo_seller, bạn còn {count} sản phẩm trong giỏ hàng. Hãy quay lại và hoàn tất đơn hàng nhé!', 'system', 1, '2025-12-19 19:52:39'),
+(89, 1, 'Bạn bỏ quên sản phẩm trong giỏ hàng!', 'Chào demo_admin, bạn còn {count} sản phẩm trong giỏ hàng. Hãy quay lại và hoàn tất đơn hàng nhé!', 'system', 1, '2025-12-19 19:52:39'),
+(90, 2, 'Bạn bỏ quên sản phẩm trong giỏ hàng!', 'Chào demo_seller, bạn còn {count} sản phẩm trong giỏ hàng. Hãy quay lại và hoàn tất đơn hàng nhé!', 'system', 1, '2025-12-19 19:52:39'),
+(91, 1, 'Bạn bỏ quên sản phẩm trong giỏ hàng!', 'Chào demo_admin, bạn còn {count} sản phẩm trong giỏ hàng. Hãy quay lại và hoàn tất đơn hàng nhé!', 'system', 1, '2025-12-19 19:52:39'),
+(92, 2, 'Bạn bỏ quên sản phẩm trong giỏ hàng!', 'Chào demo_seller, bạn còn {count} sản phẩm trong giỏ hàng. Hãy quay lại và hoàn tất đơn hàng nhé!', 'system', 1, '2025-12-19 19:52:39'),
 (93, 2, '', 'Sản phẩm \'aaaaaaaaaaaaaaaaaaaaaaaa\' của bạn đã bị xóa', 'admin', 0, '2025-12-19 21:55:40'),
 (94, 1, '', 'Sản phẩm <b>Ghế tập ngồi cho bé ăn dặm cao cấp</b> của bạn đã được bán và thanh toán thành công!', 'admin', 0, '2026-01-11 13:19:17');
 
@@ -497,13 +497,13 @@ CREATE TABLE IF NOT EXISTS `notification_queue` (
 --
 
 INSERT INTO `notification_queue` (`id`, `user_id`, `template_code`, `data`, `scheduled_at`, `sent_at`, `status`, `created_at`) VALUES
-(1, 1, 'cart_abandoned', '{\"cart_id\": 1, \"username\": \"Nguyenthinh_3103\", \"item_count\": 3}', '2025-12-19 19:49:51', '2025-12-19 19:52:39', 'sent', '2025-12-19 12:49:51'),
-(2, 2, 'cart_abandoned', '{\"cart_id\": 2, \"username\": \"Nguyenthinh_3101111\", \"item_count\": 2}', '2025-12-19 19:49:51', '2025-12-19 19:52:39', 'sent', '2025-12-19 12:49:51'),
-(3, 1, 'cart_abandoned', '{\"cart_id\": 1, \"username\": \"Nguyenthinh_3103\", \"item_count\": 3}', '2025-12-19 19:49:58', '2025-12-19 19:52:39', 'sent', '2025-12-19 12:49:58'),
-(4, 2, 'cart_abandoned', '{\"cart_id\": 2, \"username\": \"Nguyenthinh_3101111\", \"item_count\": 2}', '2025-12-19 19:49:58', '2025-12-19 19:52:39', 'sent', '2025-12-19 12:49:58'),
-(5, 1, 'cart_abandoned', '{\"cart_id\": 1, \"username\": \"Nguyenthinh_3103\", \"item_count\": 3}', '2025-12-19 19:52:36', '2025-12-19 19:52:39', 'sent', '2025-12-19 12:52:36'),
-(6, 2, 'cart_abandoned', '{\"cart_id\": 2, \"username\": \"Nguyenthinh_3101111\", \"item_count\": 2}', '2025-12-19 19:52:36', '2025-12-19 19:52:39', 'sent', '2025-12-19 12:52:36'),
-(7, 2, 'cart_abandoned', '{\"count\": 2, \"cart_id\": 2, \"username\": \"Nguyenthinh_3101111\"}', '2025-12-28 07:35:52', NULL, 'pending', '2025-12-28 00:35:52');
+(1, 1, 'cart_abandoned', '{\"cart_id\": 1, \"username\": \"demo_admin\", \"item_count\": 3}', '2025-12-19 19:49:51', '2025-12-19 19:52:39', 'sent', '2025-12-19 12:49:51'),
+(2, 2, 'cart_abandoned', '{\"cart_id\": 2, \"username\": \"demo_seller\", \"item_count\": 2}', '2025-12-19 19:49:51', '2025-12-19 19:52:39', 'sent', '2025-12-19 12:49:51'),
+(3, 1, 'cart_abandoned', '{\"cart_id\": 1, \"username\": \"demo_admin\", \"item_count\": 3}', '2025-12-19 19:49:58', '2025-12-19 19:52:39', 'sent', '2025-12-19 12:49:58'),
+(4, 2, 'cart_abandoned', '{\"cart_id\": 2, \"username\": \"demo_seller\", \"item_count\": 2}', '2025-12-19 19:49:58', '2025-12-19 19:52:39', 'sent', '2025-12-19 12:49:58'),
+(5, 1, 'cart_abandoned', '{\"cart_id\": 1, \"username\": \"demo_admin\", \"item_count\": 3}', '2025-12-19 19:52:36', '2025-12-19 19:52:39', 'sent', '2025-12-19 12:52:36'),
+(6, 2, 'cart_abandoned', '{\"cart_id\": 2, \"username\": \"demo_seller\", \"item_count\": 2}', '2025-12-19 19:52:36', '2025-12-19 19:52:39', 'sent', '2025-12-19 12:52:36'),
+(7, 2, 'cart_abandoned', '{\"count\": 2, \"cart_id\": 2, \"username\": \"demo_seller\"}', '2025-12-28 07:35:52', NULL, 'pending', '2025-12-28 00:35:52');
 
 -- --------------------------------------------------------
 
@@ -579,20 +579,20 @@ CREATE TABLE IF NOT EXISTS `orders` (
 --
 
 INSERT INTO `orders` (`id`, `order_number`, `buyer_id`, `total_amount`, `status`, `payment_method`, `payment_status`, `notes`, `vnpay_transaction_id`, `vnpay_response_code`, `created_at`, `updated_at`) VALUES
-(1, 'ORD-20250705-6868CB51AD789', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: 81A, Đường Huỳnh Thị Hai, Phường Tân Chánh Hiệp, Quận 12, ccc\nSĐT người nhận: nguyenthinhk520', NULL, NULL, '2025-07-05 13:51:04', '2025-07-05 13:51:55'),
-(2, 'ORD-20250705-6868CD396DFC4', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: 81A, Đường Huỳnh Thị Hai, Phường Tân Chánh Hiệp, Quận 12, ccc\nSĐT người nhận: nguyenthinhk520', NULL, NULL, '2025-07-05 13:59:17', '2025-07-05 13:59:55'),
-(3, 'ORD-20250705-68691646D9274', 1, 6700000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: sad, TP. Hồ Chí Minh\nSĐT người nhận: 0123213123', NULL, NULL, '2025-07-05 19:10:51', '2025-07-05 19:12:09'),
-(4, 'ORD-20250705-68691955BC988', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: sad, TP. Hồ Chí Minh\nSĐT người nhận: 0123213123', NULL, NULL, '2025-07-05 19:23:53', '2025-07-05 19:24:22'),
-(5, 'ORD-20250705-68691EEDE51FE', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: sad, Hà Nội\nSĐT người nhận: 0123213123', NULL, NULL, '2025-07-05 19:47:46', '2025-07-05 19:48:09'),
-(7, 'ORD-20250705-686921A0B0EE4', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: sad, TP. Hồ Chí Minh\nSĐT người nhận: 0123213123', NULL, NULL, '2025-07-05 19:59:16', '2025-07-05 19:59:33'),
-(8, 'ORD-20250705-68692453C4666', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: sad, TP. Hồ Chí Minh\nSĐT người nhận: 0123213123', NULL, NULL, '2025-07-05 20:10:49', '2025-07-05 20:11:11'),
-(9, 'ORD-20250705-686926B940B61', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: sad, TP. Hồ Chí Minh\nSĐT người nhận: 0123213123', NULL, NULL, '2025-07-05 20:21:00', '2025-07-05 20:21:26'),
-(10, 'ORD-20250706-686996716EDF1', 1, 299000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: sad, TP. Hồ Chí Minh\nSĐT người nhận: 0123213123', NULL, NULL, '2025-07-06 04:23:59', '2025-07-06 04:24:20'),
-(11, 'ORD-20251219-6945728859E82', 1, 380000, 'pending', 'vnpay', 'pending', 'Thanh toan don hang\nĐịa chỉ giao hàng: sad, aaaa\nSĐT người nhận: 0123213123', NULL, NULL, '2025-12-19 22:43:20', '2025-12-19 22:43:20'),
-(12, 'ORD-20260111-69632D8DBD1C2', 1, 20300000, 'pending', 'vnpay', 'pending', 'Thanh toan don hang\nĐịa chỉ giao hàng: 46A, TP. Hồ Chí Minh\nSĐT người nhận: 0945553902', NULL, NULL, '2026-01-11 11:56:53', '2026-01-11 11:56:53'),
-(13, 'ORD-20260111-69632E102F7B7', 1, 20300000, 'pending', 'vnpay', 'pending', 'Thanh toan don hang\nĐịa chỉ giao hàng: 46A, TP. Hồ Chí Minh\nSĐT người nhận: 0945553902', NULL, NULL, '2026-01-11 11:59:00', '2026-01-11 11:59:00'),
-(14, 'ORD-20260111-6963310711CC7', 1, 20300000, 'failed', 'vnpay', 'failed', 'Thanh toan don hang\nĐịa chỉ giao hàng: 46A, Hà Nội\nSĐT người nhận: 0945553902', NULL, NULL, '2026-01-11 12:11:43', '2026-01-11 12:13:38'),
-(15, 'ORD-20260111-6963406B10B8F', 1, 300000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: 46A, Xã Cuôr Đăng, Tỉnh Đắk Lắk, Tỉnh Đắk Lắk\nSĐT người nhận: 0945553902', NULL, NULL, '2026-01-11 13:17:21', '2026-01-11 13:19:17');
+(1, 'ORD-20250705-6868CB51AD789', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, TP. Hồ Chí Minh\nSĐT người nhận: 0900000001', NULL, NULL, '2025-07-05 13:51:04', '2025-07-05 13:51:55'),
+(2, 'ORD-20250705-6868CD396DFC4', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, TP. Hồ Chí Minh\nSĐT người nhận: 0900000001', NULL, NULL, '2025-07-05 13:59:17', '2025-07-05 13:59:55'),
+(3, 'ORD-20250705-68691646D9274', 1, 6700000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, TP. Hồ Chí Minh\nSĐT người nhận: 0900000001', NULL, NULL, '2025-07-05 19:10:51', '2025-07-05 19:12:09'),
+(4, 'ORD-20250705-68691955BC988', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, TP. Hồ Chí Minh\nSĐT người nhận: 0900000001', NULL, NULL, '2025-07-05 19:23:53', '2025-07-05 19:24:22'),
+(5, 'ORD-20250705-68691EEDE51FE', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, Hà Nội\nSĐT người nhận: 0900000001', NULL, NULL, '2025-07-05 19:47:46', '2025-07-05 19:48:09'),
+(7, 'ORD-20250705-686921A0B0EE4', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, TP. Hồ Chí Minh\nSĐT người nhận: 0900000001', NULL, NULL, '2025-07-05 19:59:16', '2025-07-05 19:59:33'),
+(8, 'ORD-20250705-68692453C4666', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, TP. Hồ Chí Minh\nSĐT người nhận: 0900000001', NULL, NULL, '2025-07-05 20:10:49', '2025-07-05 20:11:11'),
+(9, 'ORD-20250705-686926B940B61', 1, 1000000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, TP. Hồ Chí Minh\nSĐT người nhận: 0900000001', NULL, NULL, '2025-07-05 20:21:00', '2025-07-05 20:21:26'),
+(10, 'ORD-20250706-686996716EDF1', 1, 299000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, TP. Hồ Chí Minh\nSĐT người nhận: 0900000001', NULL, NULL, '2025-07-06 04:23:59', '2025-07-06 04:24:20'),
+(11, 'ORD-20251219-6945728859E82', 1, 380000, 'pending', 'vnpay', 'pending', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, TP. Hồ Chí Minh\nSĐT người nhận: 0900000001', NULL, NULL, '2025-12-19 22:43:20', '2025-12-19 22:43:20'),
+(12, 'ORD-20260111-69632D8DBD1C2', 1, 20300000, 'pending', 'vnpay', 'pending', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, TP. Hồ Chí Minh\nSĐT người nhận: 0900000001', NULL, NULL, '2026-01-11 11:56:53', '2026-01-11 11:56:53'),
+(13, 'ORD-20260111-69632E102F7B7', 1, 20300000, 'pending', 'vnpay', 'pending', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, TP. Hồ Chí Minh\nSĐT người nhận: 0900000001', NULL, NULL, '2026-01-11 11:59:00', '2026-01-11 11:59:00'),
+(14, 'ORD-20260111-6963310711CC7', 1, 20300000, 'failed', 'vnpay', 'failed', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, Hà Nội\nSĐT người nhận: 0900000001', NULL, NULL, '2026-01-11 12:11:43', '2026-01-11 12:13:38'),
+(15, 'ORD-20260111-6963406B10B8F', 1, 300000, 'success', 'vnpay', 'paid', 'Thanh toan don hang\nĐịa chỉ giao hàng: 100 Demo St, TP. Hồ Chí Minh\nSĐT người nhận: 0900000001', NULL, NULL, '2026-01-11 13:17:21', '2026-01-11 13:19:17');
 
 -- --------------------------------------------------------
 
@@ -862,11 +862,11 @@ CREATE TABLE IF NOT EXISTS `review_products` (
 --
 
 INSERT INTO `review_products` (`id`, `user_id`, `product_id`, `content`, `sent_at`, `username`, `rating`, `is_recommended`) VALUES
-(1, 1, 20, 'Người bán uy tín', '2025-07-07 01:10:13', 'Nguyenthinh_3103', 5, 1),
-(4, 1, 6, 'Người bán uy tín', '2025-07-07 01:15:17', 'Nguyenthinh_3103', 5, 1),
-(5, 1, 10, 'Nhìn phong cách vẽ tôi không thích', '2025-12-25 04:32:33', 'Nguyenthinh_3103', 1, 1),
-(6, 1, 3, 'Sản phẩm không dùng được', '2025-12-25 17:03:55', 'Nguyenthinh_3103', 2, 1),
-(7, 1, 4, 'Oke, ủng hộ shop nha', '2025-12-28 07:48:38', 'Nguyenthinh_3103', 5, 1);
+(1, 1, 20, 'Người bán uy tín', '2025-07-07 01:10:13', 'demo_admin', 5, 1),
+(4, 1, 6, 'Người bán uy tín', '2025-07-07 01:15:17', 'demo_admin', 5, 1),
+(5, 1, 10, 'Nhìn phong cách vẽ tôi không thích', '2025-12-25 04:32:33', 'demo_admin', 1, 1),
+(6, 1, 3, 'Sản phẩm không dùng được', '2025-12-25 17:03:55', 'demo_admin', 2, 1),
+(7, 1, 4, 'Oke, ủng hộ shop nha', '2025-12-28 07:48:38', 'demo_admin', 5, 1);
 
 -- --------------------------------------------------------
 
