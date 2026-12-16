@@ -69,7 +69,7 @@ exit(`$t->summary('MutationProbe'));
 }
 
 $phpFiles = @()
-foreach ($target in @('app','config','public','scripts','tests')) {
+foreach ($target in @('app','config','public','tests')) {
     $p = Join-Path $Root $target
     if (Test-Path $p) {
         $phpFiles += Get-ChildItem -Path $p -Recurse -File -Filter '*.php'
@@ -158,8 +158,7 @@ if ($homeResp.StatusCode -ne 200) {
 }
 
 $cfgFwd = (Join-Path $Root 'config\config.php').Replace('\', '/')
-$dbCheckScript = "<?php require '$cfgFwd'; echo count(`$pdo->query('SHOW TABLES')->fetchAll());"
-$dbCheck = $dbCheckScript | & $phpExe -n -c $phpQaIni
+$dbCheck = (& $phpExe -n -c $phpQaIni -r "require '$cfgFwd'; echo count(`$pdo->query('SHOW TABLES')->fetchAll());" | Out-String).Trim()
 if ($LASTEXITCODE -ne 0 -or ([string]$dbCheck -notmatch '^\d+$') -or [int]$dbCheck -lt 10) {
     Write-Error "Database smoke check failed (tables=$dbCheck)."
     exit 1

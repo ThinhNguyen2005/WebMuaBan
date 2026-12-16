@@ -53,11 +53,7 @@ class Autoloader
             'Header' => __DIR__ . '/../Components/header/Header.php',
             'Footer' => __DIR__ . '/../Components/footer/Footer.php',
             'Sidebar' => __DIR__ . '/../Components/sidebar/Sidebar.php',
-            
-            // Helpers
-            'ValidationHelper' => __DIR__ . '/../Helpers/ValidationHelper.php',
-            'SecurityHelper' => __DIR__ . '/../Helpers/SecurityHelper.php',
-            
+
             // Core classes
             'Database' => __DIR__ . '/Database.php',
             'PolicyMiddleware' => __DIR__ . '/PolicyMiddleware.php',

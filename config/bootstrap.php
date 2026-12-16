@@ -106,10 +106,8 @@ function show_error($message, $code = 500) {
 }
 
 // Auto-load core classes để tách View Logic
-require_once __DIR__ . '/../app/Core/ViewRenderer.php';
 require_once __DIR__ . '/../app/Core/ViewHelper.php';
 require_once __DIR__ . '/../app/Core/Container.php';
-require_once __DIR__ . '/../app/Core/LayoutManager.php';
 
 // Setup Dependency Injection Container
 $container = setupContainer();
