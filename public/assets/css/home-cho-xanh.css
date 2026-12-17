@@ -105,6 +105,9 @@
 }
 
 .home-hero .home-hero-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
     padding: 9px 0;
     color: #fff;
     font-size: 0.875rem;
@@ -213,7 +216,7 @@
     color: var(--home-ink);
 }
 
-.home-main :is(#featured-products, #regular-products) .section-title::after {
+.home-main :is(#featured-products, #regular-products) .section-title::before {
     display: none;
 }
 
@@ -226,6 +229,11 @@
     border: 1px solid var(--home-line);
     border-radius: 14px;
     box-shadow: none;
+}
+
+.home-main .product-card .product-badge {
+    background: var(--home-pine);
+    color: #fff;
 }
 
 .home-main .product-card .current-price {
