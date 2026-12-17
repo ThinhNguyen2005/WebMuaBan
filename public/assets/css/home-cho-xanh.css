@@ -117,14 +117,15 @@
     text-decoration: underline;
 }
 
+/* Override the shared storefront focus ring on the new surfaces. */
 .home-search :is(input, button):focus-visible {
-    outline: 3px solid var(--home-focus);
-    outline-offset: -3px;
+    outline: 3px solid var(--home-focus) !important;
+    outline-offset: -3px !important;
 }
 
 .home-hero .home-hero-link:focus-visible {
-    outline: 2px solid var(--home-lime);
-    outline-offset: -2px;
+    outline: 2px solid var(--home-lime) !important;
+    outline-offset: -2px !important;
 }
 
 .home-category-section {
@@ -190,8 +191,8 @@
 
 #main-content .home-category-tile:focus-visible,
 .home-category-more summary:focus-visible {
-    outline: 3px solid var(--home-focus);
-    outline-offset: -2px;
+    outline: 3px solid var(--home-focus) !important;
+    outline-offset: -2px !important;
 }
 
 .home-main #featured-products,
@@ -280,7 +281,7 @@
     }
 
     .home-hero h1 {
-        font-size: clamp(1.625rem, 6vw, 2.5rem);
+        font-size: clamp(1.8rem, 6vw, 2.5rem);
     }
 
     .home-hero p {
@@ -295,6 +296,10 @@
 
     .home-category-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    #main-content .home-category-tile {
+        font-size: 0.95rem;
     }
 
     .home-main > .container {
