@@ -265,6 +265,7 @@ class FrontendThemeRenderer {
             }
         }
         if ($heroUrl !== '') {
+            echo ".home-hero { --home-hero-custom-image: url('{$heroUrl}'); }";
             echo ".hero { 
                 background: linear-gradient(135deg, rgba(15, 23, 42, 0.55), rgba(30, 41, 59, 0.55)), url('{$heroUrl}') center/cover no-repeat !important;
             }";
@@ -287,9 +288,16 @@ class FrontendThemeRenderer {
             $settings = [];
         }
         
+        $legacyTitle = 'Mua bán đồ cũ - Tiết kiệm, tiện lợi, bảo vệ môi trường';
+        $legacySubtitle = 'Tìm kiếm và mua bán các mặt hàng đã qua sử dụng một cách dễ dàng với giá cả hợp lý. Hàng ngàn sản phẩm chất lượng đang chờ bạn!';
+        $title = $settings['hero_title']['value'] ?? $legacyTitle;
+        $subtitle = $settings['hero_subtitle']['value'] ?? $legacySubtitle;
+        $useDefaultTitle = $title === $legacyTitle;
+
         return [
-            'title' => $settings['hero_title']['value'] ?? 'Mua bán đồ cũ - Tiết kiệm, tiện lợi, bảo vệ môi trường',
-            'subtitle' => $settings['hero_subtitle']['value'] ?? 'Tìm kiếm và mua bán các mặt hàng đã qua sử dụng một cách dễ dàng với giá cả hợp lý. Hàng ngàn sản phẩm chất lượng đang chờ bạn!',
+            'title' => $useDefaultTitle ? 'Mua bán đồ cũ' : $title,
+            'title_accent' => $useDefaultTitle ? 'Tìm món đồ bạn cần' : '',
+            'subtitle' => $subtitle === $legacySubtitle ? 'Tìm đồ đã qua sử dụng từ người bán trong cộng đồng.' : $subtitle,
             'button1_text' => $settings['hero_button1_text']['value'] ?? 'Mua sắm ngay',
             'button2_text' => $settings['hero_button2_text']['value'] ?? 'Đăng bán đồ',
         ];

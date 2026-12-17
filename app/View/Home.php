@@ -44,6 +44,7 @@ require_once __DIR__ . '/../Components/footer/Footer.php';
     <!-- <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/product-card-compact.css"> -->
     <!-- Home Page Improvements - Hero & Product Cards -->
     <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/home-improvements.css'), ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('assets/css/home-cho-xanh.css'), ENT_QUOTES, 'UTF-8') ?>">
     <!-- Recent Orders Enhanced Styling -->
     <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/recent-orders-enhanced.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <!-- Chat Widget Modern Styles -->
@@ -58,7 +59,7 @@ require_once __DIR__ . '/../Components/footer/Footer.php';
 
 </head>
 
-<body>
+<body class="home-page">
     <?php 
     global $pdo;
     if (!isset($pdo)) {
@@ -77,28 +78,80 @@ require_once __DIR__ . '/../Components/footer/Footer.php';
     // Get dynamic hero content from theme settings
     $heroContent = $frontendTheme->getHeroContent();
     ?>
-    <main id="main-content">
+    <main id="main-content" class="home-main">
     <div class="container">
-        <div class="hero">
-            <div class="hero-content">
-                <h2><?= htmlspecialchars($heroContent['title']) ?></h2>
+        <section class="home-hero" aria-labelledby="home-hero-title">
+            <div class="home-hero-copy">
+                <h1 id="home-hero-title">
+                    <?= htmlspecialchars($heroContent['title']) ?>
+                    <?php if ($heroContent['title_accent'] !== ''): ?>
+                        <span><?= htmlspecialchars($heroContent['title_accent']) ?></span>
+                    <?php endif; ?>
+                </h1>
                 <p><?= htmlspecialchars($heroContent['subtitle']) ?></p>
-                <div class="hero-buttons">
-                    <a href="#featured-products" class="hero-btn btn-white"><i class="fas fa-shopping-bag"></i> <?= htmlspecialchars($heroContent['button1_text']) ?></a>
+                <form class="home-search" method="get" action="<?= htmlspecialchars(BASE_URL . 'search') ?>" role="search" aria-label="Tìm sản phẩm trên trang chủ">
+                    <label class="visually-hidden" for="home-search-query">Tìm sản phẩm</label>
+                    <input id="home-search-query" type="search" name="q" placeholder="Máy ảnh, ghế…" required>
+                    <button type="submit">Tìm kiếm</button>
+                </form>
+                <div class="home-hero-links">
+                    <a href="#featured-products" class="btn home-hero-link"><i class="fas fa-shopping-bag" aria-hidden="true"></i> <?= htmlspecialchars($heroContent['button1_text']) ?></a>
                     <?php if (isset($_SESSION['user_id'])): ?>
-                        <a href="<?php echo BASE_URL; ?>app/View/product/sell.php" class="hero-btn btn-transparent"><i
-                                class="fas fa-store"></i> <?= htmlspecialchars($heroContent['button2_text']) ?></a>
+                        <a href="<?= BASE_URL ?>app/View/product/sell.php" class="btn home-hero-link"><i class="fas fa-store" aria-hidden="true"></i> <?= htmlspecialchars($heroContent['button2_text']) ?></a>
                     <?php else: ?>
-                        <a href="<?php echo BASE_URL; ?>public/index.php?page=login" class="hero-btn btn-transparent"><i
-                                class="fas fa-sign-in-alt"></i> Đăng nhập / Đăng ký</a>
+                        <a href="<?= BASE_URL ?>public/index.php?page=login" class="btn home-hero-link"><i class="fas fa-sign-in-alt" aria-hidden="true"></i> Đăng nhập / Đăng ký</a>
                     <?php endif; ?>
                 </div>
             </div>
-        </div>
-    </div>
+            <div class="home-hero-photo" aria-hidden="true"></div>
+        </section>
+        <?php if ($categories !== []): ?>
+            <section class="home-category-section" aria-labelledby="home-category-title">
+                <h2 id="home-category-title">Danh mục sản phẩm</h2>
+                <?php
+                $categoryIcons = [
+                    'am-nhac-nhac-cu' => 'fas fa-music',
+                    'dien-thoai-may-tinh-bang' => 'fas fa-mobile-alt',
+                    'laptop-may-tinh' => 'fas fa-laptop',
+                    'thoi-trang-phu-kien' => 'fas fa-bag-shopping',
+                    'do-gia-dung-noi-that' => 'fas fa-chair',
+                    'xe-co-phuong-tien' => 'fas fa-car',
+                    'sach-van-phong-pham' => 'fas fa-book',
+                    'the-thao-giai-tri' => 'fas fa-dumbbell',
+                    'dien-may-cong-nghe' => 'fas fa-tv',
+                    'me-va-be' => 'fas fa-baby-carriage',
+                    'suc-khoe-lam-dep' => 'fas fa-spa',
+                    'thu-cung-phu-kien' => 'fas fa-paw',
+                    'am-thuc' => 'fas fa-burger',
+                ];
+                $categoryRows = [array_slice($categories, 0, 6), array_slice($categories, 6)];
+                foreach ($categoryRows as $index => $categoryRow):
+                    if ($categoryRow === []) {
+                        continue;
+                    }
+                ?>
+                    <?php if ($index === 1): ?>
+                        <details class="home-category-more">
+                            <summary>Xem thêm danh mục</summary>
+                    <?php endif; ?>
+                    <div class="home-category-grid">
+                        <?php foreach ($categoryRow as $category): ?>
+                            <?php $categoryUrl = BASE_URL . 'app/View/product/category.php?slug=' . rawurlencode($category['slug']); ?>
+                            <a class="home-category-tile" href="<?= htmlspecialchars($categoryUrl) ?>">
+                                <span class="home-category-icon" aria-hidden="true">
+                                    <i class="<?= $categoryIcons[$category['slug']] ?? 'fas fa-box' ?>"></i>
+                                </span>
+                                <span><?= htmlspecialchars($category['name']) ?></span>
+                            </a>
+                        <?php endforeach; ?>
+                    </div>
+                    <?php if ($index === 1): ?>
+                        </details>
+                    <?php endif; ?>
+                <?php endforeach; ?>
+            </section>
+        <?php endif; ?>
 
-
-    <div class="container">
         <section class="section" id="featured-products">
             <div class="section-header">
                 <h2 class="section-title">Sản phẩm nổi bật</h2>
@@ -247,45 +300,6 @@ require_once __DIR__ . '/../Components/footer/Footer.php';
                         </div>
                     <?php endforeach; ?>
                 <?php endif; ?>
-            </div>
-        </section>
-        <section class="section">
-            <div class="section-header">
-                <h2 class="section-title">Danh mục sản phẩm</h2>
-                <!-- <a href="<?php echo BASE_URL; ?>app/View/product/categories.php" class="view-all">Xem tất cả <i
-                        class="fas fa-arrow-right"></i></a> -->
-            </div>
-
-            <div class="categories-grid">
-                <?php
-                // Map slug -> FontAwesome icon (template style - simplified)
-                $category_styles = [
-                    'am-nhac-nhac-cu' => ['icon' => 'fas fa-music'],
-                    'dien-thoai-may-tinh-bang' => ['icon' => 'fas fa-mobile-alt'],
-                    'laptop-may-tinh' => ['icon' => 'fas fa-laptop'],
-                    'thoi-trang-phu-kien' => ['icon' => 'fas fa-bag-shopping'],
-                    'do-gia-dung-noi-that' => ['icon' => 'fas fa-chair'],
-                    'xe-co-phuong-tien' => ['icon' => 'fas fa-car'],
-                    'sach-van-phong-pham' => ['icon' => 'fas fa-book'],
-                    'the-thao-giai-tri' => ['icon' => 'fas fa-dumbbell'],
-                    'dien-may-cong-nghe' => ['icon' => 'fas fa-tv'],
-                    'me-va-be' => ['icon' => 'fas fa-baby-carriage'],
-                    'suc-khoe-lam-dep' => ['icon' => 'fas fa-spa'],
-                    'thu-cung-phu-kien' => ['icon' => 'fas fa-paw'],
-                    'am-thuc' => ['icon' => 'fas fa-burger']
-                ];
-
-                foreach ($categories as $category):
-                    $style = $category_styles[$category['slug']] ?? ['icon' => 'fas fa-box'];
-                ?>
-                    <div class="category-card"
-                        onclick="window.location.href='<?php echo BASE_URL; ?>app/View/product/category.php?slug=<?php echo $category['slug']; ?>'">
-                        <div class="category-icon-box">
-                            <i class="<?php echo $style['icon']; ?>"></i>
-                        </div>
-                        <div class="category-name"><?php echo htmlspecialchars($category['name']); ?></div>
-                    </div>
-                <?php endforeach; ?>
             </div>
         </section>
         <!-- <?php if (isset($_SESSION['user_id']) && !empty($recent_orders)): ?>
