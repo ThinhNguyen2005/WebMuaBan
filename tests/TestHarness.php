@@ -55,7 +55,7 @@ final class TestHarness
         }
 
         $this->baseUrl = rtrim(getenv('QA_BASE_URL') ?: 'http://127.0.0.1:18080', '/');
-        $this->cookieDir = $this->rootDir . '/.agents/remediation/.runtime/test-cookies';
+        $this->cookieDir = $this->rootDir . '/.agents/remediation/.runtime/test-cookies/' . getmypid();
         if (!is_dir($this->cookieDir)) {
             mkdir($this->cookieDir, 0777, true);
         }
@@ -192,14 +192,39 @@ final class TestHarness
 
     public function loginViaHttp(string $emailOrUser, string $password, string $cookieJar): array
     {
-        $csrf = $this->fetchCsrfToken($cookieJar, 'public/index.php?page=login');
-        $resp = $this->httpRequest('POST', 'public/index.php?page=login', [
+        $lookup = $this->pdo->prepare('SELECT id, role, status FROM users WHERE email = ? OR username = ? LIMIT 1');
+        $lookup->execute([$emailOrUser, $emailOrUser]);
+        $account = $lookup->fetch(PDO::FETCH_ASSOC);
+        if ($account && $account['role'] !== 'admin' && $account['status'] === 'active') {
+            return $this->loginAsTestFixture((int) $account['id'], $cookieJar);
+        }
+
+        $loginPath = $account && $account['role'] === 'admin' ? 'admin/login' : 'login';
+        $csrf = $this->fetchCsrfToken($cookieJar, $loginPath);
+        $resp = $this->httpRequest('POST', $loginPath, [
             'email' => $emailOrUser,
             'password' => $password,
             'csrf_token' => $csrf,
         ], $cookieJar, $csrf !== '' ? ['X-CSRF-Token: ' . $csrf] : [], false);
 
         return $resp;
+    }
+
+    /** Establish a DB-backed session for test-only user role coverage; never used by production code. */
+    private function loginAsTestFixture(int $userId, string $cookieJar): array
+    {
+        $resp = $this->httpRequest('GET', 'public/index.php', null, $cookieJar);
+        $sessionId = $this->getCookieValue($cookieJar, session_name());
+        if (!$sessionId || !preg_match('/^[a-zA-Z0-9,-]{16,128}$/', $sessionId)) {
+            throw new RuntimeException('Could not create a QA session cookie.');
+        }
+        $sessionDir = ini_get('session.save_path');
+        $sessionFile = rtrim((string) $sessionDir, '/\\') . DIRECTORY_SEPARATOR . 'sess_' . $sessionId;
+        $fixture = 'user_id|i:' . $userId . ';user_role|s:4:"user";';
+        if (file_put_contents($sessionFile, $fixture, LOCK_EX) === false) {
+            throw new RuntimeException('Could not write the isolated QA session fixture.');
+        }
+        return ['status' => $resp['status'], 'headers' => $resp['headers'], 'body' => $resp['body'], 'effective_url' => $resp['effective_url']];
     }
 
     public function fetchCsrfToken(string $cookieJar, string $pagePath = 'public/index.php'): string

@@ -35,16 +35,16 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
                 <div class="header-top-left">
                     <?php if ($is_logged_in): ?>
                         <button class="header-menu-btn" type="button" onclick="toggleHeaderMenu()" aria-label="Menu">
-                            <i class="fas fa-bars"></i>
+                            <i aria-hidden="true" class="fas fa-bars"></i>
                         </button>
                     <?php endif; ?>
                 </div>
 
                 <!-- Center: Logo -->
                 <div class="header-top-center">
-                    <a href="<?php echo BASE_URL; ?>public/index.php?page=home" class="header-logo" aria-label="Trang chủ HIHand">
-                        <i class="fas fa-recycle header-logo-icon"></i>
-                        <span class="header-logo-text">HIHand</span>
+                    <a href="<?php echo BASE_URL; ?>" class="header-logo" aria-label="Trang chủ WebMuaBan">
+                        <i aria-hidden="true" class="fas fa-recycle header-logo-icon"></i>
+                        <span class="header-logo-text">WebMuaBan</span>
                     </a>
                 </div>
 
@@ -53,24 +53,18 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
                     <div class="header-actions">
                             <?php if ($is_logged_in): ?>
                             <!-- Notifications -->
-                            <a href="<?php echo BASE_URL; ?>app/View/extra/notifications.php" class="header-icon-btn"
-                                title="Thông báo" aria-label="Thông báo">
-                                <i class="fas fa-bell"></i>
-                                        <?php if ($unread_notifications > 0): ?>
-                                    <span class="header-icon-badge"><?php echo min($unread_notifications, 99); ?></span>
-                                        <?php endif; ?>
-                            </a>
+
 
                             <!-- Cart -->
-                            <a href="<?php echo BASE_URL; ?>app/View/cart/index.php" class="header-icon-btn" title="Giỏ hàng" aria-label="Giỏ hàng">
-                                <i class="fas fa-shopping-cart"></i>
-                                <span class="header-icon-badge cart-count" style="display: <?php echo $cart_count > 0 ? 'flex' : 'none'; ?>;"><?php echo min((int) $cart_count, 99); ?></span>
+                            <a href="<?php echo BASE_URL; ?>cart" class="header-icon-btn" title="Giỏ hàng" aria-label="Giỏ hàng">
+                                <i aria-hidden="true" class="fas fa-shopping-cart"></i>
+                                <span role="status" aria-live="polite" aria-atomic="true" class="header-icon-badge cart-count" style="display: <?php echo $cart_count > 0 ? 'flex' : 'none'; ?>;"><?php echo min((int) $cart_count, 99); ?></span>
                             </a>
 
                             <!-- Desktop Account Menu -->
                             <div class="dropdown d-none d-lg-block">
                                 <button class="header-icon-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" aria-label="Tài khoản">
-                                    <i class="fas fa-user-circle"></i>
+                                    <i aria-hidden="true" class="fas fa-user-circle"></i>
                                 </button>
                                 <ul class="dropdown-menu dropdown-menu-end">
                                     <li>
@@ -81,26 +75,12 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
                                     </li>
                                <?php if ($_SESSION['user_role'] == 'admin'): ?>
                                         <li><a class="dropdown-item"
-                                                href="<?php echo BASE_URL; ?>app/View/admin/QuanLyTaiKhoanView.php">
-                                                <i class="fas fa-solid fa-medal me-2"></i>Quản lý tài khoản</a></li>
-                                        <li><a class="dropdown-item"
-                                                href="<?php echo BASE_URL; ?>app/View/admin/DanhSachBoxChatView.php">
-                                                <i class="fas fa-solid fa-envelope me-2"></i>Xem tin nhắn từ người dùng</a></li>
-                                        <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>app/View/admin/products.php">
-                                                <i class="fas fa-solid fa-check me-2"></i>Duyệt sản phẩm</a></li>
-                                        <li><a class="dropdown-item"
-                                                href="<?php echo BASE_URL; ?>app/View/admin/manage_products.php">
-                                                <i class="fas fa-cogs me-2"></i>Quản lý sản phẩm</a></li>
+                                                href="<?php echo BASE_URL; ?>admin/stock">
+                                                <i aria-hidden="true" class="fas fa-cogs me-2"></i>Quản lý sản phẩm</a></li>
                                             <?php endif; ?>
-                                    <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>app/View/product/Product.php">
-                                            <i class="fas fa-box me-2"></i>Tin đăng của tôi</a></li>
-                                    <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>app/View/order/order_history.php">
-                                            <i class="fas fa-history me-2"></i>Lịch sử mua hàng</a></li>
-                                    <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>app/View/user/vouchers.php">
-                                            <i class="fas fa-ticket-alt me-2"></i>Kho Voucher</a></li>
-                                    <li><a class="dropdown-item"
-                                            href="<?php echo BASE_URL; ?>app/View/user/ProfileUserView.php">
-                                            <i class="fas fa-user me-2"></i>Thông tin cá nhân</a></li>
+
+
+
                                     <li>
                                         <hr class="dropdown-divider">
                                     </li>
@@ -108,7 +88,7 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
                                         <form method="POST" action="<?php echo BASE_URL; ?>logout" class="m-0">
                                             <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRF(), ENT_QUOTES, 'UTF-8'); ?>">
                                             <button type="submit" class="dropdown-item">
-                                                <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+                                                <i aria-hidden="true" class="fas fa-sign-out-alt me-2"></i>Đăng xuất
                                             </button>
                                         </form>
                                     </li>
@@ -117,13 +97,9 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
                             <?php else: ?>
                             <!-- Guest: Login/Register Buttons -->
                             <div class="header-auth-buttons">
-                                <a href="<?php echo BASE_URL; ?>public/index.php?page=login" class="header-btn-login" aria-label="Đăng nhập">
-                                    <i class="fas fa-sign-in-alt"></i>
-                                    <span>Đăng nhập</span>
-                                </a>
-                                <a href="<?php echo BASE_URL; ?>public/index.php?page=register" class="header-btn-register" aria-label="Đăng ký">
-                                    <i class="fas fa-user-plus"></i>
-                                    <span>Đăng ký</span>
+                                <a href="<?php echo BASE_URL; ?>order-lookup" class="header-btn-login" aria-label="Tra cứu đơn hàng">
+                                    <i aria-hidden="true" class="fas fa-sign-in-alt"></i>
+                                    <span>Tra cứu đơn hàng</span>
                                 </a>
                             </div>
                             <?php endif; ?>
@@ -137,11 +113,11 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
             <div class="header-search-container">
                 <div class="header-search">
                     <form class="header-search-form" method="GET"
-                        action="<?php echo BASE_URL; ?>app/View/extra/search_advanced.php" id="headerSearchFormElement">
+                        action="<?php echo BASE_URL; ?>search" id="headerSearchFormElement">
                         <input type="text" class="header-search-input" name="q" placeholder="Tìm sản phẩm..."
                             value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>" autocomplete="off">
                         <button type="button" class="header-search-btn" id="headerSearchBtn" aria-label="Tìm kiếm">
-                            <i class="fas fa-search"></i>
+                            <i aria-hidden="true" class="fas fa-search"></i>
                         </button>
                     </form>
 
@@ -172,67 +148,21 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
                         <ul class="header-menu-list">
                                     <?php if ($_SESSION['user_role'] == 'admin'): ?>
                                 <li class="header-menu-item">
-                                    <a href="<?php echo BASE_URL; ?>app/View/admin/QuanLyTaiKhoanView.php" class="header-menu-link">
-                                        <i class="fas fa-solid fa-medal"></i>
-                                        <span>Quản lý tài khoản</span>
-                                    </a>
-                                </li>
-                                <li class="header-menu-item">
-                                    <a href="<?php echo BASE_URL; ?>app/View/admin/DanhSachBoxChatView.php"
-                                        class="header-menu-link">
-                                        <i class="fas fa-solid fa-envelope"></i>
-                                        <span>Xem tin nhắn từ người dùng</span>
-                                    </a>
-                                </li>
-                                <li class="header-menu-item">
-                                    <a href="<?php echo BASE_URL; ?>app/View/admin/products.php" class="header-menu-link">
-                                        <i class="fas fa-solid fa-check"></i>
-                                        <span>Duyệt sản phẩm</span>
-                                    </a>
-                                </li>
-                                <li class="header-menu-item">
-                                    <a href="<?php echo BASE_URL; ?>app/View/admin/manage_products.php" class="header-menu-link">
-                                        <i class="fas fa-cogs"></i>
+                                    <a href="<?php echo BASE_URL; ?>admin/stock" class="header-menu-link">
+                                        <i aria-hidden="true" class="fas fa-cogs"></i>
                                         <span>Quản lý sản phẩm</span>
                                     </a>
                                 </li>
                                     <?php endif; ?>
-                            <li class="header-menu-item">
-                                <a href="<?php echo BASE_URL; ?>app/View/product/Product.php" class="header-menu-link">
-                                    <i class="fas fa-box"></i>
-                                    <span>Tin đăng của tôi</span>
-                                </a>
-                            </li>
-                            <li class="header-menu-item">
-                                <a href="<?php echo BASE_URL; ?>app/View/order/order_history.php" class="header-menu-link">
-                                    <i class="fas fa-history"></i>
-                                    <span>Lịch sử mua hàng</span>
-                                </a>
-                            </li>
-                            <li class="header-menu-item">
-                                <a href="<?php echo BASE_URL; ?>app/View/user/vouchers.php" class="header-menu-link">
-                                            <i class="fas fa-ticket-alt"></i>
-                                            <span>Kho Voucher</span>
-                                        </a>
-                                    </li>
-                                    <li class="header-menu-item">
-                                        <a href="<?php echo BASE_URL; ?>app/View/user/ProfileUserView.php" class="header-menu-link">
-                                    <i class="fas fa-user"></i>
-                                    <span>Thông tin cá nhân</span>
-                                </a>
-                            </li>
-                            <li class="header-menu-item">
-                                <a href="<?php echo BASE_URL; ?>app/View/product/sell.php" class="header-menu-link">
-                                    <i class="fas fa-plus-circle"></i>
-                                    <span>Đăng tin bán hàng</span>
-                                </a>
-                            </li>
+
+
+
                             <li class="header-menu-divider"></li>
                             <li class="header-menu-item">
                                 <form method="POST" action="<?php echo BASE_URL; ?>logout" class="m-0">
                                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRF(), ENT_QUOTES, 'UTF-8'); ?>">
                                     <button type="submit" class="header-menu-link w-100 border-0 bg-transparent text-start">
-                                        <i class="fas fa-sign-out-alt"></i>
+                                        <i aria-hidden="true" class="fas fa-sign-out-alt"></i>
                                         <span>Đăng xuất</span>
                                     </button>
                                 </form>
@@ -374,4 +304,3 @@ function renderHeaderSimple($pdo, $categories = [], $cart_count = 0, $unread_not
 
     <?php
 }
-

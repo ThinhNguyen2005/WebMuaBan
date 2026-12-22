@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', function () {
     // Tìm Modal theo ID (ID này nằm trong file Component PHP bạn đã include)
     const modalElement = document.getElementById('deleteConfirmModal');
 
-    if (modalElement) {
+    if (modalElement && window.bootstrap?.Modal) {
         // Khởi tạo Bootstrap Modal
         deleteModalInstance = new bootstrap.Modal(modalElement);
 
@@ -87,7 +87,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
     // --- API Call Functions ---
     async function callCartApi(action, productId = null, quantity = null, extraData = {}) {
-        const url = (window.baseUrl || '') + 'app/Controllers/cart/CartController.php';
+        const url = (window.baseUrl || '') + 'api/cart';
         let body = `action=${action}`;
         if (productId) body += `&product_id=${productId}`;
         if (quantity !== null) body += `&quantity=${quantity}`;
@@ -129,17 +129,18 @@ document.addEventListener('DOMContentLoaded', function () {
         totalElements.forEach(el => {
             el.textContent = formatPrice(newTotal);
         });
+        document.querySelectorAll('.total-amount-mobile').forEach(el => {
+            el.textContent = formatPrice(newTotal);
+        });
     }
 
     function updateCartIconCount(newCount) {
         const cartCountElements = document.querySelectorAll('.cart-count');
         cartCountElements.forEach(element => {
-            if (newCount > 0) {
-                element.textContent = newCount > 9 ? '9+' : newCount;
-                element.style.display = 'inline-block';
-            } else {
-                element.style.display = 'none';
-            }
+            element.textContent = String(newCount);
+        });
+        document.querySelectorAll('.green-header__cart').forEach(link => {
+            link.setAttribute('aria-label', `Giỏ hàng (${newCount})`);
         });
     }
 
@@ -181,105 +182,6 @@ document.addEventListener('DOMContentLoaded', function () {
             }, 300);
         } else {
             itemElement.style.opacity = '1'; // Revert loading
-        }
-    }
-
-    // --- Event Handlers: COUPON ---
-    const applyCouponBtn = document.getElementById('apply-coupon-btn');
-    const removeCouponBtn = document.getElementById('remove-coupon-btn');
-    const couponInput = document.getElementById('coupon-code-input');
-
-    if (applyCouponBtn) {
-        applyCouponBtn.addEventListener('click', async function () {
-            const code = couponInput.value.trim();
-            if (!code) {
-                showToast('error', 'Lỗi', 'Vui lòng nhập mã giảm giá.');
-                return;
-            }
-
-            // Disable button loading
-            const originalText = applyCouponBtn.textContent;
-            applyCouponBtn.disabled = true;
-            applyCouponBtn.textContent = 'Đang áp dụng...';
-
-            const url = (window.baseUrl || '') + 'app/Controllers/cart/CartController.php';
-            const body = `action=apply_coupon&code=${encodeURIComponent(code)}`;
-
-            try {
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-                    body: body
-                });
-                const data = await response.json();
-
-                if (data.success) {
-                    showToast('success', 'Thành công', data.message);
-                    updateCouponUI(true, code, data);
-                } else {
-                    showToast('error', 'Lỗi', data.message || 'Mã giảm giá không hợp lệ.');
-                }
-            } catch (error) {
-                console.error('Coupon Error:', error);
-                showToast('error', 'Lỗi hệ thống', 'Không thể áp dụng mã giảm giá.');
-            } finally {
-                applyCouponBtn.disabled = false;
-                applyCouponBtn.textContent = originalText;
-            }
-        });
-    }
-
-    if (removeCouponBtn) {
-        removeCouponBtn.addEventListener('click', async function () {
-            const url = (window.baseUrl || '') + 'app/Controllers/cart/CartController.php';
-            const body = `action=remove_coupon`;
-
-            try {
-                const response = await fetch(url, {
-                    method: 'POST',
-                    headers: { 'Content-Type': 'application/x-www-form-urlencoded', 'X-Requested-With': 'XMLHttpRequest' },
-                    body: body
-                });
-                const data = await response.json();
-
-                if (data.success) {
-                    showToast('success', 'Thành công', data.message);
-                    updateCouponUI(false, null, data);
-                    couponInput.value = '';
-                }
-            } catch (error) {
-                console.error('Remove Coupon Error:', error);
-            }
-        });
-    }
-
-    function updateCouponUI(isApplied, code, data) {
-        const inputGroup = document.getElementById('coupon-input-group');
-        const appliedInfo = document.getElementById('applied-coupon-info');
-        const appliedCodeText = document.getElementById('applied-code-text');
-
-        const discountRow = document.getElementById('discount-row');
-        const discountAmountEl = document.getElementById('discount-amount');
-        const finalTotalEl = document.getElementById('cart-final-total');
-
-        if (isApplied) {
-            inputGroup.style.display = 'none';
-            appliedInfo.style.display = 'flex';
-            appliedCodeText.textContent = code;
-
-            if (discountRow) discountRow.style.display = 'flex';
-            if (discountAmountEl) discountAmountEl.textContent = formatPrice(data.discount_amount);
-        } else {
-            inputGroup.style.display = 'flex';
-            appliedInfo.style.display = 'none';
-            appliedCodeText.textContent = '';
-
-            if (discountRow) discountRow.style.display = 'none';
-            if (discountAmountEl) discountAmountEl.textContent = '0đ';
-        }
-
-        if (finalTotalEl && data.final_total !== undefined) {
-            finalTotalEl.textContent = formatPrice(data.final_total);
         }
     }
 
@@ -350,6 +252,10 @@ document.addEventListener('DOMContentLoaded', function () {
         // Update Counts
         if (selectedCountSpan) selectedCountSpan.textContent = count;
         if (selectedCountMobileSpan) selectedCountMobileSpan.textContent = count;
+        const checkoutButton = document.getElementById('btn-checkout');
+        const mobileCheckoutButton = document.getElementById('btn-checkout-mobile');
+        if (checkoutButton) checkoutButton.disabled = count === 0;
+        if (mobileCheckoutButton) mobileCheckoutButton.disabled = count === 0;
 
         // Update Hidden Input for Checkout
         if (selectedProductsInput) selectedProductsInput.value = selectedIds.join(',');
@@ -386,6 +292,7 @@ document.addEventListener('DOMContentLoaded', function () {
         console.log(`Updating product ${productId} to ${quantity}`);
         const response = await callCartApi('update', productId, quantity);
         if (response && response.success) {
+            updateCartIconCount(response.cart_count || 0);
             // Update data-price based on new quantity
             const checkbox = document.querySelector(`.item-checkbox[value="${productId}"]`);
             if (checkbox) {

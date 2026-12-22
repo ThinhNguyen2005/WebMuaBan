@@ -195,11 +195,27 @@ final class PaymentConfirmationService
                     }
                 }
 
+                if (!empty($order['coupon_id']) && (int) ($order['coupon_consumed'] ?? 0) === 0) {
+                    $couponLock = $this->pdo->prepare('SELECT id, status, usage_limit, used_count FROM coupons WHERE id = ? FOR UPDATE');
+                    $couponLock->execute([(int) $order['coupon_id']]);
+                    $couponRow = $couponLock->fetch(PDO::FETCH_ASSOC);
+                    if (!$couponRow || (int) $couponRow['status'] !== 1 || ((int) $couponRow['usage_limit'] > 0 && (int) $couponRow['used_count'] >= (int) $couponRow['usage_limit'])) {
+                        $canFulfill = false;
+                    } else {
+                        $phone = (string) ($order['recipient_phone_normalized'] ?? '');
+                        if ($phone !== '') {
+                            $usedByPhone = $this->pdo->prepare("SELECT COUNT(*) FROM orders WHERE coupon_id = ? AND id <> ? AND recipient_phone_normalized = ? AND status NOT IN ('cancelled','failed','expired')");
+                            $usedByPhone->execute([(int) $order['coupon_id'], $orderId, $phone]);
+                            if ((int) $usedByPhone->fetchColumn() > 0) $canFulfill = false;
+                        }
+                    }
+                }
+
                 if ($canFulfill) {
                     $deductStmt = $this->pdo->prepare(
                         "UPDATE products
-                         SET stock_quantity = stock_quantity - ?,
-                             status = CASE WHEN stock_quantity - ? <= 0 THEN 'sold' ELSE status END
+                         SET status = CASE WHEN stock_quantity <= ? THEN 'sold' ELSE status END,
+                             stock_quantity = stock_quantity - ?
                          WHERE id = ? AND status = 'active' AND stock_quantity >= ?"
                     );
                     foreach ($orderItems as $item) {

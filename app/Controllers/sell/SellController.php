@@ -30,7 +30,7 @@ function generateUniqueSlug($pdo, $title) {
 
 // Thêm sản phẩm mới
 function addProduct($pdo, $user_id, $data, $slug) {
-    $stmt = $pdo->prepare("INSERT INTO products (user_id, category_id, title, slug, description, price, condition_status, status, location, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'pending', ?, NOW())");
+    $stmt = $pdo->prepare("INSERT INTO products (user_id, category_id, title, slug, description, price, condition_status, status, location, stock_quantity, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, 'active', ?, ?, NOW())");
     return $stmt->execute([
         (int) $user_id,
         (int) $data['category_id'],
@@ -39,7 +39,8 @@ function addProduct($pdo, $user_id, $data, $slug) {
         trim((string) $data['description']),
         (float) $data['price'],
         (string) $data['condition_status'],
-        trim((string) ($data['location'] ?? ''))
+        trim((string) ($data['location'] ?? '')),
+        (int) ($data['stock_quantity'] ?? 1)
     ]);
 }
 
@@ -62,6 +63,7 @@ function handleCreateProduct(PDO $pdo): void {
         return;
     }
 
+    requireAdminJson();
     requirePostAndCsrf(true);
 
     $title = trim((string) ($_POST['title'] ?? ''));
@@ -69,11 +71,12 @@ function handleCreateProduct(PDO $pdo): void {
     $description = trim((string) ($_POST['description'] ?? ''));
     $rawPrice = str_replace('.', '', (string) ($_POST['price'] ?? ''));
     $price = is_numeric($rawPrice) ? (float) $rawPrice : -1.0;
-    $conditionStatus = trim((string) ($_POST['condition_status'] ?? ''));
+    $conditionStatus = trim((string) ($_POST['condition_status'] ?? 'new')) ?: 'new';
     $location = trim((string) ($_POST['location'] ?? ''));
+    $stockQuantity = filter_var($_POST['stock_quantity'] ?? 1, FILTER_VALIDATE_INT);
 
     $allowedConditions = ['new', 'like_new', 'good', 'fair', 'poor'];
-    if ($title === '' || $categoryId <= 0 || $description === '' || $price <= 0 || !in_array($conditionStatus, $allowedConditions, true)) {
+    if ($title === '' || $categoryId <= 0 || $description === '' || $price <= 0 || $stockQuantity === false || $stockQuantity < 0 || !in_array($conditionStatus, $allowedConditions, true)) {
         http_response_code(400);
         echo json_encode(['success' => false, 'message' => 'Vui lòng điền đầy đủ thông tin và giá bán lớn hơn 0!'], JSON_UNESCAPED_UNICODE);
         return;
@@ -86,6 +89,7 @@ function handleCreateProduct(PDO $pdo): void {
         'price' => $price,
         'condition_status' => $conditionStatus,
         'location' => $location,
+        'stock_quantity' => $stockQuantity,
     ];
     $slug = generateUniqueSlug($pdo, $title);
 
@@ -152,7 +156,7 @@ function handleCreateProduct(PDO $pdo): void {
 
         echo json_encode([
             'success' => true,
-            'message' => 'Đăng bán thành công, chờ admin duyệt!',
+            'message' => 'Đã xuất bản sản phẩm.',
             'product_id' => $product_id,
         ], JSON_UNESCAPED_UNICODE);
         return;

@@ -1,6 +1,8 @@
 # Cấu hình cơ bản
 <IfModule mod_rewrite.c>
     RewriteEngine On
+    # Internal PHP paths always pass through the router allowlist.
+    RewriteRule ^app/.*$ public/index.php [L,QSA]
     # RewriteBase /WebMuaBanDoCu/
     
     # Tự động nhận diện đường dẫn gốc

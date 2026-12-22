@@ -3,12 +3,10 @@
 require_once(__DIR__ . '/../../../config/config.php');
 require_once(__DIR__ . '/../../Controllers/auth_helper.php');
 include_once __DIR__ . '/../../Components/header/Header.php';
-include_once __DIR__ . '/../../Components/footer/Footer.php';
 require_once __DIR__ . '/../../Models/admin/CouponModel.php';
 
-// Kiểm tra đăng nhập
-$sessionUser = requireLogin();
-$user_id = (int) $sessionUser['user_id'];
+$sessionUser = !empty($_SESSION['user_id']) ? ['user_id' => (int) $_SESSION['user_id']] : null;
+$user_id = (int) ($sessionUser['user_id'] ?? 0);
 
 // Lấy thông tin giỏ hàng
 // Lấy thông tin giỏ hàng
@@ -33,22 +31,22 @@ if (!empty($selected_products_str)) {
     $_SESSION['checkout_selected_ids'] = $selected_products_str;
     
     $selected_product_ids = array_map('intval', explode(',', $selected_products_str));
-    $cartItems = $cartController->getSelectedCartItems($selected_product_ids);
+    $cartItems = $sessionUser ? $cartController->getSelectedCartItems($selected_product_ids) : $cartController->getSelectedGuestCartItems($selected_product_ids);
 } else {
     // Nếu không có POST (VD: reload trang), kiểm tra xem trong session có lưu không
     if (isset($_SESSION['checkout_selected_ids']) && !empty($_SESSION['checkout_selected_ids'])) {
         $selected_products_str = $_SESSION['checkout_selected_ids'];
         $selected_product_ids = array_map('intval', explode(',', $selected_products_str));
-        $cartItems = $cartController->getSelectedCartItems($selected_product_ids);
+        $cartItems = $sessionUser ? $cartController->getSelectedCartItems($selected_product_ids) : $cartController->getSelectedGuestCartItems($selected_product_ids);
     } else {
         // Fallback: Lấy hết
-        $cartItems = $cartController->getCartItems();
+        $cartItems = $sessionUser ? $cartController->getCartItems() : $cartController->getGuestCartItems();
     }
 }
 
 // Tính tổng tiền dựa trên items đã lọc
 $cartTotal = array_reduce($cartItems, function($sum, $item) {
-    return $sum + ($item['quantity'] * $item['added_price']);
+    return $sum + ((int) $item['quantity'] * (float) ($item['current_price'] ?? $item['added_price'] ?? 0));
 }, 0);
 
 // Fetch and sort coupons for modal
@@ -92,9 +90,12 @@ if (empty($cartItems)) {
 }
 
 // Lấy thông tin user từ database
-$stmt = $pdo->prepare("SELECT full_name, email, phone, address FROM users WHERE id = ?");
-$stmt->execute([$user_id]);
-$user = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+$user = [];
+if ($user_id > 0) {
+    $stmt = $pdo->prepare("SELECT full_name, email, phone, address FROM users WHERE id = ?");
+    $stmt->execute([$user_id]);
+    $user = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+}
 
 // Xử lý mã giảm giá (Tính toán lại dựa trên items ĐÃ CHỌN)
 $appliedCoupon = $_SESSION['applied_coupon'] ?? null;
@@ -132,49 +133,21 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
     <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
     <title>Thanh toán</title>
     <link href="<?php echo BASE_URL; ?>public/assets/css/checkout.css" rel="stylesheet">
-    <link href="<?php echo BASE_URL; ?>public/assets/css/footer.css" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <!-- Mobile Responsive CSS for Checkout Page -->
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/mobile-checkout-page.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/checkout-editorial.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/storefront-type.css'), ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/legacy-customer-green.css">
 </head>
 
-<body>
-    <?php renderHeader($pdo); ?>
-
+<body class="green-shop">
+    <nav class="checkout-top" aria-label="Điều hướng thanh toán">
+        <a class="checkout-brand" href="<?php echo BASE_URL; ?>">WebMuaBan</a>
+        <a href="<?php echo BASE_URL; ?>public/index.php"><i class="fas fa-arrow-left me-2" aria-hidden="true"></i>Tiếp tục mua sắm</a>
+    </nav>
     <div class="container mt-5 mb-5">
-        <!-- Test Instructions Accordion -->
-        <div class="accordion mb-4" id="testInstructions">
-            <div class="accordion-item shadow-sm border-0">
-                <h2 class="accordion-header">
-                    <button class="accordion-button collapsed bg-info-subtle" type="button" data-bs-toggle="collapse"
-                        data-bs-target="#collapseInstructions">
-                        <i class="fas fa-vial me-2"></i> <strong>Hướng dẫn sử dụng thẻ test (Dành cho nhà phát
-                            triển)</strong>
-                    </button>
-                </h2>
-                <div id="collapseInstructions" class="accordion-collapse collapse" data-bs-parent="#testInstructions">
-                    <div class="accordion-body bg-light">
-                        <div class="row">
-                            <div class="col-md-6">
-                                <ul class="list-unstyled mb-0">
-                                    <li><b>Số thẻ:</b> <code
-                                            class="bg-dark text-warning p-1 rounded">9704 1985 2619 1432 198</code></li>
-                                    <li><b>Tên chủ thẻ:</b> <code>NGUYEN VAN A</code></li>
-                                    <li><b>Ngày phát hành:</b> <code>07/15</code></li>
-                                </ul>
-                            </div>
-                            <div class="col-md-6 border-start">
-                                <p class="mb-0 small text-muted">
-                                    <i class="fas fa-info-circle"></i> Sử dụng thông tin này tại cổng VNPay Sandbox.<br>
-                                    Mã OTP có thể nhập bất kỳ (ví dụ: <code>123456</code>).
-                                </p>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-
+        <h1 class="checkout-page-title">Thông tin giao hàng</h1>
         <form action="<?php echo BASE_URL; ?>payment/vnpay/create" method="POST" id="checkout-form">
             <?php if (function_exists('csrfField')) echo csrfField(); ?>
             <input type="hidden" name="redirect" value="true">
@@ -187,12 +160,12 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
             <input type="hidden" name="txt_bill_country" value="VN">
             <input type="hidden" name="txt_bill_state" value="">
             <!-- Hidden field to store full address combined from dropdowns -->
-            <input type="hidden" id="txt_inv_addr1" name="txt_inv_addr1" value="">
+            <input type="hidden" id="txt_inv_addr1" name="shipping_address" value=""><input type="hidden" id="shipping_ward" name="shipping_ward" value=""><input type="hidden" id="shipping_province" name="shipping_province" value="">
             <input type="hidden" id="txt_bill_city" name="txt_bill_city" value="">
 
             <div class="row g-4">
                 <!-- Cột thông tin khách hàng (8/12) -->
-                <div class="col-lg-8">
+                <div class="col-lg-7">
                     <div class="card shadow-sm border-0 rounded-4 overflow-hidden">
                         <div class="card-header bg-white py-3 border-bottom-0">
                             <h4 class="mb-0 fw-bold"><i class="fas fa-user-edit me-2 text-primary"></i>Thông tin thanh
@@ -206,7 +179,7 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
                                     <span class="input-group-text bg-light border-end-0"><i
                                             class="fas fa-user text-muted"></i></span>
                                     <input type="text" class="form-control bg-light border-start-0"
-                                        id="txt_billing_fullname" name="txt_billing_fullname"
+                                        id="txt_billing_fullname" name="shipping_name"
                                         value="<?php echo htmlspecialchars($user['full_name'] ?? ''); ?>"
                                         placeholder="Nhập đầy đủ họ tên" required>
                                 </div>
@@ -221,7 +194,7 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
                                         <input type="email" class="form-control bg-light border-start-0"
                                             id="txt_billing_email" name="txt_billing_email"
                                             value="<?php echo htmlspecialchars($user['email'] ?? ''); ?>"
-                                            placeholder="vidu@email.com" required>
+                                            placeholder="vidu@email.com">
                                     </div>
                                 </div>
                                 <div class="col-md-6">
@@ -230,7 +203,7 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
                                         <span class="input-group-text bg-light border-end-0"><i
                                                 class="fas fa-phone text-muted"></i></span>
                                         <input type="tel" class="form-control bg-light border-start-0"
-                                            id="txt_billing_mobile" name="txt_billing_mobile"
+                                            id="txt_billing_mobile" name="shipping_phone"
                                             value="<?php echo htmlspecialchars($user['phone'] ?? ''); ?>"
                                             placeholder="Nhập số điện thoại" required>
                                     </div>
@@ -240,13 +213,13 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
                             <div class="row mb-4">
                                 <div class="col-md-6">
                                     <label for="province" class="form-label fw-semibold">Tỉnh/Thành phố</label>
-                                    <select class="form-select bg-light" id="province" required>
+                                    <select class="form-select bg-light" id="province" name="shipping_province_select" required>
                                         <option value="">Chọn Tỉnh/Thành</option>
                                     </select>
                                 </div>
                                 <div class="col-md-6">
                                     <label for="ward" class="form-label fw-semibold">Phường/Xã/Thị trấn</label>
-                                    <select class="form-select bg-light" id="ward" required disabled>
+                                    <select class="form-select bg-light" id="ward" name="shipping_ward_select" required disabled>
                                         <option value="">Chọn Phường/Xã</option>
                                     </select>
                                 </div>
@@ -269,9 +242,10 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
                                 <label for="order_notes" class="form-label fw-semibold">Ghi chú đơn hàng (tùy
                                     chọn)</label>
                                 <textarea class="form-control bg-light" id="order_notes" name="order_notes" rows="2"
-                                    placeholder="Lưu ý cho người bán hoặc người giao hàng..."></textarea>
+                                    placeholder="Lưu ý khi giao hàng..."></textarea>
                             </div>
 
+<?php if ($sessionUser): ?>
                             <div class="form-check custom-checkbox mb-2">
                                 <input class="form-check-input" type="checkbox" value="1" id="save_info"
                                     name="save_info">
@@ -279,12 +253,13 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
                                     Lưu thông tin này cho lần thanh toán sau
                                 </label>
                             </div>
+<?php endif; ?>
                         </div>
                     </div>
                 </div>
 
                 <!-- Cột tóm tắt đơn hàng (4/12) -->
-                <div class="col-lg-4">
+                <div class="col-lg-5">
                     <div class="order-summary-card shadow-sm border-0 rounded-4">
                         <div class="p-4 border-bottom">
                             <h4 class="mb-0 fw-bold">Đơn hàng của bạn</h4>
@@ -308,16 +283,14 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
                                         </span>
                                     </div>
                                     <div class="ms-3 flex-grow-1">
-                                        <h6 class="mb-0 text-truncate" style="max-width: 150px; font-size: 0.9rem;">
+                                        <h6 class="mb-0 checkout-item-name">
                                             <?php echo htmlspecialchars($item['product_title']); ?>
                                         </h6>
-                                        <small class="text-muted fw-bold"><?php echo number_format($item['added_price']); ?>
-                                            đ</small>
+                                        <?php if ((int) $item['quantity'] > 1): ?><small class="text-muted fw-bold"><?php echo number_format($item['added_price'], 0, ',', '.'); ?> ₫ / chiếc</small><?php endif; ?>
                                     </div>
                                     <div class="text-end">
                                         <span class="fw-semibold"
-                                            style="font-size: 0.9rem;"><?php echo number_format($item['subtotal']); ?>
-                                            đ</span>
+                                            style="font-size: 0.9rem;"><?php echo number_format($item['subtotal'], 0, ',', '.'); ?> ₫</span>
                                     </div>
                                 </div>
                             <?php endforeach; ?>
@@ -328,32 +301,34 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
                             <!-- Coupon area -->
                             <div class="mb-4">
                                 <div class="d-flex justify-content-between align-items-center mb-2">
-                                    <h6 class="mb-0"><i class="fas fa-ticket-alt text-primary me-2"></i>HIHand Voucher</h6>
+                                    <h6 class="mb-0"><i class="fas fa-ticket-alt text-primary me-2"></i>Mã ưu đãi</h6>
                                     <button class="btn btn-sm btn-link text-decoration-none" type="button" data-bs-toggle="modal" data-bs-target="#voucherModal">
                                         Chọn hoặc nhập mã
                                     </button>
                                 </div>
+                                <div data-coupon-area>
                                 <?php if ($appliedCoupon): ?>
                                     <div class="alert alert-success d-flex justify-content-between align-items-center p-2 mb-0">
                                         <div>
                                             <i class="fas fa-check-circle me-1"></i>
-                                            <strong><?php echo htmlspecialchars($appliedCoupon['code']); ?></strong>
+                                            <strong data-applied-coupon="<?php echo htmlspecialchars($appliedCoupon['code'], ENT_QUOTES, 'UTF-8'); ?>"><?php echo htmlspecialchars($appliedCoupon['code']); ?></strong>
                                             <small class="d-block text-muted">Đã áp dụng</small>
                                         </div>
-                                        <button class="btn btn-sm btn-outline-danger border-0" type="button" id="remove-coupon-btn">
+                                        <button class="btn btn-sm btn-outline-danger border-0" type="button" id="remove-coupon-btn" aria-label="Gỡ mã giảm giá">
                                             <i class="fas fa-times"></i>
                                         </button>
                                     </div>
                                 <?php else: ?>
-                                    <div class="p-2 border rounded text-muted small cursor-pointer bg-white" data-bs-toggle="modal" data-bs-target="#voucherModal">
+                                    <div class="p-2 border rounded text-muted small cursor-pointer bg-white" data-coupon-empty data-bs-toggle="modal" data-bs-target="#voucherModal">
                                         <span class="text-secondary">Chưa có mã giảm giá nào được áp dụng</span>
                                     </div>
                                 <?php endif; ?>
+                                </div>
                             </div>
 
                             <div class="d-flex justify-content-between mb-2">
                                 <span class="text-muted">Tạm tính</span>
-                                <span class="fw-medium"><?php echo number_format($cartTotal); ?> đ</span>
+                                <span class="fw-medium" data-cart-total><?php echo number_format($cartTotal, 0, ',', '.'); ?> ₫</span>
                             </div>
                             <div class="d-flex justify-content-between mb-2">
                                 <span class="text-muted">Phí vận chuyển</span>
@@ -361,13 +336,11 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
                             </div>
                             <div class="d-flex justify-content-between mb-3 border-bottom pb-3">
                                 <span class="text-muted">Giảm giá</span>
-                                <span class="text-danger fw-medium">- <?php echo number_format($discountAmount); ?>
-                                    đ</span>
+                                <span class="text-danger fw-medium" data-discount-total>− <?php echo number_format($discountAmount, 0, ',', '.'); ?> ₫</span>
                             </div>
                             <div class="d-flex justify-content-between align-items-center mb-4">
                                 <span class="h5 mb-0 fw-bold">Tổng tiền</span>
-                                <span class="h4 mb-0 fw-bold text-danger"><?php echo number_format($finalTotal); ?>
-                                    đ</span>
+                                <span class="h4 mb-0 fw-bold text-danger" data-final-total><?php echo number_format($finalTotal, 0, ',', '.'); ?> ₫</span>
                             </div>
 
                             <h5 class="fw-bold mb-3">Phương thức thanh toán</h5>
@@ -383,15 +356,15 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
                                             <p class="mb-0 small text-muted">Hỗ trợ ATM, Thẻ Quốc tế, VNPAY-QR</p>
                                         </div>
                                         <div class="d-flex align-items-center gap-2 bg-white px-2 py-1 rounded-2 shadow-sm">
-                                            <span class="fw-bold small" style="color:#005baa;letter-spacing:0.5px;">VNPAY</span>
+                                            <span class="fw-bold small checkout-vnpay-wordmark">VNPAY</span>
                                             <div class="vr mx-1" style="height: 15px;"></div>
-                                            <i class="fab fa-cc-visa text-primary fa-lg"></i>
-                                            <i class="fab fa-cc-mastercard text-danger fa-lg"></i>
+                                            <i class="fab fa-cc-visa fa-lg" aria-hidden="true"></i>
+                                            <i class="fab fa-cc-mastercard fa-lg" aria-hidden="true"></i>
                                         </div>
                                     </label>
                                 </div>
                                 <?php $codEnabled = function_exists('isCodPaymentEnabled') ? isCodPaymentEnabled() : true; ?>
-                                <div class="form-check payment-option p-3 border rounded-3 mb-2 <?php echo $codEnabled ? '' : 'opacity-50'; ?>">
+                                <div class="form-check payment-option payment-option--cod p-3 border rounded-3 mb-2 <?php echo $codEnabled ? '' : 'opacity-50'; ?>">
                                     <input id="cod" name="payment_method" type="radio" class="form-check-input"
                                         value="cod" <?php echo $codEnabled ? '' : 'disabled'; ?>>
                                     <label class="form-check-label w-100 <?php echo $codEnabled ? 'cursor-pointer' : ''; ?>" for="cod">
@@ -404,10 +377,10 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
                             <button
                                 class="w-100 btn btn-primary btn-lg fw-bold rounded-3 shadow-lg py-3 btn-checkout-action"
                                 type="submit">
-                                <i class="fas fa-lock me-2"></i>THANH TOÁN QUA VNPAY
+                                <i class="fas fa-lock me-2"></i>Thanh toán qua VNPAY
                             </button>
                             <p class="text-center mt-3 mb-0 small text-muted">
-                                <i class="fas fa-shield-alt me-1"></i> Giao dịch được bảo mật bởi VNPay
+                                <i class="fas fa-shield-alt me-1"></i><span data-payment-note>Thanh toán an toàn qua VNPay</span>
                             </p>
                         </div>
                     </div>
@@ -421,7 +394,7 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
         <!-- Toast notifications will appear here -->
     </div>
 
-    <?php footer(); ?>
+    <footer class="checkout-footer">© <?php echo date('Y'); ?> WebMuaBan</footer>
 
     <script>
         window.APP_CONFIG = {
@@ -434,14 +407,13 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
 
     <!-- Use direct paths or BASE_URL for scripts -->
     <script src="<?php echo BASE_URL; ?>public/assets/js/checkout_address.js"></script>
-    <script src="<?php echo BASE_URL; ?>public/assets/js/checkout.js"></script>
-    <script src="<?php echo BASE_URL; ?>public/assets/js/user_chat_system.js"></script>
+    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/checkout.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <!-- Voucher Modal -->
     <div class="modal fade" id="voucherModal" tabindex="-1" aria-labelledby="voucherModalLabel" aria-hidden="true">
         <div class="modal-dialog modal-dialog-centered modal-lg">
             <div class="modal-content bg-light">
                 <div class="modal-header bg-white">
-                    <h5 class="modal-title" id="voucherModalLabel">Chọn HIHand Voucher</h5>
+                    <h5 class="modal-title" id="voucherModalLabel">Chọn mã ưu đãi</h5>
                     <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
@@ -473,21 +445,21 @@ $finalTotal = max(0, $cartTotal - $discountAmount);
                                          style="width: 120px; background: linear-gradient(135deg, #ee4d2d 0%, #ff7337 100%); border-right: 1px dashed #e5e7eb; position: relative; opacity: <?php echo $coupon['is_valid'] ? '1' : '0.7'; ?>;">
                                         <div class="voucher-sawtooth-left"></div>
                                         <i class="fas fa-shipping-fast fa-2x mb-1"></i>
-                                        <span class="fw-bold small text-center">HIHand</span>
-                                        <span class="small">Voucher</span>
+                                        <span class="fw-bold small text-center">WebMuaBan</span>
+                                        <span class="small">Ưu đãi</span>
                                     </div>
 
                                     <!-- Right Side -->
                                     <div class="voucher-right-side flex-grow-1 p-3 d-flex justify-content-between align-items-center <?php echo $disabled; ?>">
                                         <div>
                                             <h6 class="mb-1 fw-bold">
-                                                Giảm <?php echo $coupon['discount_type'] == 'percent' ? number_format($coupon['discount_value']).'%' : number_format($coupon['discount_value']).'đ'; ?>
+                                                Giảm <?php echo $coupon['discount_type'] == 'percent' ? number_format((float) $coupon['discount_value'], 0, ',', '.') . '%' : number_format((float) $coupon['discount_value'], 0, ',', '.') . ' ₫'; ?>
                                             </h6>
                                             <?php if ($coupon['max_discount_amount'] > 0): ?>
-                                                <span class="badge bg-light text-secondary border mb-1">Giảm tối đa <?php echo number_format($coupon['max_discount_amount']); ?>đ</span>
+                                                <span class="badge bg-light text-dark border mb-1">Giảm tối đa <?php echo number_format((float) $coupon['max_discount_amount'], 0, ',', '.'); ?> ₫</span>
                                             <?php endif; ?>
                                             <div class="small text-muted">
-                                                Đơn tối thiểu <?php echo number_format($coupon['min_order_value']); ?>đ
+                                                Đơn tối thiểu <?php echo number_format((float) $coupon['min_order_value'], 0, ',', '.'); ?> ₫
                                             </div>
                                             
                                             <?php if (!$coupon['is_valid']): ?>

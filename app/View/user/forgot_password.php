@@ -33,14 +33,15 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
     <meta charset="UTF-8">
     <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Quên mật khẩu - Cửa Hàng Đồ Cũ</title>
+    <title>Quên mật khẩu - WebMuaBan</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
     <!-- Mobile Responsive CSS for Auth Pages -->
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/mobile-auth-pages.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/auth-editorial.css">
     <style>
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #315c43 0%, #183d2d 100%);
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -49,9 +50,9 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
         
         .forgot-password-container {
-            background: white;
-            border-radius: 20px;
-            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            background: #fbfaf6;
+            border-radius: 3px;
+            box-shadow: 0 20px 50px rgba(16,37,25,.24);
             padding: 40px;
             width: 100%;
             max-width: 450px;
@@ -66,7 +67,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
             left: 0;
             right: 0;
             height: 5px;
-            background: linear-gradient(90deg, #667eea, #764ba2);
+            background: linear-gradient(90deg, #315c43, #183d2d);
         }
         
         .forgot-password-header {
@@ -76,7 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         
         .forgot-password-header i {
             font-size: 4rem;
-            color: #667eea;
+            color: #315c43;
             margin-bottom: 20px;
         }
         
@@ -100,12 +101,12 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
         
         .form-control:focus {
-            border-color: #667eea;
+            border-color: #315c43;
             box-shadow: 0 0 0 0.2rem rgba(102, 126, 234, 0.25);
         }
         
         .btn-primary {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: linear-gradient(135deg, #315c43 0%, #183d2d 100%);
             border: none;
             border-radius: 10px;
             padding: 12px 30px;
@@ -143,14 +144,14 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         }
         
         .back-to-login a {
-            color: #667eea;
+            color: #315c43;
             text-decoration: none;
             font-weight: 500;
             transition: color 0.3s ease;
         }
         
         .back-to-login a:hover {
-            color: #764ba2;
+            color: #183d2d;
         }
         
         .input-group {
@@ -225,7 +226,7 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         <?php endif; ?>
         
         <div class="back-to-login">
-            <a href="<?php echo BASE_URL; ?>app/View/user/login.php">
+            <a href="<?php echo BASE_URL; ?>admin/login">
                 <i class="fas fa-arrow-left me-2"></i>
                 Quay lại đăng nhập
             </a>
@@ -254,4 +255,4 @@ if ($_SERVER['REQUEST_METHOD'] == 'POST') {
         });
     </script>
 </body>
-</html> 
+</html>

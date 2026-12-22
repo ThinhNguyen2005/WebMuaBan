@@ -1,0 +1,1284 @@
+{
+  "method": "Graph-CLI aggregated CALLS+IMPORTS whose endpoints are under app/. Module key: app/{Controllers|Models|View|Components}/<first subdirectory>; other app roots collapse to app/<area>. Self-module edges excluded. Fan counts are unique inter-module neighbors. SCC via Kosaraju; dependency depth is longest edge path in SCC-condensed DAG (dependency edge direction caller/module -> dependency).",
+  "project": "D-website-WebMuaBan",
+  "indexed_at": "2026-12-22T13:25:38Z",
+  "raw_query_rows": {
+    "CALLS": {
+      "returned": 264,
+      "total": 264,
+      "truncated": false
+    },
+    "IMPORTS": {
+      "returned": 47,
+      "total": 47,
+      "truncated": false
+    }
+  },
+  "file_sccs": {
+    "CALLS": {
+      "file_nodes": 96,
+      "file_edge_pairs": 264,
+      "scc_count": 86,
+      "cyclic_sccs": [
+        [
+          "app/Controllers/HomeController.php",
+          "app/Controllers/product/ProductController.php",
+          "app/Controllers/user/UserController.php",
+          "app/Core/Container.php",
+          "app/Models/admin/NotificationModel.php",
+          "app/Models/order/OrderModel.php",
+          "app/Models/product/CategoryModel.php",
+          "app/Models/product/ProductModel.php",
+          "app/Models/user/UserModel.php"
+        ],
+        [
+          "app/Controllers/cart/CartController.php",
+          "app/Services/OrderLifecycleService.php"
+        ],
+        [
+          "app/Controllers/auth_helper.php",
+          "app/Models/user/Auth.php"
+        ]
+      ]
+    },
+    "IMPORTS": {
+      "file_nodes": 52,
+      "file_edge_pairs": 47,
+      "scc_count": 52,
+      "cyclic_sccs": []
+    },
+    "CALLS+IMPORTS": {
+      "file_nodes": 97,
+      "file_edge_pairs": 270,
+      "scc_count": 87,
+      "cyclic_sccs": [
+        [
+          "app/Controllers/HomeController.php",
+          "app/Controllers/product/ProductController.php",
+          "app/Controllers/user/UserController.php",
+          "app/Core/Container.php",
+          "app/Models/admin/NotificationModel.php",
+          "app/Models/order/OrderModel.php",
+          "app/Models/product/CategoryModel.php",
+          "app/Models/product/ProductModel.php",
+          "app/Models/user/UserModel.php"
+        ],
+        [
+          "app/Controllers/cart/CartController.php",
+          "app/Services/OrderLifecycleService.php"
+        ],
+        [
+          "app/Controllers/auth_helper.php",
+          "app/Models/user/Auth.php"
+        ]
+      ]
+    }
+  },
+  "module_count": 33,
+  "inter_module_edge_pairs": 106,
+  "edges": [
+    {
+      "from": "app/Components/admin",
+      "to": "app/Models/admin",
+      "calls": 3,
+      "imports": 1
+    },
+    {
+      "from": "app/Components/frontend",
+      "to": "app/Models/admin",
+      "calls": 8,
+      "imports": 1
+    },
+    {
+      "from": "app/Components/header",
+      "to": "app/Controllers/_root",
+      "calls": 2,
+      "imports": 0
+    },
+    {
+      "from": "app/Components/header",
+      "to": "app/Controllers/cart",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Components/header",
+      "to": "app/Core",
+      "calls": 4,
+      "imports": 0
+    },
+    {
+      "from": "app/Components/header",
+      "to": "app/Models/_root",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Components/header",
+      "to": "app/Models/cart",
+      "calls": 2,
+      "imports": 0
+    },
+    {
+      "from": "app/Components/header",
+      "to": "app/Models/order",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Components/header",
+      "to": "app/Models/product",
+      "calls": 7,
+      "imports": 0
+    },
+    {
+      "from": "app/Components/header",
+      "to": "app/_root",
+      "calls": 4,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/Api",
+      "to": "app/Controllers/extra",
+      "calls": 4,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/_root",
+      "to": "app/Core",
+      "calls": 8,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/_root",
+      "to": "app/Models/_root",
+      "calls": 7,
+      "imports": 2
+    },
+    {
+      "from": "app/Controllers/_root",
+      "to": "app/Models/order",
+      "calls": 4,
+      "imports": 2
+    },
+    {
+      "from": "app/Controllers/_root",
+      "to": "app/Models/product",
+      "calls": 6,
+      "imports": 3
+    },
+    {
+      "from": "app/Controllers/_root",
+      "to": "app/Models/user",
+      "calls": 5,
+      "imports": 1
+    },
+    {
+      "from": "app/Controllers/admin",
+      "to": "app/Controllers/_root",
+      "calls": 14,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/admin",
+      "to": "app/Core",
+      "calls": 32,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/admin",
+      "to": "app/Models/admin",
+      "calls": 41,
+      "imports": 2
+    },
+    {
+      "from": "app/Controllers/admin",
+      "to": "app/_root",
+      "calls": 9,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/cart",
+      "to": "app/Controllers/_root",
+      "calls": 3,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/cart",
+      "to": "app/Core",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/cart",
+      "to": "app/Models/cart",
+      "calls": 18,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/cart",
+      "to": "app/Services",
+      "calls": 5,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/extra",
+      "to": "app/Controllers/Api",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/extra",
+      "to": "app/Core",
+      "calls": 8,
+      "imports": 1
+    },
+    {
+      "from": "app/Controllers/extra",
+      "to": "app/Models/extra",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/order",
+      "to": "app/Core",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/order",
+      "to": "app/Services",
+      "calls": 2,
+      "imports": 1
+    },
+    {
+      "from": "app/Controllers/payment",
+      "to": "app/Controllers/_root",
+      "calls": 6,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/payment",
+      "to": "app/Controllers/cart",
+      "calls": 5,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/payment",
+      "to": "app/Core",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/payment",
+      "to": "app/Services",
+      "calls": 7,
+      "imports": 3
+    },
+    {
+      "from": "app/Controllers/payment",
+      "to": "app/_root",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/product",
+      "to": "app/Controllers/_root",
+      "calls": 3,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/product",
+      "to": "app/Controllers/extra",
+      "calls": 2,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/product",
+      "to": "app/Core",
+      "calls": 33,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/product",
+      "to": "app/Models/product",
+      "calls": 2,
+      "imports": 2
+    },
+    {
+      "from": "app/Controllers/product",
+      "to": "app/_root",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/sell",
+      "to": "app/Controllers/_root",
+      "calls": 3,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/sell",
+      "to": "app/Core",
+      "calls": 6,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/sell",
+      "to": "app/_root",
+      "calls": 3,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/user",
+      "to": "app/Controllers/_root",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/user",
+      "to": "app/Core",
+      "calls": 12,
+      "imports": 0
+    },
+    {
+      "from": "app/Controllers/user",
+      "to": "app/Models/user",
+      "calls": 5,
+      "imports": 1
+    },
+    {
+      "from": "app/Controllers/user",
+      "to": "app/Services",
+      "calls": 2,
+      "imports": 1
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Components/frontend",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Controllers/Api",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Controllers/_root",
+      "calls": 11,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Controllers/admin",
+      "calls": 6,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Controllers/cart",
+      "calls": 2,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Controllers/extra",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Controllers/order",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Controllers/product",
+      "calls": 4,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Controllers/sell",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Controllers/user",
+      "calls": 3,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Models/admin",
+      "calls": 2,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Models/cart",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Models/order",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Models/product",
+      "calls": 2,
+      "imports": 0
+    },
+    {
+      "from": "app/Core",
+      "to": "app/Models/user",
+      "calls": 2,
+      "imports": 0
+    },
+    {
+      "from": "app/Cron",
+      "to": "app/Core",
+      "calls": 6,
+      "imports": 3
+    },
+    {
+      "from": "app/Cron",
+      "to": "app/Models/admin",
+      "calls": 0,
+      "imports": 1
+    },
+    {
+      "from": "app/Cron",
+      "to": "app/Services",
+      "calls": 6,
+      "imports": 2
+    },
+    {
+      "from": "app/Models/_root",
+      "to": "app/Core",
+      "calls": 3,
+      "imports": 0
+    },
+    {
+      "from": "app/Models/admin",
+      "to": "app/Core",
+      "calls": 58,
+      "imports": 0
+    },
+    {
+      "from": "app/Models/admin",
+      "to": "app/Services",
+      "calls": 22,
+      "imports": 1
+    },
+    {
+      "from": "app/Models/cart",
+      "to": "app/Core",
+      "calls": 17,
+      "imports": 0
+    },
+    {
+      "from": "app/Models/extra",
+      "to": "app/Core",
+      "calls": 3,
+      "imports": 0
+    },
+    {
+      "from": "app/Models/order",
+      "to": "app/Core",
+      "calls": 4,
+      "imports": 0
+    },
+    {
+      "from": "app/Models/product",
+      "to": "app/Core",
+      "calls": 38,
+      "imports": 0
+    },
+    {
+      "from": "app/Models/user",
+      "to": "app/Controllers/_root",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Models/user",
+      "to": "app/Core",
+      "calls": 23,
+      "imports": 0
+    },
+    {
+      "from": "app/Models/user",
+      "to": "app/Models/_root",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Services",
+      "to": "app/Controllers/_root",
+      "calls": 4,
+      "imports": 0
+    },
+    {
+      "from": "app/Services",
+      "to": "app/Controllers/cart",
+      "calls": 3,
+      "imports": 0
+    },
+    {
+      "from": "app/Services",
+      "to": "app/Core",
+      "calls": 37,
+      "imports": 0
+    },
+    {
+      "from": "app/Services",
+      "to": "app/Models/admin",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/Services",
+      "to": "app/Models/cart",
+      "calls": 3,
+      "imports": 0
+    },
+    {
+      "from": "app/View/_root",
+      "to": "app/Components/frontend",
+      "calls": 1,
+      "imports": 1
+    },
+    {
+      "from": "app/View/_root",
+      "to": "app/Controllers/_root",
+      "calls": 0,
+      "imports": 1
+    },
+    {
+      "from": "app/View/_root",
+      "to": "app/_root",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/View/admin",
+      "to": "app/Controllers/_root",
+      "calls": 3,
+      "imports": 2
+    },
+    {
+      "from": "app/View/admin",
+      "to": "app/Controllers/admin",
+      "calls": 2,
+      "imports": 2
+    },
+    {
+      "from": "app/View/admin",
+      "to": "app/Core",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/View/admin",
+      "to": "app/Models/admin",
+      "calls": 10,
+      "imports": 0
+    },
+    {
+      "from": "app/View/admin",
+      "to": "app/_root",
+      "calls": 7,
+      "imports": 0
+    },
+    {
+      "from": "app/View/cart",
+      "to": "app/Controllers/cart",
+      "calls": 4,
+      "imports": 0
+    },
+    {
+      "from": "app/View/cart",
+      "to": "app/Models/product",
+      "calls": 2,
+      "imports": 1
+    },
+    {
+      "from": "app/View/checkout",
+      "to": "app/Controllers/cart",
+      "calls": 5,
+      "imports": 0
+    },
+    {
+      "from": "app/View/checkout",
+      "to": "app/Core",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/View/checkout",
+      "to": "app/Models/admin",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/View/extra",
+      "to": "app/Controllers/extra",
+      "calls": 3,
+      "imports": 0
+    },
+    {
+      "from": "app/View/extra",
+      "to": "app/Core",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/View/green",
+      "to": "app/_root",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/View/payment",
+      "to": "app/Core",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/View/product",
+      "to": "app/Controllers/_root",
+      "calls": 3,
+      "imports": 1
+    },
+    {
+      "from": "app/View/product",
+      "to": "app/Controllers/product",
+      "calls": 2,
+      "imports": 0
+    },
+    {
+      "from": "app/View/product",
+      "to": "app/Core",
+      "calls": 6,
+      "imports": 0
+    },
+    {
+      "from": "app/View/product",
+      "to": "app/Models/product",
+      "calls": 6,
+      "imports": 1
+    },
+    {
+      "from": "app/View/product",
+      "to": "app/_root",
+      "calls": 2,
+      "imports": 0
+    },
+    {
+      "from": "app/View/user",
+      "to": "app/Controllers/_root",
+      "calls": 6,
+      "imports": 0
+    },
+    {
+      "from": "app/View/user",
+      "to": "app/Controllers/user",
+      "calls": 7,
+      "imports": 2
+    },
+    {
+      "from": "app/View/user",
+      "to": "app/Core",
+      "calls": 1,
+      "imports": 0
+    },
+    {
+      "from": "app/View/user",
+      "to": "app/Models/user",
+      "calls": 3,
+      "imports": 1
+    },
+    {
+      "from": "app/_root",
+      "to": "app/Core",
+      "calls": 6,
+      "imports": 0
+    }
+  ],
+  "module_fan": [
+    {
+      "module": "app/Core",
+      "fan_in": 26,
+      "fan_out": 15,
+      "in_modules": [
+        "app/Components/header",
+        "app/Controllers/_root",
+        "app/Controllers/admin",
+        "app/Controllers/cart",
+        "app/Controllers/extra",
+        "app/Controllers/order",
+        "app/Controllers/payment",
+        "app/Controllers/product",
+        "app/Controllers/sell",
+        "app/Controllers/user",
+        "app/Cron",
+        "app/Models/_root",
+        "app/Models/admin",
+        "app/Models/cart",
+        "app/Models/extra",
+        "app/Models/order",
+        "app/Models/product",
+        "app/Models/user",
+        "app/Services",
+        "app/View/admin",
+        "app/View/checkout",
+        "app/View/extra",
+        "app/View/payment",
+        "app/View/product",
+        "app/View/user",
+        "app/_root"
+      ],
+      "out_modules": [
+        "app/Components/frontend",
+        "app/Controllers/Api",
+        "app/Controllers/_root",
+        "app/Controllers/admin",
+        "app/Controllers/cart",
+        "app/Controllers/extra",
+        "app/Controllers/order",
+        "app/Controllers/product",
+        "app/Controllers/sell",
+        "app/Controllers/user",
+        "app/Models/admin",
+        "app/Models/cart",
+        "app/Models/order",
+        "app/Models/product",
+        "app/Models/user"
+      ]
+    },
+    {
+      "module": "app/Controllers/_root",
+      "fan_in": 14,
+      "fan_out": 5,
+      "in_modules": [
+        "app/Components/header",
+        "app/Controllers/admin",
+        "app/Controllers/cart",
+        "app/Controllers/payment",
+        "app/Controllers/product",
+        "app/Controllers/sell",
+        "app/Controllers/user",
+        "app/Core",
+        "app/Models/user",
+        "app/Services",
+        "app/View/_root",
+        "app/View/admin",
+        "app/View/product",
+        "app/View/user"
+      ],
+      "out_modules": [
+        "app/Core",
+        "app/Models/_root",
+        "app/Models/order",
+        "app/Models/product",
+        "app/Models/user"
+      ]
+    },
+    {
+      "module": "app/Services",
+      "fan_in": 6,
+      "fan_out": 5,
+      "in_modules": [
+        "app/Controllers/cart",
+        "app/Controllers/order",
+        "app/Controllers/payment",
+        "app/Controllers/user",
+        "app/Cron",
+        "app/Models/admin"
+      ],
+      "out_modules": [
+        "app/Controllers/_root",
+        "app/Controllers/cart",
+        "app/Core",
+        "app/Models/admin",
+        "app/Models/cart"
+      ]
+    },
+    {
+      "module": "app/Controllers/cart",
+      "fan_in": 6,
+      "fan_out": 4,
+      "in_modules": [
+        "app/Components/header",
+        "app/Controllers/payment",
+        "app/Core",
+        "app/Services",
+        "app/View/cart",
+        "app/View/checkout"
+      ],
+      "out_modules": [
+        "app/Controllers/_root",
+        "app/Core",
+        "app/Models/cart",
+        "app/Services"
+      ]
+    },
+    {
+      "module": "app/Models/admin",
+      "fan_in": 8,
+      "fan_out": 2,
+      "in_modules": [
+        "app/Components/admin",
+        "app/Components/frontend",
+        "app/Controllers/admin",
+        "app/Core",
+        "app/Cron",
+        "app/Services",
+        "app/View/admin",
+        "app/View/checkout"
+      ],
+      "out_modules": [
+        "app/Core",
+        "app/Services"
+      ]
+    },
+    {
+      "module": "app/_root",
+      "fan_in": 9,
+      "fan_out": 1,
+      "in_modules": [
+        "app/Components/header",
+        "app/Controllers/admin",
+        "app/Controllers/payment",
+        "app/Controllers/product",
+        "app/Controllers/sell",
+        "app/View/_root",
+        "app/View/admin",
+        "app/View/green",
+        "app/View/product"
+      ],
+      "out_modules": [
+        "app/Core"
+      ]
+    },
+    {
+      "module": "app/Components/header",
+      "fan_in": 0,
+      "fan_out": 8,
+      "in_modules": [],
+      "out_modules": [
+        "app/Controllers/_root",
+        "app/Controllers/cart",
+        "app/Core",
+        "app/Models/_root",
+        "app/Models/cart",
+        "app/Models/order",
+        "app/Models/product",
+        "app/_root"
+      ]
+    },
+    {
+      "module": "app/Controllers/extra",
+      "fan_in": 4,
+      "fan_out": 3,
+      "in_modules": [
+        "app/Controllers/Api",
+        "app/Controllers/product",
+        "app/Core",
+        "app/View/extra"
+      ],
+      "out_modules": [
+        "app/Controllers/Api",
+        "app/Core",
+        "app/Models/extra"
+      ]
+    },
+    {
+      "module": "app/Controllers/product",
+      "fan_in": 2,
+      "fan_out": 5,
+      "in_modules": [
+        "app/Core",
+        "app/View/product"
+      ],
+      "out_modules": [
+        "app/Controllers/_root",
+        "app/Controllers/extra",
+        "app/Core",
+        "app/Models/product",
+        "app/_root"
+      ]
+    },
+    {
+      "module": "app/Models/product",
+      "fan_in": 6,
+      "fan_out": 1,
+      "in_modules": [
+        "app/Components/header",
+        "app/Controllers/_root",
+        "app/Controllers/product",
+        "app/Core",
+        "app/View/cart",
+        "app/View/product"
+      ],
+      "out_modules": [
+        "app/Core"
+      ]
+    },
+    {
+      "module": "app/Models/user",
+      "fan_in": 4,
+      "fan_out": 3,
+      "in_modules": [
+        "app/Controllers/_root",
+        "app/Controllers/user",
+        "app/Core",
+        "app/View/user"
+      ],
+      "out_modules": [
+        "app/Controllers/_root",
+        "app/Core",
+        "app/Models/_root"
+      ]
+    },
+    {
+      "module": "app/Controllers/admin",
+      "fan_in": 2,
+      "fan_out": 4,
+      "in_modules": [
+        "app/Core",
+        "app/View/admin"
+      ],
+      "out_modules": [
+        "app/Controllers/_root",
+        "app/Core",
+        "app/Models/admin",
+        "app/_root"
+      ]
+    },
+    {
+      "module": "app/Controllers/user",
+      "fan_in": 2,
+      "fan_out": 4,
+      "in_modules": [
+        "app/Core",
+        "app/View/user"
+      ],
+      "out_modules": [
+        "app/Controllers/_root",
+        "app/Core",
+        "app/Models/user",
+        "app/Services"
+      ]
+    },
+    {
+      "module": "app/Controllers/payment",
+      "fan_in": 0,
+      "fan_out": 5,
+      "in_modules": [],
+      "out_modules": [
+        "app/Controllers/_root",
+        "app/Controllers/cart",
+        "app/Core",
+        "app/Services",
+        "app/_root"
+      ]
+    },
+    {
+      "module": "app/Models/cart",
+      "fan_in": 4,
+      "fan_out": 1,
+      "in_modules": [
+        "app/Components/header",
+        "app/Controllers/cart",
+        "app/Core",
+        "app/Services"
+      ],
+      "out_modules": [
+        "app/Core"
+      ]
+    },
+    {
+      "module": "app/View/admin",
+      "fan_in": 0,
+      "fan_out": 5,
+      "in_modules": [],
+      "out_modules": [
+        "app/Controllers/_root",
+        "app/Controllers/admin",
+        "app/Core",
+        "app/Models/admin",
+        "app/_root"
+      ]
+    },
+    {
+      "module": "app/View/product",
+      "fan_in": 0,
+      "fan_out": 5,
+      "in_modules": [],
+      "out_modules": [
+        "app/Controllers/_root",
+        "app/Controllers/product",
+        "app/Core",
+        "app/Models/product",
+        "app/_root"
+      ]
+    },
+    {
+      "module": "app/Controllers/sell",
+      "fan_in": 1,
+      "fan_out": 3,
+      "in_modules": [
+        "app/Core"
+      ],
+      "out_modules": [
+        "app/Controllers/_root",
+        "app/Core",
+        "app/_root"
+      ]
+    },
+    {
+      "module": "app/Models/_root",
+      "fan_in": 3,
+      "fan_out": 1,
+      "in_modules": [
+        "app/Components/header",
+        "app/Controllers/_root",
+        "app/Models/user"
+      ],
+      "out_modules": [
+        "app/Core"
+      ]
+    },
+    {
+      "module": "app/Models/order",
+      "fan_in": 3,
+      "fan_out": 1,
+      "in_modules": [
+        "app/Components/header",
+        "app/Controllers/_root",
+        "app/Core"
+      ],
+      "out_modules": [
+        "app/Core"
+      ]
+    },
+    {
+      "module": "app/View/user",
+      "fan_in": 0,
+      "fan_out": 4,
+      "in_modules": [],
+      "out_modules": [
+        "app/Controllers/_root",
+        "app/Controllers/user",
+        "app/Core",
+        "app/Models/user"
+      ]
+    },
+    {
+      "module": "app/Components/frontend",
+      "fan_in": 2,
+      "fan_out": 1,
+      "in_modules": [
+        "app/Core",
+        "app/View/_root"
+      ],
+      "out_modules": [
+        "app/Models/admin"
+      ]
+    },
+    {
+      "module": "app/Controllers/Api",
+      "fan_in": 2,
+      "fan_out": 1,
+      "in_modules": [
+        "app/Controllers/extra",
+        "app/Core"
+      ],
+      "out_modules": [
+        "app/Controllers/extra"
+      ]
+    },
+    {
+      "module": "app/Controllers/order",
+      "fan_in": 1,
+      "fan_out": 2,
+      "in_modules": [
+        "app/Core"
+      ],
+      "out_modules": [
+        "app/Core",
+        "app/Services"
+      ]
+    },
+    {
+      "module": "app/Cron",
+      "fan_in": 0,
+      "fan_out": 3,
+      "in_modules": [],
+      "out_modules": [
+        "app/Core",
+        "app/Models/admin",
+        "app/Services"
+      ]
+    },
+    {
+      "module": "app/View/_root",
+      "fan_in": 0,
+      "fan_out": 3,
+      "in_modules": [],
+      "out_modules": [
+        "app/Components/frontend",
+        "app/Controllers/_root",
+        "app/_root"
+      ]
+    },
+    {
+      "module": "app/View/checkout",
+      "fan_in": 0,
+      "fan_out": 3,
+      "in_modules": [],
+      "out_modules": [
+        "app/Controllers/cart",
+        "app/Core",
+        "app/Models/admin"
+      ]
+    },
+    {
+      "module": "app/Models/extra",
+      "fan_in": 1,
+      "fan_out": 1,
+      "in_modules": [
+        "app/Controllers/extra"
+      ],
+      "out_modules": [
+        "app/Core"
+      ]
+    },
+    {
+      "module": "app/View/cart",
+      "fan_in": 0,
+      "fan_out": 2,
+      "in_modules": [],
+      "out_modules": [
+        "app/Controllers/cart",
+        "app/Models/product"
+      ]
+    },
+    {
+      "module": "app/View/extra",
+      "fan_in": 0,
+      "fan_out": 2,
+      "in_modules": [],
+      "out_modules": [
+        "app/Controllers/extra",
+        "app/Core"
+      ]
+    },
+    {
+      "module": "app/Components/admin",
+      "fan_in": 0,
+      "fan_out": 1,
+      "in_modules": [],
+      "out_modules": [
+        "app/Models/admin"
+      ]
+    },
+    {
+      "module": "app/View/green",
+      "fan_in": 0,
+      "fan_out": 1,
+      "in_modules": [],
+      "out_modules": [
+        "app/_root"
+      ]
+    },
+    {
+      "module": "app/View/payment",
+      "fan_in": 0,
+      "fan_out": 1,
+      "in_modules": [],
+      "out_modules": [
+        "app/Core"
+      ]
+    }
+  ],
+  "scc_count": 14,
+  "sccs": [
+    [
+      "app/View/user"
+    ],
+    [
+      "app/View/product"
+    ],
+    [
+      "app/View/payment"
+    ],
+    [
+      "app/View/green"
+    ],
+    [
+      "app/View/extra"
+    ],
+    [
+      "app/View/checkout"
+    ],
+    [
+      "app/View/cart"
+    ],
+    [
+      "app/View/admin"
+    ],
+    [
+      "app/View/_root"
+    ],
+    [
+      "app/Cron"
+    ],
+    [
+      "app/Controllers/payment"
+    ],
+    [
+      "app/Components/header"
+    ],
+    [
+      "app/Components/admin"
+    ],
+    [
+      "app/Components/frontend",
+      "app/Controllers/Api",
+      "app/Controllers/_root",
+      "app/Controllers/admin",
+      "app/Controllers/cart",
+      "app/Controllers/extra",
+      "app/Controllers/order",
+      "app/Controllers/product",
+      "app/Controllers/sell",
+      "app/Controllers/user",
+      "app/Core",
+      "app/Models/_root",
+      "app/Models/admin",
+      "app/Models/cart",
+      "app/Models/extra",
+      "app/Models/order",
+      "app/Models/product",
+      "app/Models/user",
+      "app/Services",
+      "app/_root"
+    ]
+  ],
+  "condensed_depth_edges": 1,
+  "known_limitations": [
+    "CALLS/IMPORTS static graph only; dynamic PHP requires, routes, config, reflection, inline SQL, HTML/JS API calls, CSS imports/selectors and asset URLs require manual verification.",
+    "Index status reports parse_partial files and parse_unusable files; those ranges are not complete graph evidence."
+  ]
+}

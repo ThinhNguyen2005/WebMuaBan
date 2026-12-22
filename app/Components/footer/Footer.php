@@ -1,119 +1,98 @@
 <?php
-// Ensure BASE_URL is defined
 if (!defined('BASE_URL')) {
     require_once __DIR__ . '/../../../config/config.php';
 }
+require_once APP_PATH . '/Controllers/auth_helper.php';
 
 function footer()
 {
-    // Prevent duplicate rendering
     static $footerRendered = false;
-    if ($footerRendered) {
-        return; // Already rendered, skip
-    }
+    if ($footerRendered) return;
     $footerRendered = true;
     ?>
-    <footer class="footer"
-        style="width: 100vw !important; max-width: 100vw !important; margin: 0 !important; margin-left: calc(-50vw + 50%) !important; margin-right: calc(-50vw + 50%) !important; padding-left: 0 !important; padding-right: 0 !important; left: 0 !important; right: 0 !important; position: relative !important; z-index: 100 !important; display: block !important;">
-        <div class="container-fluid px-3 px-md-4" style="max-width: 1400px; margin: 0 auto; width: 100%;">
-            <div class="footer-grid">
-                <div class="footer-column">
-                    <h3>Về chúng tôi</h3>
-                    <p>Mua Bán Đồ Cũ là nền tảng kết nối người mua và người bán đồ đã qua sử dụng uy tín, chất lượng hàng
-                        đầu Việt Nam.</p>
-                    <div class="social-links">
-                        <a href="https://www.facebook.com/Duckerrrrrrr" class="social-link" aria-label="Facebook"><i
-                                class="fab fa-facebook-f"></i></a>
-                        <a href="https://dichvietduc2005.github.io/NhomTamAt/" class="social-link" aria-label="GitHub"><i
-                                class="fab fa-github"></i></a>
-                        <a href="https://www.youtube.com/@nguyenthinh7643" class="social-link" aria-label="Youtube"><i
-                                class="fab fa-youtube"></i></a>
+    <footer class="footer" id="site-footer">
+        <div class="footer-layout">
+            <div class="footer-photo" role="img" aria-label="Góc nhà xanh với sản phẩm WebMuaBan"></div>
+            <div class="footer-main">
+                <section class="footer-newsletter" aria-labelledby="footer-newsletter-title">
+                    <div>
+                        <h2 id="footer-newsletter-title">Nhận tin từ WebMuaBan</h2>
+                        <p>Nhận tin về sản phẩm mới và ưu đãi của WebMuaBan.</p>
                     </div>
-                </div>
-
-                <div class="footer-column">
-                    <h3>Liên kết nhanh</h3>
-                    <ul class="footer-links">
-                        <li><a href="<?php echo BASE_URL; ?>"><i class="fas fa-chevron-right"></i> Trang chủ</a></li>
-                        <li><a href="#"><i class="fas fa-chevron-right"></i> Giới thiệu</a></li>
-                        <li><a href="<?php echo BASE_URL; ?>app/View/product/products.php"><i
-                                    class="fas fa-chevron-right"></i> Sản phẩm</a></li>
-                        <li><a href="<?php echo BASE_URL; ?>app/View/product/sell.php"><i class="fas fa-chevron-right"></i>
-                                Đăng bán</a></li>
-                        <li><a href="#"><i class="fas fa-chevron-right"></i> Liên hệ</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-column">
-                    <h3>Danh mục</h3>
-                    <ul class="footer-links">
-                        <li><a href="#"><i class="fas fa-chevron-right"></i> Điện thoại</a></li>
-                        <li><a href="#"><i class="fas fa-chevron-right"></i> Laptop</a></li>
-                        <li><a href="#"><i class="fas fa-chevron-right"></i> Máy tính bảng</a></li>
-                        <li><a href="#"><i class="fas fa-chevron-right"></i> Máy ảnh</a></li>
-                        <li><a href="#"><i class="fas fa-chevron-right"></i> Phụ kiện</a></li>
-                    </ul>
-                </div>
-
-                <div class="footer-column">
-                    <h3>Liên hệ</h3>
-                    <div class="contact-info">
-                        <div class="contact-item">
-                            <i class="fas fa-map-marker-alt"></i>
-                            <span>Phường 12, Hồ Chí Minh</span>
+                    <form class="footer-newsletter-form" action="<?= htmlspecialchars(BASE_URL . 'api/newsletter/subscribe', ENT_QUOTES, 'UTF-8') ?>" method="post">
+                        <?= csrfField() ?>
+                        <label class="visually-hidden" for="footer-newsletter-email">Địa chỉ email</label>
+                        <input id="footer-newsletter-email" name="email" type="email" autocomplete="email" maxlength="254" placeholder="Địa chỉ email" required>
+                        <button type="submit">Đăng ký</button>
+                        <p class="footer-newsletter-status" role="status" aria-live="polite"></p>
+                    </form>
+                </section>
+                <div class="footer-grid">
+                    <section class="footer-column">
+                        <h2>Về chúng tôi</h2>
+                        <p>WebMuaBan tuyển chọn đồ gia dụng và vật dụng sống xanh, đẹp và tiện dụng cho mỗi ngày.</p>
+                        <div class="social-links" aria-label="Mạng xã hội">
+                            <a href="https://www.facebook.com/Duckerrrrrrr" class="social-link" aria-label="Facebook"><i aria-hidden="true" class="fab fa-facebook-f"></i></a>
+                            <a href="https://dichvietduc2005.github.io/NhomTamAt/" class="social-link" aria-label="GitHub"><i aria-hidden="true" class="fab fa-github"></i></a>
+                            <a href="https://www.youtube.com/@nguyenthinh7643" class="social-link" aria-label="YouTube"><i aria-hidden="true" class="fab fa-youtube"></i></a>
                         </div>
-                        <div class="contact-item">
-                            <i class="fas fa-phone"></i>
-                            <span><a href="tel:0945554902" class="text-decoration-none"
-                                    style="color: inherit;">0945554902</a></span>
+                    </section>
+                    <section class="footer-column">
+                        <h2>Liên kết nhanh</h2>
+                        <ul class="footer-links">
+                            <li><a href="<?= htmlspecialchars(BASE_URL, ENT_QUOTES, 'UTF-8') ?>">Trang chủ</a></li>
+                            <li><a href="<?= htmlspecialchars(BASE_URL . 'articles', ENT_QUOTES, 'UTF-8') ?>">Câu chuyện</a></li>
+                            <li><a href="<?= htmlspecialchars(BASE_URL . 'products', ENT_QUOTES, 'UTF-8') ?>">Sản phẩm</a></li>
+                            <li><a href="<?= htmlspecialchars(BASE_URL . 'promotions', ENT_QUOTES, 'UTF-8') ?>">Ưu đãi</a></li>
+                        </ul>
+                    </section>
+                    <section class="footer-column">
+                        <h2>Danh mục</h2>
+                        <ul class="footer-links">
+                            <li><a href="<?= htmlspecialchars(BASE_URL . 'products', ENT_QUOTES, 'UTF-8') ?>">Đồ gia dụng</a></li>
+                            <li><a href="<?= htmlspecialchars(BASE_URL . 'products', ENT_QUOTES, 'UTF-8') ?>">Vật dụng sống xanh</a></li>
+                            <li><a href="<?= htmlspecialchars(BASE_URL . 'products', ENT_QUOTES, 'UTF-8') ?>">Trang trí nhà cửa</a></li>
+                        </ul>
+                    </section>
+                    <section class="footer-column">
+                        <h2>Liên hệ</h2>
+                        <div class="contact-info" id="contact" tabindex="-1">
+                            <p class="contact-item">Phường 12, Hồ Chí Minh</p>
+                            <p class="contact-item"><a href="tel:0945554902">0945554902</a></p>
+                            <p class="contact-item"><a href="mailto:nguyenthinhk52005@gmail.com">nguyenthinhk52005@gmail.com</a></p>
+                            <p class="contact-item">Thứ 2 - Chủ nhật: 8:00 - 22:00</p>
                         </div>
-                        <div class="contact-item">
-                            <i class="fas fa-envelope"></i>
-                            <span><a href="mailto:nguyenthinhk52005@gmail.com" class="text-decoration-none"
-                                    style="color: inherit;">nguyenthinhk52005@gmail.com</a></span>
-                        </div>
-                        <div class="contact-item">
-                            <i class="fas fa-clock"></i>
-                            <span>Thứ 2 - Chủ nhật: 8:00 - 22:00</span>
-                        </div>
-                    </div>
+                    </section>
                 </div>
-            </div>
-
-            <div class="copyright">
-                &copy; 2025 Mua Bán Đồ Cũ. Tất cả quyền được bảo lưu.
             </div>
         </div>
+        <div class="footer-legal"><p>&copy; <?= date('Y') ?> WebMuaBan. Tất cả quyền được bảo lưu.</p></div>
     </footer>
-
-    <!-- Chat Widget Global Integration -->
-    <?php
-    // Ensure BASE_URL is defined
-    $baseUrl = defined('BASE_URL') ? BASE_URL : '/'; // Fallback path if needed
-    ?>
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/chat_widget_modern.css'), ENT_QUOTES, 'UTF-8'); ?>">
-
-    <?php
-    // Include Chat HTML
-    // Allow for flexible path resolution
-    $chatViewPath = __DIR__ . '/../../View/user/ChatView.php';
-    if (file_exists($chatViewPath)) {
-        require_once $chatViewPath;
-    }
-    ?>
-
-    <!-- Chat Widget Logic -->
+    <a class="contact-float" href="#contact" aria-label="Liên hệ WebMuaBan">Liên hệ</a>
     <script>
-        window.userId = <?php echo isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : 'null'; ?>;
+    document.querySelectorAll('.footer-newsletter-form').forEach(form => form.addEventListener('submit', async event => {
+        event.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        const status = form.querySelector('.footer-newsletter-status');
+        button.disabled = true;
+        status.textContent = 'Đang lưu đăng ký…';
+        try {
+            const response = await fetch(form.action, { method: 'POST', body: new FormData(form), credentials: 'same-origin' });
+            const result = await response.json();
+            if (!response.ok || !result.success) throw new Error(result.message || 'Không thể lưu đăng ký lúc này.');
+            status.textContent = 'Đã ghi nhận đăng ký email.';
+            form.reset();
+        } catch (error) {
+            status.textContent = error.message || 'Không thể lưu đăng ký lúc này. Hãy thử lại.';
+        } finally {
+            button.disabled = false;
+        }
+    }));
     </script>
-    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/user_chat_system.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
-
     <?php
 }
 
-// Thêm hàm renderFooter để tương thích với Home.php
 function renderFooter()
 {
-    // Gọi hàm footer gốc
     footer();
 }

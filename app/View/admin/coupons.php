@@ -3,31 +3,24 @@ require_once __DIR__ . '/../../../config/config.php';
 require_once __DIR__ . '/../../Models/admin/CouponModel.php';
 
 if (!isset($_SESSION['user_role']) || $_SESSION['user_role'] !== 'admin') {
-    header('Location: ' . BASE_URL . 'app/View/user/login.php');
+    header('Location: ' . BASE_URL . 'admin/login');
     exit;
 }
 
 $currentAdminPage = 'coupons';
-$pageTitle = 'Quản lý Mã giảm giá';
+$pageTitle = 'Mã giảm giá';
 
 $coupons = getAllCoupons($pdo);
 
 include APP_PATH . '/View/admin/layouts/AdminHeader.php';
 ?>
+<link rel="stylesheet" href="<?= htmlspecialchars(assetUrl('assets/css/admin-coupons.css'), ENT_QUOTES, 'UTF-8') ?>">
 
-<div class="px-4 sm:px-6 lg:px-8 py-8 w-full max-w-9xl mx-auto">
+<div class="admin-coupons-page py-4 w-full">
     <!-- Page Header with Stats -->
     <div class="sm:flex sm:items-center sm:justify-between mb-8">
         <div>
-            <h1 class="text-2xl font-bold text-gray-800 dark:text-white flex items-center gap-3">
-                <div class="p-2 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-xl shadow-lg">
-                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                            d="M15 5v2m0 4v2m0 4v2M5 5a2 2 0 00-2 2v3a2 2 0 110 4v3a2 2 0 002 2h14a2 2 0 002-2v-3a2 2 0 110-4V7a2 2 0 00-2-2H5z" />
-                    </svg>
-                </div>
-                Mã giảm giá
-            </h1>
+            <h1 class="admin-page-heading">Mã giảm giá</h1>
             <p class="mt-2 text-sm text-gray-500 dark:text-gray-400">
                 Quản lý các mã khuyến mãi cho khách hàng.
             </p>
@@ -45,8 +38,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                 </div>
                 <div class="flex items-center gap-2 px-3 py-1.5 bg-green-50 dark:bg-green-900/20 rounded-lg">
                     <div class="w-2 h-2 bg-green-500 rounded-full"></div>
-                    <span class="text-sm font-medium text-green-700 dark:text-green-300"><?= $activeCoupons ?> đang hoạt
-                        động</span>
+                    <span class="text-sm font-medium text-green-700 dark:text-green-300"><?= $activeCoupons ?> mã đang bật</span>
                 </div>
                 <div class="flex items-center gap-2 px-3 py-1.5 bg-purple-50 dark:bg-purple-900/20 rounded-lg">
                     <svg class="w-4 h-4 text-purple-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -96,7 +88,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
         <div
             class="bg-white dark:bg-gray-800 shadow-sm rounded-2xl border border-gray-200 dark:border-gray-700 overflow-hidden">
             <div class="overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700">
+                <table class="min-w-full divide-y divide-gray-200 dark:divide-gray-700 coupon-table">
                     <thead class="bg-gradient-to-r from-gray-50 to-gray-100 dark:from-gray-700/50 dark:to-gray-800/50">
                         <tr>
                             <th
@@ -129,8 +121,8 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                             $isLimitReached = $coupon['usage_limit'] > 0 && $coupon['used_count'] >= $coupon['usage_limit'];
                             ?>
                             <tr
-                                class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all duration-200 <?= $coupon['status'] ? '' : 'opacity-60' ?>">
-                                <td class="px-6 py-4 whitespace-nowrap">
+                                class="hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-all duration-200 <?= $coupon['status'] ? '' : 'coupon-disabled-row' ?>">
+                                <td data-label="Mã code" class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center gap-3">
                                         <div class="p-2 bg-gradient-to-br from-indigo-500 to-purple-600 rounded-lg">
                                             <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor"
@@ -145,18 +137,18 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                                         </span>
                                     </div>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
+                                <td data-label="Giảm giá" class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center gap-2">
                                         <?php if ($coupon['discount_type'] === 'percent'): ?>
                                             <div
-                                                class="px-3 py-1.5 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg shadow-md">
+                                                class="coupon-discount-percent px-3 py-1.5 bg-gradient-to-r from-green-500 to-emerald-600 rounded-lg shadow-md">
                                                 <span
                                                     class="text-white font-bold text-sm"><?= number_format($coupon['discount_value']) ?>%</span>
                                             </div>
                                             <?php if (!empty($coupon['max_discount_amount']) && $coupon['max_discount_amount'] > 0): ?>
                                                 <div class="mt-1 px-2 py-0.5 bg-gray-100 dark:bg-gray-700 rounded text-center">
                                                     <span class="text-xs text-gray-600 dark:text-gray-300">Tối đa:
-                                                        <?= number_format($coupon['max_discount_amount']) ?>đ</span>
+                                                        <?= number_format($coupon['max_discount_amount'], 0, ',', '.') ?> ₫</span>
                                                 </div>
                                             <?php endif; ?>
                                         <?php else: ?>
@@ -169,15 +161,14 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                                         <?php endif; ?>
                                     </div>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
+                                <td data-label="Điều kiện" class="px-6 py-4 whitespace-nowrap">
                                     <div class="text-sm text-gray-600 dark:text-gray-300">
                                         <span class="font-medium">Đơn từ</span>
                                         <span
-                                            class="font-bold text-indigo-600 dark:text-indigo-400"><?= number_format($coupon['min_order_value']) ?>
-                                            ₫</span>
+                                            class="font-bold text-indigo-600 dark:text-indigo-400"><?= number_format($coupon['min_order_value'], 0, ',', '.') ?> ₫</span>
                                     </div>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
+                                <td data-label="Lượt dùng" class="px-6 py-4 whitespace-nowrap">
                                     <div class="flex items-center gap-2">
                                         <div class="flex-1">
                                             <div class="flex items-baseline gap-1">
@@ -189,8 +180,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                                             </div>
                                             <?php if ($coupon['usage_limit'] > 0): ?>
                                                 <?php $percentage = min(100, ($coupon['used_count'] / $coupon['usage_limit']) * 100); ?>
-                                                <div
-                                                    class="w-20 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full mt-1 overflow-hidden">
+                                                <div class="coupon-progress w-20 h-1.5 bg-gray-200 dark:bg-gray-700 rounded-full mt-1 overflow-hidden" role="progressbar" aria-label="Lượt dùng mã <?= htmlspecialchars($coupon['code'], ENT_QUOTES, 'UTF-8') ?>" aria-valuemin="0" aria-valuemax="<?= (int) $coupon['usage_limit'] ?>" aria-valuenow="<?= (int) $coupon['used_count'] ?>">
                                                     <div class="h-full bg-gradient-to-r from-indigo-500 to-purple-600 rounded-full transition-all duration-300"
                                                         style="width: <?= $percentage ?>%"></div>
                                                 </div>
@@ -198,7 +188,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                                         </div>
                                     </div>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
+                                <td data-label="Thời hạn" class="px-6 py-4 whitespace-nowrap">
                                     <?php if ($coupon['end_date']): ?>
                                         <div class="flex flex-col gap-1">
                                             <span class="text-sm font-medium text-gray-900 dark:text-white">
@@ -232,8 +222,9 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                                         </span>
                                     <?php endif; ?>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap">
-                                    <button onclick="toggleStatus(<?= $coupon['id'] ?>)"
+                                <td data-label="Trạng thái" class="px-6 py-4 whitespace-nowrap">
+                                    <button type="button" role="switch" aria-checked="<?= $coupon['status'] ? 'true' : 'false' ?>" aria-label="<?= $coupon['status'] ? 'Tắt' : 'Bật' ?> mã <?= htmlspecialchars($coupon['code'], ENT_QUOTES, 'UTF-8') ?>" title="<?= $coupon['status'] ? 'Tắt mã' : 'Bật mã' ?>"
+                                        onclick="toggleStatus(<?= (int) $coupon['id'] ?>)"
                                         class="relative inline-flex flex-shrink-0 h-7 w-14 border-2 border-transparent rounded-full cursor-pointer transition-all duration-300 ease-in-out focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 shadow-md <?= $coupon['status'] ? 'bg-gradient-to-r from-green-500 to-emerald-600' : 'bg-gray-300 dark:bg-gray-600' ?>">
                                         <span
                                             class="pointer-events-none inline-block h-6 w-6 rounded-full bg-white shadow-lg transform ring-0 transition-all duration-300 ease-in-out <?= $coupon['status'] ? 'translate-x-7' : 'translate-x-0' ?>">
@@ -252,9 +243,16 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                                             <?php endif; ?>
                                         </span>
                                     </button>
+                                    <span class="coupon-state-label"><?= $coupon['status'] ? 'Đang bật' : 'Đang tắt' ?></span>
                                 </td>
-                                <td class="px-6 py-4 whitespace-nowrap text-right">
-                                    <button onclick="deleteCoupon(<?= $coupon['id'] ?>)"
+                                <td data-label="Hành động" class="px-6 py-4 whitespace-nowrap text-right">
+                                    <button type="button" aria-label="Sửa mã <?= htmlspecialchars($coupon['code'], ENT_QUOTES, 'UTF-8') ?>" title="Sửa mã giảm giá"
+                                        onclick='editCoupon(<?= json_encode(["id" => (int) $coupon["id"], "code" => $coupon["code"], "discount_type" => $coupon["discount_type"], "discount_value" => $coupon["discount_value"], "max_discount_amount" => $coupon["max_discount_amount"], "min_order_value" => $coupon["min_order_value"], "start_date" => $coupon["start_date"], "end_date" => $coupon["end_date"], "usage_limit" => $coupon["usage_limit"], "status" => (int) $coupon["status"]], JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG | JSON_HEX_AMP) ?>)'
+                                        class="inline-flex items-center justify-center p-2 mr-2 text-indigo-700 hover:text-white bg-indigo-50 hover:bg-indigo-600 rounded-lg" >
+                                        <span class="sr-only">Sửa</span><svg class="w-5 h-5" aria-hidden="true" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="m16.862 4.487 2.651 2.651M4 20l4.5-1 11-11a1.875 1.875 0 0 0-2.65-2.65l-11 11L4 20Z" /></svg>
+                                    </button>
+                                    <button type="button" aria-label="Xóa mã <?= htmlspecialchars($coupon['code'], ENT_QUOTES, 'UTF-8') ?>" title="Xóa mã giảm giá"
+                                        onclick="deleteCoupon(<?= (int) $coupon['id'] ?>)"
                                         class="inline-flex items-center justify-center p-2 text-red-600 hover:text-white bg-red-50 hover:bg-gradient-to-r hover:from-red-500 hover:to-red-600 rounded-lg transition-all duration-200 hover:shadow-lg transform hover:scale-110">
                                         <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
@@ -271,7 +269,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
     <?php endif; ?>
 </div>
 
-<!-- Create Modal -->
+<!-- Create/Edit Modal -->
 <div id="createModal" class="fixed inset-0 z-50 hidden overflow-y-auto" aria-labelledby="modal-title" role="dialog"
     aria-modal="true">
     <div class="flex items-end justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
@@ -280,79 +278,78 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
         <span class="hidden sm:inline-block sm:align-middle sm:h-screen" aria-hidden="true">&#8203;</span>
         <div
             class="inline-block align-bottom bg-white dark:bg-gray-800 rounded-2xl text-left overflow-hidden shadow-2xl transform transition-all sm:my-8 sm:align-middle sm:max-w-lg sm:w-full border border-gray-200 dark:border-gray-700">
-            <form id="createCouponForm" onsubmit="submitCreate(event)">
+            <form id="createCouponForm" onsubmit="submitCoupon(event)">
+                <input type="hidden" name="id" value="">
                 <div class="bg-gradient-to-r from-indigo-600 to-purple-600 px-6 py-4">
                     <h3 class="text-xl leading-6 font-bold text-white flex items-center gap-2" id="modal-title">
                         <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
                         </svg>
-                        Tạo mã giảm giá mới
+                        <span id="couponModalTitle">Tạo mã giảm giá mới</span>
                     </h3>
                 </div>
                 <div class="bg-white dark:bg-gray-800 px-6 py-6">
                     <div class="space-y-5">
                         <div>
-                            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Mã Code
+                            <label for="coupon-code" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Mã Code
                                 <span class="text-red-500">*</span></label>
-                            <input type="text" name="code" required
+                                            <input id="coupon-code" type="text" name="code" required
                                 class="block w-full rounded-xl border-2 border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white px-4 py-3 text-sm font-mono uppercase transition-all"
                                 placeholder="VD: SALE50">
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Loại
-                                    giảm giá</label>
-                                <select name="discount_type"
+                                <label for="coupon-discount-type" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Loại giảm giá</label><select id="coupon-discount-type" name="discount_type"
                                     class="block w-full rounded-xl border-2 border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white px-4 py-3 text-sm transition-all">
                                     <option value="percent">Phần trăm (%)</option>
                                     <option value="fixed">Số tiền cố định (₫)</option>
                                 </select>
                             </div>
                             <div>
-                                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Giá trị
+                                <label for="coupon-discount-value" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Giá trị
                                     giảm <span class="text-red-500">*</span></label>
-                                <input type="number" name="discount_value" required min="0"
+                                <input id="coupon-discount-value" type="number" name="discount_value" required min="0"
                                     class="block w-full rounded-xl border-2 border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white px-4 py-3 text-sm transition-all">
                             </div>
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Giảm tối đa
+                            <label for="coupon-max-discount" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Giảm tối đa
                                 (₫)</label>
-                            <input type="number" name="max_discount_amount" min="0"
+                            <input id="coupon-max-discount" type="number" name="max_discount_amount" min="0"
                                 class="block w-full rounded-xl border-2 border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white px-4 py-3 text-sm transition-all"
                                 placeholder="Để trống nếu không giới hạn">
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Đơn hàng
+                            <label for="coupon-min-order" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Đơn hàng
                                 tối thiểu (₫)</label>
-                            <input type="number" name="min_order_value" value="0" min="0"
+                            <input id="coupon-min-order" type="number" name="min_order_value" value="0" min="0"
                                 class="block w-full rounded-xl border-2 border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white px-4 py-3 text-sm transition-all">
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Ngày
+                                <label for="coupon-start-date" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Ngày
                                     bắt đầu</label>
-                                <input type="datetime-local" name="start_date"
+                                <input id="coupon-start-date" type="datetime-local" name="start_date"
                                     class="block w-full rounded-xl border-2 border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white px-4 py-3 text-sm transition-all">
                             </div>
                             <div>
-                                <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Ngày
+                                <label for="coupon-end-date" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Ngày
                                     kết thúc</label>
-                                <input type="datetime-local" name="end_date"
+                                <input id="coupon-end-date" type="datetime-local" name="end_date"
                                     class="block w-full rounded-xl border-2 border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white px-4 py-3 text-sm transition-all">
                             </div>
                         </div>
                         <div>
-                            <label class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Giới hạn
+                            <label for="coupon-usage-limit" class="block text-sm font-semibold text-gray-700 dark:text-gray-300 mb-2">Giới hạn
                                 lượt dùng</label>
-                            <input type="number" name="usage_limit" value="0" min="0"
+                            <input id="coupon-usage-limit" type="number" name="usage_limit" value="0" min="0"
                                 class="block w-full rounded-xl border-2 border-gray-300 shadow-sm focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500 dark:bg-gray-700 dark:border-gray-600 dark:text-white px-4 py-3 text-sm transition-all"
                                 placeholder="0 = Không giới hạn">
                         </div>
                         <div class="flex items-center p-4 bg-indigo-50 dark:bg-indigo-900/20 rounded-xl">
-                            <input type="checkbox" name="status" checked
+                            <input id="coupon-status" type="checkbox" name="status" checked
                                 class="h-5 w-5 text-indigo-600 focus:ring-indigo-500 border-gray-300 rounded">
-                            <label class="ml-3 block text-sm font-medium text-gray-900 dark:text-gray-300">Kích hoạt
+                            <label for="coupon-status" class="ml-3 block text-sm font-medium text-gray-900 dark:text-gray-300">Kích hoạt
                                 ngay</label>
                         </div>
                     </div>
@@ -363,7 +360,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                         <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7" />
                         </svg>
-                        Tạo mã
+                        <span id="couponSubmitLabel">Tạo mã</span>
                     </button>
                     <button type="button" onclick="closeCreateModal()"
                         class="mt-3 w-full inline-flex justify-center rounded-xl border-2 border-gray-300 shadow-sm px-6 py-3 bg-white text-base font-medium text-gray-700 hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 sm:mt-0 sm:w-auto dark:bg-gray-800 dark:text-gray-300 dark:border-gray-600 dark:hover:bg-gray-700 transition-all">
@@ -376,33 +373,81 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
 </div>
 
 <script>
+    let couponModalOpener = null;
+
     function openCreateModal() {
+        couponModalOpener = document.activeElement;
+        document.getElementById('createCouponForm').reset();
+        document.querySelector('#createCouponForm [name="id"]').value = '';
+        document.getElementById('couponModalTitle').textContent = 'Tạo mã giảm giá mới';
+        document.getElementById('couponSubmitLabel').textContent = 'Tạo mã';
         document.getElementById('createModal').classList.remove('hidden');
         document.body.style.overflow = 'hidden';
+        document.getElementById('coupon-code').focus();
+    }
+
+    function editCoupon(coupon) {
+        couponModalOpener = document.activeElement;
+        const form = document.getElementById('createCouponForm');
+        Object.entries(coupon).forEach(([key, value]) => {
+            const field = form.elements.namedItem(key);
+            if (!field) return;
+            if (key === 'status') field.checked = Number(value) === 1;
+            else if (key === 'start_date' || key === 'end_date') field.value = value ? String(value).replace(' ', 'T').slice(0, 16) : '';
+            else field.value = value ?? '';
+        });
+        document.getElementById('couponModalTitle').textContent = 'Chỉnh sửa mã giảm giá';
+        document.getElementById('couponSubmitLabel').textContent = 'Lưu thay đổi';
+        document.getElementById('createModal').classList.remove('hidden');
+        document.body.style.overflow = 'hidden';
+        document.getElementById('coupon-code').focus();
     }
 
     function closeCreateModal() {
-        document.getElementById('createModal').classList.add('hidden');
+        const modal = document.getElementById('createModal');
+        if (modal.classList.contains('hidden')) return;
+        modal.classList.add('hidden');
         document.body.style.overflow = '';
         document.getElementById('createCouponForm').reset();
+        if (couponModalOpener instanceof HTMLElement && couponModalOpener.isConnected) couponModalOpener.focus();
+        couponModalOpener = null;
     }
 
-    // Close on Escape
     document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') closeCreateModal();
+        const modal = document.getElementById('createModal');
+        if (!modal || modal.classList.contains('hidden')) return;
+        if (e.key === 'Escape') {
+            e.preventDefault();
+            closeCreateModal();
+            return;
+        }
+        if (e.key !== 'Tab') return;
+        const focusable = [...modal.querySelectorAll('a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])')]
+            .filter((element) => element.offsetWidth > 0 || element.offsetHeight > 0);
+        if (!focusable.length) return;
+        const first = focusable[0];
+        const last = focusable[focusable.length - 1];
+        if (e.shiftKey && (document.activeElement === first || !modal.contains(document.activeElement))) {
+            e.preventDefault();
+            last.focus();
+        } else if (!e.shiftKey && (document.activeElement === last || !modal.contains(document.activeElement))) {
+            e.preventDefault();
+            first.focus();
+        }
     });
 
-    async function submitCreate(e) {
+    async function submitCoupon(e) {
         e.preventDefault();
         const btn = e.target.querySelector('button[type="submit"]');
         const originalHTML = btn.innerHTML;
-        btn.innerHTML = '<svg class="animate-spin h-5 w-5 mr-2 inline" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Đang tạo...';
+        const editing = Boolean(e.target.elements.namedItem('id').value);
+        btn.innerHTML = 'Đang lưu...';
         btn.disabled = true;
 
         const formData = new FormData(e.target);
 
         try {
-            const response = await fetch('<?= BASE_URL ?>app/Controllers/admin/CouponController.php?action=create', {
+            const response = await fetch('<?= BASE_URL ?>app/Controllers/admin/CouponController.php?action=' + (editing ? 'update' : 'create'), {
                 method: 'POST',
                 body: formData
             });

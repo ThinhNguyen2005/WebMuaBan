@@ -58,6 +58,10 @@ class FrontendThemeRenderer {
         $accentColor = $this->sanitizeCssColor($settings['accent_color']['value'] ?? '', '#10b981');
         $backgroundColor = $this->sanitizeCssColor($settings['background_color']['value'] ?? '', '#ffffff');
         $textColor = $this->sanitizeCssColor($settings['text_color']['value'] ?? '', '#1f2937');
+        $greenStorePrimary = $this->sanitizeCssColor($settings['storefront_primary_color']['value'] ?? '', '#185c3a');
+        $greenStoreSecondary = $this->sanitizeCssColor($settings['storefront_secondary_color']['value'] ?? '', '#12472d');
+        $greenStoreBackground = $this->sanitizeCssColor($settings['storefront_background_color']['value'] ?? '', '#f7f6f0');
+        $greenStoreText = $this->sanitizeCssColor($settings['storefront_text_color']['value'] ?? '', '#18221c');
         
         // Override with event theme if active
         if ($activeEvent && isset($activeEvent['theme_config'])) {
@@ -82,6 +86,10 @@ class FrontendThemeRenderer {
         echo "  --theme-secondary: {$secondaryColor};";
         echo "  --theme-accent: {$accentColor};";
         echo "  --theme-bg: {$backgroundColor};";
+        echo "  --green-store-primary: {$greenStorePrimary};";
+        echo "  --green-store-secondary: {$greenStoreSecondary};";
+        echo "  --green-store-background: {$greenStoreBackground};";
+        echo "  --green-store-text: {$greenStoreText};";
         echo "  --theme-section-bg: #ffffff;"; // Default to white
         // Simple dark mode detection: if bg is black/dark, make section dark gray
         if (strtolower($backgroundColor) == '#000000' || strtolower($backgroundColor) == '#111111' || strtolower($backgroundColor) == '#1f2937') {
@@ -93,6 +101,7 @@ class FrontendThemeRenderer {
         echo "  --gradient-primary: linear-gradient(135deg, {$primaryColor}, {$secondaryColor}) !important;";
         echo "  --gradient-accent: linear-gradient(135deg, {$accentColor}, {$primaryColor}) !important;";
         echo "}";
+        echo "body.green-home { background-color: var(--green-store-background) !important; color: var(--green-store-text) !important; }";
         
         // Base Styles using Theme Variables
         echo "html { background-color: var(--theme-bg) !important; scroll-behavior: smooth; }";
@@ -288,10 +297,20 @@ class FrontendThemeRenderer {
         }
         
         return [
-            'title' => $settings['hero_title']['value'] ?? 'Mua bán đồ cũ - Tiết kiệm, tiện lợi, bảo vệ môi trường',
-            'subtitle' => $settings['hero_subtitle']['value'] ?? 'Tìm kiếm và mua bán các mặt hàng đã qua sử dụng một cách dễ dàng với giá cả hợp lý. Hàng ngàn sản phẩm chất lượng đang chờ bạn!',
+            'title' => $settings['hero_title']['value'] ?? 'Sống xanh, sống đẹp',
+            'subtitle' => $settings['hero_subtitle']['value'] ?? 'Khám phá đồ gia dụng và vật dụng sống xanh được chọn cho ngôi nhà mỗi ngày.',
             'button1_text' => $settings['hero_button1_text']['value'] ?? 'Mua sắm ngay',
-            'button2_text' => $settings['hero_button2_text']['value'] ?? 'Đăng bán đồ',
+            'button2_text' => $settings['hero_button2_text']['value'] ?? 'Xem bộ sưu tập',
+        ];
+    }
+
+    /** Content for the green storefront; keeps older C2C theme settings isolated. */
+    public function getGreenStorefrontContent(): array {
+        return [
+            'title' => $this->themeModel->getThemeSetting('storefront_hero_title', "Sống xanh,\nsống đẹp."),
+            'subtitle' => $this->themeModel->getThemeSetting('storefront_hero_subtitle', 'Đồ gia dụng và vật dụng sống được chọn cho những ngày nhẹ nhàng, tiện dụng và bền lâu.'),
+            'button1_text' => $this->themeModel->getThemeSetting('storefront_button_primary', 'Khám phá bộ sưu tập'),
+            'button2_text' => $this->themeModel->getThemeSetting('storefront_button_secondary', 'Tìm theo danh mục'),
         ];
     }
 

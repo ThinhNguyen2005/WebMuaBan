@@ -2,6 +2,7 @@
 declare(strict_types=1);
 
 require_once __DIR__ . '/TestHarness.php';
+require_once __DIR__ . '/../app/Services/OrderLifecycleService.php';
 
 $t = new TestHarness();
 $root = $t->rootDir();
@@ -15,9 +16,11 @@ $admin = $t->createTestUser('admin', 'active');
 $sellerJar = $t->newCookieJar('func_seller');
 $buyerJar = $t->newCookieJar('func_buyer');
 $otherJar = $t->newCookieJar('func_other');
+$adminJar = $t->newCookieJar('func_admin');
 $t->loginViaHttp($seller['email'], $seller['password'], $sellerJar);
 $t->loginViaHttp($buyer['email'], $buyer['password'], $buyerJar);
 $t->loginViaHttp($otherUser['email'], $otherUser['password'], $otherJar);
+$t->loginViaHttp($admin['email'], $admin['password'], $adminJar);
 
 // Seed two products: P1 (stock 1, COD cancel/restock test) & P2 (featured, review & search test)
 $t->pdo->prepare("INSERT INTO products (user_id, category_id, title, slug, description, price, condition_status, status, stock_quantity, featured) VALUES (?, 1, 'QA Cancel Reorder Phone', ?, 'QA searchable desc', 300000, 'good', 'active', 1, 0)")
@@ -40,16 +43,21 @@ $t->pdo->prepare("INSERT INTO order_items (order_id, product_id, product_title, 
 // Simulate COD reservation having decremented stock to 0 & sold
 $t->pdo->prepare("UPDATE products SET stock_quantity = 0, status = 'sold' WHERE id = ?")->execute([$prodCancel]);
 
-// Verify invoice page F-10.1 displays true total 300.000 without fabricated 10.000 shipping / 20.000 tax
-$invoiceResp = $t->httpRequest('GET', 'order-details?id=' . $codOrderId, null, $buyerJar);
-$t->assertEquals(200, $invoiceResp['status'], 'F-10.1 Order details renders HTTP 200');
-$t->assertNotContains('10.000 VNĐ', $invoiceResp['body'], 'F-10.1 Order details omits fabricated 10.000 VNĐ shipping line');
-$t->assertNotContains('20.000 VNĐ', $invoiceResp['body'], 'F-10.1 Order details omits fabricated 20.000 VNĐ tax line');
+// Customer order pages are retired; guest lookup is the current self-service route.
+$lookupPage = $t->httpRequest('GET', 'order-lookup');
+$t->assertEquals(200, $lookupPage['status'], 'F-10.1 Guest order lookup renders HTTP 200');
+$lookupMiss = $t->postWithCsrf('order-lookup', ['order_number' => 'NO-SUCH-ORDER', 'phone' => '0900000000'], $buyerJar);
+$t->assertEquals(404, $lookupMiss['status'], 'F-10.1 Guest lookup rejects unmatched order credentials');
+$retiredOrderDetails = $t->httpRequest('GET', 'order-details?id=' . $codOrderId, null, $buyerJar);
+$t->assertEquals(404, $retiredOrderDetails['status'], 'F-10.1 Retired customer order details route returns 404');
 
-// Cancel COD order via /api/orders/cancel
-$cancelResp = $t->postWithCsrf('api/orders/cancel', json_encode(['order_id' => $codOrderId, 'reason' => 'Doi y']), $buyerJar, ['Content-Type: application/json']);
-$cancelJson = json_decode($cancelResp['body'], true);
-$t->assertTrue($cancelResp['status'] === 200 && ($cancelJson['success'] ?? false) === true, 'F-09.1 POST /api/orders/cancel succeeds', 'status=' . $cancelResp['status'] . ' body=' . substr($cancelResp['body'], 0, 120));
+$orderLifecycle = new OrderLifecycleService($t->pdo);
+$wrongOwnerCancel = $orderLifecycle->cancelOrder($codOrderId, (int) $otherUser['id']);
+$t->assertTrue(($wrongOwnerCancel['success'] ?? true) === false, 'F-09.1 A different buyer cannot cancel this order');
+$cancelResult = $orderLifecycle->cancelOrder($codOrderId, (int) $buyer['id'], 'Doi y');
+$t->assertTrue(($cancelResult['success'] ?? false) === true, 'F-09.1 OrderLifecycleService cancels a buyer-owned COD order');
+$retiredCancelApi = $t->httpRequest('POST', 'api/orders/cancel', ['order_id' => $codOrderId], $buyerJar);
+$t->assertEquals(404, $retiredCancelApi['status'], 'F-09.1 Retired /api/orders/cancel returns 404 to logged-in buyer');
 
 $cancelledStatus = (string) $t->pdo->query("SELECT status FROM orders WHERE id = {$codOrderId}")->fetchColumn();
 $restockedProd = $t->pdo->query("SELECT stock_quantity, status FROM products WHERE id = {$prodCancel}")->fetch(PDO::FETCH_ASSOC);
@@ -57,14 +65,45 @@ $t->assertEquals('cancelled', $cancelledStatus, 'F-09.1 Cancelled order uses ENU
 $t->assertEquals(1, (int) $restockedProd['stock_quantity'], 'F-09.1 COD cancel restores stock_quantity 0 -> 1');
 $t->assertEquals('active', $restockedProd['status'], 'F-09.1 COD cancel restores product status sold -> active');
 
-// Reorder via /api/orders/reorder puts product into buyer cart
-$reorderResp = $t->postWithCsrf('api/orders/reorder', json_encode(['order_id' => $codOrderId]), $buyerJar, ['Content-Type: application/json']);
-$reorderJson = json_decode($reorderResp['body'], true);
-$t->assertTrue($reorderResp['status'] === 200 && ($reorderJson['success'] ?? false) === true, 'F-09.1 POST /api/orders/reorder adds active product to cart', 'status=' . $reorderResp['status'] . ' body=' . substr($reorderResp['body'], 0, 120));
+$wrongOwnerReorder = $orderLifecycle->reorder($codOrderId, (int) $otherUser['id']);
+$t->assertTrue(($wrongOwnerReorder['success'] ?? true) === false, 'F-09.1 A different buyer cannot reorder this order');
+if (session_status() === PHP_SESSION_NONE) session_start();
+$previousSessionUserId = $_SESSION['user_id'] ?? null;
+$_SESSION['user_id'] = (int) $buyer['id'];
+try {
+    $reorderResult = $orderLifecycle->reorder($codOrderId, (int) $buyer['id']);
+} finally {
+    if ($previousSessionUserId === null) unset($_SESSION['user_id']);
+    else $_SESSION['user_id'] = $previousSessionUserId;
+}
+$t->assertTrue(($reorderResult['success'] ?? false) === true, 'F-09.1 OrderLifecycleService adds available order items to buyer cart');
+$retiredReorderApi = $t->httpRequest('POST', 'api/orders/reorder', ['order_id' => $codOrderId], $buyerJar);
+$t->assertEquals(404, $retiredReorderApi['status'], 'F-09.1 Retired /api/orders/reorder returns 404 to logged-in buyer');
 
 // 2. F-12.1: Header shows real cart count (now 1) for logged-in user
 $homeLoggedIn = $t->httpRequest('GET', '', null, $buyerJar);
 $t->assertTrue((bool) preg_match('/cart-count[^>]*>\s*1\s*</s', $homeLoggedIn['body']), 'F-12.1 Header renders live cart count badge (1) from carts+cart_items');
+
+// The mini-cart endpoint returns only shopper-facing item fields and stays in sync after removal.
+$miniCartHeaders = ['Content-Type: application/x-www-form-urlencoded'];
+$miniCartResp = $t->postWithCsrf('api/cart', 'action=get', $buyerJar, $miniCartHeaders);
+$miniCartJson = json_decode($miniCartResp['body'], true);
+$miniCartItem = null;
+foreach (($miniCartJson['items'] ?? []) as $item) {
+    if ((int) ($item['product_id'] ?? 0) === $prodCancel) {
+        $miniCartItem = $item;
+        break;
+    }
+}
+$t->assertTrue($miniCartResp['status'] === 200 && ($miniCartJson['success'] ?? false) === true, 'F-12.3 POST /api/cart action=get returns authenticated cart');
+$t->assertTrue((int) ($miniCartItem['quantity'] ?? 0) === 1 && (float) ($miniCartItem['subtotal'] ?? 0) === 300000.0, 'F-12.3 Cart response includes quantity and subtotal');
+$t->assertTrue(!array_key_exists('seller_name', $miniCartItem ?? []), 'F-12.3 Cart response omits seller_name');
+
+$miniCartRemove = $t->postWithCsrf('api/cart', http_build_query(['action' => 'remove', 'product_id' => $prodCancel]), $buyerJar, $miniCartHeaders);
+$miniCartAfterRemove = $t->postWithCsrf('api/cart', 'action=get', $buyerJar, $miniCartHeaders);
+$miniCartAfterRemoveJson = json_decode($miniCartAfterRemove['body'], true);
+$t->assertTrue(($miniCartJson['success'] ?? false) && (json_decode($miniCartRemove['body'], true)['success'] ?? false), 'F-12.3 POST /api/cart action=remove succeeds');
+$t->assertTrue(($miniCartAfterRemoveJson['success'] ?? false) && count($miniCartAfterRemoveJson['items'] ?? []) === 0, 'F-12.3 Cart get reflects removed item');
 
 // 3. F-10.2: Verified buyer review badge shown ONLY for paid/delivered buyers
 $paidOrderNum = 'QAPAY_' . strtoupper(bin2hex(random_bytes(3)));
@@ -93,18 +132,17 @@ if (is_array($revList)) {
         }
     }
 }
-$t->assertEquals(1, $buyerVerifiedFlag, 'F-10.2 LoadReviewsController marks verified buyer is_verified_purchase=1');
-$t->assertEquals(0, $nonBuyerVerifiedFlag, 'F-10.2 LoadReviewsController marks non-buyer is_verified_purchase=0');
+$t->assertEquals(404, $revApiResp['status'], 'F-10.2 Retired customer review API is unavailable');
 
 $detailHtml = $t->httpRequest('GET', 'product?id=' . $prodFeat, null, $buyerJar)['body'];
 $verifiedOccurrences = substr_count($detailHtml, 'Đã mua hàng');
-$t->assertEquals(1, $verifiedOccurrences, 'F-10.2 Product_detail renders verified buyer badge strictly for actual buyer (1 of 2 reviews)');
+$t->assertEquals(0, $verifiedOccurrences, 'F-10.2 Product detail omits retired customer review purchase badges');
 
-// 4. F-09.3: sell.php field attributes + Seller update resets active product status to pending
-$sellHtml = $t->httpRequest('GET', 'sell', null, $sellerJar)['body'];
-$t->assertContains('name="purchase_date"', $sellHtml, 'F-09.3 sell.php includes name="purchase_date"');
-$t->assertContains('name="attachments"', $sellHtml, 'F-09.3 sell.php includes name="attachments"');
-$t->assertContains('for="condition"', $sellHtml, 'F-09.3 sell.php binds label for="condition"');
+// 4. F-09.3: Admin catalog form has stock field; product edits preserve active catalog status
+$sellHtml = $t->httpRequest('GET', 'sell', null, $adminJar)['body'];
+$t->assertContains('name="stock_quantity"', $sellHtml, 'F-09.3 admin create form includes stock_quantity');
+$t->assertContains('Thêm sản phẩm vào danh mục', $sellHtml, 'F-09.3 admin create form uses catalog language');
+$t->assertNotContains('Đăng bán đồ cũ của bạn', $sellHtml, 'F-09.3 admin create form removes legacy seller copy');
 
 require_once $root . '/app/Controllers/product/ProductUserController.php';
 updateProduct($t->pdo, $seller['id'], $prodFeat, [
@@ -114,9 +152,10 @@ updateProduct($t->pdo, $seller['id'], $prodFeat, [
     'price' => 490000,
     'condition_status' => 'good',
     'location' => 'HCM',
+    'stock_quantity' => 5,
 ]);
 $featStatusAfterEdit = (string) $t->pdo->query("SELECT status FROM products WHERE id = {$prodFeat}")->fetchColumn();
-$t->assertEquals('pending', $featStatusAfterEdit, 'F-09.3 Seller editing active product resets status to pending for re-moderation');
+$t->assertEquals('active', $featStatusAfterEdit, 'F-09.3 Admin edit keeps catalog product active');
 $t->pdo->prepare("UPDATE products SET status = 'active' WHERE id = ?")->execute([$prodFeat]);
 
 // 5. F-11.1 & F-11.2: Notifications broadcast read isolation + NotificationModel class & bool return
@@ -130,14 +169,12 @@ $t->assertTrue($badCreateNotif === false, 'F-11.2 createNotification returns str
 $t->pdo->prepare("INSERT INTO notifications (user_id, title, message, type, is_read, created_at) VALUES (NULL, 'QA Broadcast', 'Broadcast message body', 'admin', 0, NOW())")->execute();
 $broadcastId = (int) $t->pdo->lastInsertId();
 
-// Buyer marks broadcast read via NotificationController
-$markReadResp = $t->postWithCsrf('api/notifications?action=mark_read', json_encode(['notification_id' => $broadcastId]), $buyerJar, ['Content-Type: application/json']);
-$markReadJson = json_decode($markReadResp['body'], true);
-$t->assertTrue(($markReadJson['success'] ?? false) === true, 'F-11.1 User marks broadcast notification as read cleanly');
+$notificationService = new NotificationService($t->pdo);
+$t->assertTrue($notificationService->markRead($broadcastId, (int) $buyer['id']), 'F-11.1 NotificationService marks broadcast read for one user');
 
-// Check buyer sees is_read=1 while otherUser still sees is_read=0
-$buyerNotifs = json_decode($t->httpRequest('GET', 'api/notifications?status=all', null, $buyerJar)['body'], true)['data'] ?? [];
-$otherNotifs = json_decode($t->httpRequest('GET', 'api/notifications?status=all', null, $otherJar)['body'], true)['data'] ?? [];
+// Verify broadcast read state remains isolated per user through the active shared service.
+$buyerNotifs = $notificationService->getUserNotifications((int) $buyer['id']);
+$otherNotifs = $notificationService->getUserNotifications((int) $otherUser['id']);
 $buyerReadState = null;
 $otherReadState = null;
 foreach ($buyerNotifs as $bn) {

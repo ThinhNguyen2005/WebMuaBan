@@ -8,13 +8,9 @@ if (session_status() == PHP_SESSION_NONE) {
 $config_path = __DIR__ . '/../../../config/config.php';
 require_once($config_path);
 require_once(__DIR__ . '/../../helpers.php'); // For helper functions
-require_once __DIR__ . '/../../Components/header/Header.php';
+require_once __DIR__ . '/../../Components/header/GreenHeader.php';
 require_once __DIR__ . '/../../Components/footer/Footer.php';
 
-// Log session info for debugging
-error_log("Payment success page - Session ID: " . session_id());
-error_log("Payment success page - User logged in: " . (isset($_SESSION['user_id']) ? $_SESSION['user_id'] : 'No'));
-error_log("Payment success page - Session data: " . print_r($_SESSION, true));
 // Retrieve VNPAY parameters from URL
 $vnp_TxnRef = htmlspecialchars($_GET['vnp_TxnRef'] ?? 'N/A');
 $vnp_Amount = htmlspecialchars($_GET['vnp_Amount'] ?? '0');
@@ -25,12 +21,47 @@ $vnp_BankCode = htmlspecialchars($_GET['vnp_BankCode'] ?? 'N/A');
 $vnp_PayDate = htmlspecialchars($_GET['vnp_PayDate'] ?? 'N/A');
 
 // Custom parameters we added in return.php
-$payment_status_message = htmlspecialchars($_GET['payment_status_message'] ?? 'Không có thông tin trạng thái.');
-$payment_successful = isset($_GET['payment_successful']) && $_GET['payment_successful'] === '1';
-$app_order_id = htmlspecialchars($_GET['app_order_id'] ?? $vnp_TxnRef); // Use app_order_id if available
+$payment_status_message = (string) ($_GET['payment_status_message'] ?? 'Không có thông tin trạng thái.');
+$payment_successful = false;
+$orderPlaced = false;
+$orderNumber = (string) ($_GET['app_order_id'] ?? $_GET['vnp_TxnRef'] ?? '');
+$order = null;
+if ($orderNumber !== '') {
+    if (!empty($_SESSION['user_id'])) {
+        $orderStmt = $pdo->prepare('SELECT order_number, total_amount, payment_method, payment_status, status, created_at, updated_at FROM orders WHERE order_number = ? AND buyer_id = ? LIMIT 1');
+        $orderStmt->execute([$orderNumber, (int) $_SESSION['user_id']]);
+        $order = $orderStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    } elseif (hash_equals((string) ($_SESSION['guest_last_order_number'] ?? ''), $orderNumber)) {
+        $orderStmt = $pdo->prepare('SELECT order_number, total_amount, payment_method, payment_status, status, created_at, updated_at FROM orders WHERE order_number = ? AND buyer_id IS NULL LIMIT 1');
+        $orderStmt->execute([$orderNumber]);
+        $order = $orderStmt->fetch(PDO::FETCH_ASSOC) ?: null;
+    }
+}
 
-
-$display_amount = number_format((int)$vnp_Amount / 100, 0, ',', '.') . ' VNĐ';
+// A URL flag is not proof of payment. Render order state from the buyer-owned row.
+if ($order) {
+    $validOrder = !in_array((string) $order['status'], ['cancelled', 'canceled', 'failed', 'expired', 'refunded', 'refund', 'reconciliation_required'], true);
+    $payment_successful = $order['payment_status'] === 'paid' && $validOrder;
+    $orderPlaced = $validOrder && $order['payment_method'] === 'cod' && $order['payment_status'] === 'pending';
+    $orderNumber = (string) $order['order_number'];
+    $display_amount = number_format((float) $order['total_amount'], 0, ',', '.') . ' ₫';
+    $orderTime = $payment_successful ? ($order['updated_at'] ?: $order['created_at']) : $order['created_at'];
+    $formatted_pay_date = date('d/m/Y H:i:s', strtotime((string) $orderTime));
+    if ($order['payment_method'] === 'cod' && $order['payment_status'] === 'pending' && $validOrder) {
+        $payment_status_message = 'Đơn hàng đã được tạo. Bạn sẽ thanh toán khi nhận hàng.';
+    } elseif ($payment_successful) {
+        $payment_status_message = 'Thanh toán đã được xác nhận.';
+    } else {
+        $payment_status_message = 'Đơn hàng chưa được thanh toán thành công.';
+    }
+} else {
+    $orderNumber = '';
+    $payment_status_message = 'Không tìm thấy đơn hàng phù hợp.';
+    $display_amount = '0 VNĐ';
+    $formatted_pay_date = 'N/A';
+}
+$payment_status_message = htmlspecialchars($payment_status_message, ENT_QUOTES, 'UTF-8');
+$app_order_id = htmlspecialchars($orderNumber !== '' ? $orderNumber : 'N/A', ENT_QUOTES, 'UTF-8');
 
 // Format PayDate (YYYYMMDDHHMMSS to d/m/Y H:i:s)
 $formatted_pay_date = 'N/A';
@@ -49,7 +80,7 @@ if ($payment_successful && isset($_SESSION['cart'])) {
     unset($_SESSION['cart']);
 }
 
-$page_title = $payment_successful ? "Thanh toán thành công" : "Thanh toán thất bại";
+$page_title = $payment_successful ? 'Thanh toán thành công' : ($orderPlaced ? 'Đặt hàng thành công' : 'Thanh toán chưa hoàn tất');
 
 ?>
 <!DOCTYPE html>
@@ -57,18 +88,20 @@ $page_title = $payment_successful ? "Thanh toán thành công" : "Thanh toán th
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title><?php echo $page_title; ?> - Cửa Hàng Đồ Cũ</title>
+    <title><?php echo $page_title; ?> - WebMuaBan</title>
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link href="<?php echo htmlspecialchars(assetUrl('assets/css/storefront-type.css'), ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
+    <link href="<?php echo htmlspecialchars(assetUrl('assets/css/payment-success-editorial.css'), ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
+    <link href="<?php echo BASE_URL; ?>public/assets/css/legacy-customer-green.css" rel="stylesheet">
     <style>
         :root {
             --success-color: #00b894;
             --danger-color: #ff7675;
             --bg-color: #f0f2f5;
         }
-        body { 
-            font-family: 'Plus Jakarta Sans', sans-serif; 
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: var(--bg-color);
             color: #2d3436;
         }
@@ -133,7 +166,7 @@ $page_title = $payment_successful ? "Thanh toán thành công" : "Thanh toán th
         .info-row:last-child { border-bottom: none; }
         .info-label { color: #636e72; font-weight: 500; }
         .info-value { color: #2d3436; font-weight: 600; text-align: right; }
-        
+
         .action-buttons {
             display: flex;
             flex-direction: column;
@@ -181,30 +214,32 @@ $page_title = $payment_successful ? "Thanh toán thành công" : "Thanh toán th
         }
     </style>
 </head>
-<body>
-<?php renderHeader($pdo); ?>
+<body class="green-shop">
+<?php renderGreenHeader(); ?>
 
 <div class="container">
     <div class="success-card">
         <div class="success-header">
-            <div class="status-icon <?php echo $payment_successful ? 'success' : 'error'; ?>">
-                <i class="fas <?php echo $payment_successful ? 'fa-check-circle' : 'fa-times-circle'; ?>"></i>
+            <div class="status-icon <?php echo ($payment_successful || $orderPlaced) ? 'success' : 'error'; ?>">
+                <i class="fas <?php echo ($payment_successful || $orderPlaced) ? 'fa-check-circle' : 'fa-times-circle'; ?>"></i>
             </div>
-            <h2 class="card-title"><?php echo $page_title; ?></h2>
+            <h1 class="card-title"><?php echo $page_title; ?></h1>
             <p class="status-msg"><?php echo $payment_status_message; ?></p>
         </div>
 
         <div class="card-body px-4 pb-4 px-md-5 pb-md-5">
             <div class="order-info-box">
-                <div class="info-row">
+                <?php if ($order): ?><div class="info-row">
                     <span class="info-label">Mã đơn hàng:</span>
                     <span class="info-value">#<?php echo $app_order_id; ?></span>
                 </div>
-                <div class="info-row">
+                <?php endif; ?>
+                <?php if ($order): ?><div class="info-row">
                     <span class="info-label">Số tiền:</span>
                     <span class="info-value text-danger fs-5"><?php echo $display_amount; ?></span>
                 </div>
-                <?php if ($payment_successful): ?>
+                <?php endif; ?>
+                <?php if ($payment_successful && $order['payment_method'] !== 'cod'): ?>
                 <div class="info-row">
                     <span class="info-label">Ngân hàng:</span>
                     <span class="info-value"><?php echo $vnp_BankCode; ?></span>
@@ -214,10 +249,11 @@ $page_title = $payment_successful ? "Thanh toán thành công" : "Thanh toán th
                     <span class="info-value"><?php echo $formatted_pay_date; ?></span>
                 </div>
                 <?php endif; ?>
-                <div class="info-row">
+                <?php if ($vnp_OrderInfo !== 'N/A'): ?><div class="info-row">
                     <span class="info-label">Mô tả:</span>
                     <span class="info-value text-truncate" style="max-width: 250px;"><?php echo $vnp_OrderInfo; ?></span>
                 </div>
+                <?php endif; ?>
             </div>
 
             <?php if ($payment_successful): ?>
@@ -230,17 +266,17 @@ $page_title = $payment_successful ? "Thanh toán thành công" : "Thanh toán th
             <?php endif; ?>
 
             <div class="action-buttons">
-                <?php if ($payment_successful): ?>
-                    <a href="<?= BASE_URL ?>app/View/order/order_history.php" class="btn-premium btn-amazon shadow-sm">
-                        <i class="fas fa-box-open"></i> Xem lịch sử đơn hàng
+                <?php if ($order): ?>
+                    <a href="<?= BASE_URL . (!empty($_SESSION['user_id']) ? 'orders' : 'order-lookup') ?>" class="btn-premium btn-amazon shadow-sm">
+                        <i class="fas fa-box-open"></i> <?= !empty($_SESSION['user_id']) ? 'Xem lịch sử đơn hàng' : 'Tra cứu đơn hàng' ?>
                     </a>
                 <?php else: ?>
-                    <a href="<?= BASE_URL ?>app/View/cart/index.php" class="btn-premium btn-amazon shadow-sm">
+                    <a href="<?= BASE_URL ?>cart" class="btn-premium btn-amazon shadow-sm">
                         <i class="fas fa-shopping-cart"></i> Xem lại giỏ hàng
                     </a>
                 <?php endif; ?>
 
-                <a href="<?= BASE_URL ?>app/View/Home.php" class="btn-premium btn-outline-custom">
+                <a href="<?= BASE_URL ?>" class="btn-premium btn-outline-custom">
                     <i class="fas fa-search"></i> Tiếp tục mua sản phẩm khác
                 </a>
             </div>

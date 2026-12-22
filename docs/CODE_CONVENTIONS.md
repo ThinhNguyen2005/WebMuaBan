@@ -67,7 +67,7 @@ danh_sach_tai_khoan_admin.css
 // snake_case với hyphens
 main.js
 product_detail.js
-admin_Product.js
+admin-products.js
 user_chat_system.js
 search-autocomplete.js
 ```
@@ -844,4 +844,4 @@ echo "Pre-commit checks passed!"
 
 ---
 
-**Lưu ý**: Tài liệu này sẽ được cập nhật thường xuyên để phản ánh các thay đổi trong quy ước và standards của team. Mọi thành viên đều có trách nhiệm tuân thủ và góp ý cải thiện các quy ước này. 
+**Lưu ý**: Tài liệu này sẽ được cập nhật thường xuyên để phản ánh các thay đổi trong quy ước và standards của team. Mọi thành viên đều có trách nhiệm tuân thủ và góp ý cải thiện các quy ước này.

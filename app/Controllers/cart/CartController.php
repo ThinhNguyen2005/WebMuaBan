@@ -57,6 +57,43 @@ class CartController
         return $_SESSION["user_id"] ?? null;
     }
 
+    private function guestToken(): string
+    {
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        if (empty($_SESSION['guest_token']) || !preg_match('/^[a-f0-9]{64}$/', (string) $_SESSION['guest_token'])) {
+            $_SESSION['guest_token'] = bin2hex(random_bytes(32));
+        }
+        return (string) $_SESSION['guest_token'];
+    }
+
+    public function getGuestCartItems(): array { return $this->cartModel->getGuestItems($this->guestToken()); }
+    public function getSelectedGuestCartItems(array $ids): array { return $this->cartModel->getGuestItems($this->guestToken(), array_map('intval', $ids)); }
+    public function addToGuestCart($productId, $quantity = 1): bool { return $this->mutateGuestCart((int)$productId, (int)$quantity, true); }
+    public function updateGuestCartItemQuantity($productId, $quantity): bool { return $this->mutateGuestCart((int)$productId, (int)$quantity, false); }
+    public function removeGuestCartItem($productId): bool { return $this->cartModel->mutateGuestCart($this->guestToken(), (int)$productId, null); }
+    public function clearGuestCart(): bool { return $this->cartModel->clearGuestCart($this->guestToken()); }
+
+    public function buyNowGuest(int $productId, int $quantity = 1): array
+    {
+        $this->mutateGuestCart($productId, $quantity, false);
+        return $this->getSelectedGuestCartItems([$productId]);
+    }
+
+    private function mutateGuestCart(int $productId, int $quantity, bool $increment): bool
+    {
+        if ($productId <= 0 || $quantity <= 0) throw new InvalidArgumentException('Sản phẩm hoặc số lượng không hợp lệ.');
+        if (!$this->pdo->inTransaction()) {
+            require_once __DIR__ . '/../../Services/OrderLifecycleService.php';
+            (new OrderLifecycleService($this->pdo))->expireStaleReservations([$productId]);
+        }
+        $product = $this->cartModel->findProductById($productId);
+        if (!$product || $product['status'] !== 'active') throw new RuntimeException('Sản phẩm không còn được bán.');
+        $item = $this->cartModel->findCartItem($this->cartModel->getOrCreateGuestCartId($this->guestToken()), $productId);
+        $target = $increment ? $quantity + (int)($item['quantity'] ?? 0) : $quantity;
+        if ($target > (int)$product['stock_quantity']) throw new StockException('Số lượng vượt quá tồn kho.');
+        return $this->cartModel->mutateGuestCart($this->guestToken(), $productId, $target);
+    }
+
     public function addToCart($product_id, $quantity = 1)
     {
 
@@ -141,14 +178,14 @@ class CartController
 
     public function getCartTotal()
     {
-        $items = $this->getCartItems();
-        return array_reduce($items, fn($total, $item) => $total + $item['subtotal'], 0);
+        $items = $this->getCurrentUserId() !== null ? $this->getCartItems() : $this->getGuestCartItems();
+        return array_reduce($items, fn($total, $item) => $total + (float) ($item['subtotal'] ?? ((int) $item['quantity'] * (float) ($item['current_price'] ?? $item['added_price'] ?? 0))), 0);
     }
 
     public function getCartItemCount()
     {
-        $items = $this->getCartItems();
-        return array_reduce($items, fn($count, $item) => $count + $item['quantity'], 0);
+        $items = $this->getCurrentUserId() !== null ? $this->getCartItems() : $this->getGuestCartItems();
+        return array_reduce($items, fn($count, $item) => $count + (int) $item['quantity'], 0);
     }
 
     public function getDiscountedTotal()
@@ -232,9 +269,10 @@ class CartController
         return $this->cartModel->clearCart($user_id);
     }
 
-    public function validateCoupon($code)
+    public function validateCoupon($code, string $shippingPhone = '')
     {
-        $user_id = $this->ensureUserIsLoggedIn();
+        $user_id = $this->getCurrentUserId();
+        unset($_SESSION['applied_coupon']);
         $code = strtoupper(trim($code));
 
         $now = date('Y-m-d H:i:s');
@@ -251,7 +289,7 @@ class CartController
         if (isset($_SESSION['checkout_selected_ids']) && !empty($_SESSION['checkout_selected_ids'])) {
             // Trường hợp Selective Checkout
             $selected_ids = array_map('intval', explode(',', $_SESSION['checkout_selected_ids']));
-            $selectedItems = $this->cartModel->getItemsByUserIdAndProductIds($user_id, $selected_ids);
+            $selectedItems = $user_id !== null ? $this->cartModel->getItemsByUserIdAndProductIds($user_id, $selected_ids) : $this->getSelectedGuestCartItems($selected_ids);
 
             // Tính tổng tiền thủ công dựa trên giá live (ưu tiên current_price)
             $cartTotal = array_reduce($selectedItems, function ($sum, $item) {
@@ -260,21 +298,24 @@ class CartController
             }, 0);
         } else {
             // Trường hợp Checkout All (Mặc định)
-            $allItems = $this->getCartItems();
+            $allItems = $user_id !== null ? $this->getCartItems() : $this->getGuestCartItems();
             $cartTotal = array_reduce($allItems, function ($sum, $item) {
                 $unitPrice = (float) ($item['current_price'] ?? $item['added_price'] ?? 0);
                 return $sum + ($item['quantity'] * $unitPrice);
             }, 0);
         }
 
-        // Kiểm tra xem user đã dùng coupon này cho đơn hàng hợp lệ trước đó chưa
-        $usedStmt = $this->pdo->prepare("SELECT COUNT(*) FROM orders WHERE buyer_id = ? AND coupon_id = ? AND status NOT IN ('cancelled','failed')");
-        $usedStmt->execute([$user_id, (int) $coupon['id']]);
-        if ((int) $usedStmt->fetchColumn() > 0) {
-            throw new \Exception("Bạn đã sử dụng mã giảm giá này cho một đơn hàng trước đó.");
+        if ($user_id === null) {
+            require_once __DIR__ . '/../../Services/GuestOrderLookupService.php';
+            $phone = GuestOrderLookupService::normalizeVietnamesePhone($shippingPhone);
+            if ($phone === null) throw new \Exception('Vui lòng nhập số điện thoại nhận hàng hợp lệ trước khi áp dụng mã.');
+            $used = $this->pdo->prepare("SELECT recipient_phone_normalized, recipient_phone, shipping_phone FROM orders WHERE coupon_id = ? AND status NOT IN ('cancelled','failed','expired')");
+            $used->execute([(int) $coupon['id']]);
+            foreach ($used->fetchAll(PDO::FETCH_ASSOC) as $order) {
+                $priorPhone = GuestOrderLookupService::normalizeVietnamesePhone((string) ($order['recipient_phone_normalized'] ?: ($order['recipient_phone'] ?: $order['shipping_phone'])));
+                if ($priorPhone === $phone) throw new \Exception('Số điện thoại này đã sử dụng mã giảm giá.');
+            }
         }
-
-        // --------------------------------------------------------------------------
 
         if ($cartTotal < $coupon['min_order_value']) {
             throw new \Exception("Đơn hàng phải tối thiểu " . number_format($coupon['min_order_value']) . " đ để áp dụng mã này.");
@@ -319,12 +360,14 @@ class CartController
                     $quantity = (int) ($_POST['quantity'] ?? 1);
 
                     if ($product_id > 0 && $quantity > 0) {
-                        $cartController->addToCart($product_id, $quantity);
+                        if ($cartController->getCurrentUserId() !== null) $cartController->addToCart($product_id, $quantity);
+                        else $cartController->addToGuestCart($product_id, $quantity);
                         $checkout = isset($_POST['checkout']) && $_POST['checkout'] == '1';
+                        $items = $cartController->getCurrentUserId() !== null ? $cartController->getCartItems() : $cartController->getGuestCartItems();
                         $response = [
                             'success' => true,
                             'message' => 'Sản phẩm đã được thêm vào giỏ hàng.',
-                            'cart_count' => $cartController->getCartItemCount(),
+                            'cart_count' => array_reduce($items, static fn($n, $item) => $n + (int)$item['quantity'], 0),
                             'checkout' => $checkout
                         ];
                     } else {
@@ -336,12 +379,15 @@ class CartController
                     $product_id = (int) ($_POST['product_id'] ?? 0);
                     $quantity = (int) ($_POST['quantity'] ?? 0);
                     if ($product_id > 0) {
-                        $cartController->updateCartItemQuantity($product_id, $quantity);
+                        if ($cartController->getCurrentUserId() !== null) $cartController->updateCartItemQuantity($product_id, $quantity);
+                        elseif ($quantity <= 0) $cartController->removeGuestCartItem($product_id);
+                        else $cartController->updateGuestCartItemQuantity($product_id, $quantity);
+                        $items = $cartController->getCurrentUserId() !== null ? $cartController->getCartItems() : $cartController->getGuestCartItems();
                         $response = [
                             'success' => true,
                             'message' => 'Giỏ hàng đã được cập nhật.',
-                            'cart_count' => $cartController->getCartItemCount(),
-                            'total' => $cartController->getCartTotal()
+                            'cart_count' => array_reduce($items, static fn($n, $item) => $n + (int)$item['quantity'], 0),
+                            'total' => array_reduce($items, static fn($n, $item) => $n + (float)$item['subtotal'], 0)
                         ];
                     } else {
                         throw new \Exception('ID sản phẩm không hợp lệ.');
@@ -351,12 +397,14 @@ class CartController
                 case 'remove':
                     $product_id = (int) ($_POST['product_id'] ?? 0);
                     if ($product_id > 0) {
-                        $cartController->removeCartItem($product_id);
+                        if ($cartController->getCurrentUserId() !== null) $cartController->removeCartItem($product_id);
+                        else $cartController->removeGuestCartItem($product_id);
+                        $items = $cartController->getCurrentUserId() !== null ? $cartController->getCartItems() : $cartController->getGuestCartItems();
                         $response = [
                             'success' => true,
                             'message' => 'Sản phẩm đã được xóa khỏi giỏ hàng.',
-                            'cart_count' => $cartController->getCartItemCount(),
-                            'total' => $cartController->getCartTotal()
+                            'cart_count' => array_reduce($items, static fn($n, $item) => $n + (int)$item['quantity'], 0),
+                            'total' => array_reduce($items, static fn($n, $item) => $n + (float)$item['subtotal'], 0)
                         ];
                     } else {
                         throw new \Exception('ID sản phẩm không hợp lệ.');
@@ -364,14 +412,34 @@ class CartController
                     break;
 
                 case 'clear':
-                    $cartController->clearCart();
+                    if ($cartController->getCurrentUserId() !== null) $cartController->clearCart();
+                    else $cartController->clearGuestCart();
                     $response = ['success' => true, 'message' => 'Giỏ hàng đã được xóa sạch.'];
                     break;
 
                 case 'count':
+                    $items = $cartController->getCurrentUserId() !== null ? $cartController->getCartItems() : $cartController->getGuestCartItems();
                     $response = [
                         'success' => true,
-                        'count' => $cartController->getCartItemCount()
+                        'count' => array_reduce($items, static fn($n, $item) => $n + (int)$item['quantity'], 0)
+                    ];
+                    break;
+
+                case 'get':
+                    $items = $cartController->getCurrentUserId() !== null ? $cartController->getCartItems() : $cartController->getGuestCartItems();
+                    $items = array_map(static fn($item) => [
+                        'product_id' => (int) $item['product_id'],
+                        'product_title' => (string) $item['product_title'],
+                        'quantity' => (int) $item['quantity'],
+                        'stock_quantity' => (int) $item['stock_quantity'],
+                        'image_path' => $item['image_path'],
+                        'subtotal' => (float) $item['subtotal']
+                    ], $items);
+                    $response = [
+                        'success' => true,
+                        'items' => $items,
+                        'total' => array_reduce($items, static fn($sum, $item) => $sum + (float) $item['subtotal'], 0),
+                        'cart_count' => array_reduce($items, static fn($count, $item) => $count + (int) $item['quantity'], 0)
                     ];
                     break;
 
@@ -380,7 +448,7 @@ class CartController
                     if (empty($code)) {
                         throw new \Exception("Vui lòng nhập mã giảm giá.");
                     }
-                    $coupon = $cartController->validateCoupon($code);
+                    $coupon = $cartController->validateCoupon($code, (string) ($_POST['shipping_phone'] ?? ''));
                     $response = [
                         'success' => true,
                         'message' => 'Áp dụng mã giảm giá thành công!',

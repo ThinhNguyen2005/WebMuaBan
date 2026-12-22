@@ -1,0 +1,29 @@
+services:
+  app:
+    image: webmuaban-green-clean:local
+    entrypoint: ["apache2-foreground"]
+    volumes:
+      - type: bind
+        source: ./app
+        target: /var/www/html/app
+        read_only: true
+      - type: bind
+        source: ./config
+        target: /var/www/html/config
+        read_only: true
+      - type: bind
+        source: ./public
+        target: /var/www/html/public
+        read_only: true
+      - type: bind
+        source: ./tests
+        target: /var/www/html/tests
+        read_only: true
+      - type: bind
+        source: ./public/uploads
+        target: /var/www/html/public/uploads
+        read_only: false
+      - type: bind
+        source: ./public/assets/uploads
+        target: /var/www/html/public/assets/uploads
+        read_only: false

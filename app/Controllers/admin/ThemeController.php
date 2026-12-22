@@ -532,7 +532,7 @@ class ThemeController {
     }
 
     private function getSettingType($key) {
-        $colorKeys = ['primary_color', 'secondary_color', 'accent_color', 'background_color', 'text_color', 'sidebar_bg', 'header_bg'];
+        $colorKeys = ['primary_color', 'secondary_color', 'accent_color', 'background_color', 'text_color', 'sidebar_bg', 'header_bg', 'storefront_primary_color', 'storefront_secondary_color', 'storefront_background_color', 'storefront_text_color'];
         $booleanKeys = ['enable_banner', 'animation_enabled'];
         
         if (in_array($key, $colorKeys)) {
@@ -699,6 +699,7 @@ class ThemeController {
         header('Content-Type: application/json; charset=utf-8');
         
         try {
+            $this->themeModel->insertSystemPresets();
             $presets = $this->themeModel->getAllPresets();
             echo json_encode(['success' => true, 'presets' => $presets], JSON_UNESCAPED_UNICODE);
         } catch (Exception $e) {
@@ -862,9 +863,8 @@ class ThemeController {
     }
 
     private function index() {
-        // Insert system presets if not exist
-        $this->themeModel->insertSystemPresets();
-        require_once __DIR__ . '/../../View/admin/ThemeCustomizationView.php';
+        header('Location: ' . BASE_URL . 'public/admin/index.php?page=dashboard', true, 302);
+        exit;
     }
 }
 

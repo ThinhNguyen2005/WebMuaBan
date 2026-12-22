@@ -55,6 +55,38 @@ $t->pdo->prepare("INSERT INTO products (user_id, category_id, title, slug, descr
     ->execute([$seller['id'], $prodSlug2]);
 $prodB = (int) $t->pdo->lastInsertId();
 
+// Regression: MySQL evaluates UPDATE assignments left-to-right, so status must
+// be decided before the quantity assignment changes stock_quantity.
+$prodSlug3 = 'qa-stock-partial-' . bin2hex(random_bytes(4));
+$t->pdo->prepare("INSERT INTO products (user_id, category_id, title, slug, description, price, condition_status, status, stock_quantity) VALUES (?, 1, 'QA Partial Stock Product', ?, 'desc', 100000, 'good', 'active', 3)")
+    ->execute([$seller['id'], $prodSlug3]);
+$prodPartial = (int) $t->pdo->lastInsertId();
+$partialOrder = (new CheckoutOrderService($t->pdo))->createOrder((int) $buyer['id'], [
+    ['product_id' => $prodPartial, 'quantity' => 2],
+], [
+    'payment_method' => 'cod',
+    'shipping_name' => 'QA Guest',
+    'shipping_phone' => '0900000003',
+    'shipping_address' => 'QA stock address',
+]);
+$partialStock = $t->pdo->query("SELECT stock_quantity, status FROM products WHERE id = {$prodPartial}")->fetch(PDO::FETCH_ASSOC);
+$t->assertEquals(1, (int) $partialStock['stock_quantity'], 'Inventory regression: checkout of 2 from 3 leaves exactly 1');
+$t->assertEquals('active', $partialStock['status'], 'Inventory regression: partial checkout keeps remaining stock active');
+
+// An admin-hidden product stays hidden when cancellation restores its reservation;
+// repeating cancellation cannot restore the same reservation twice.
+$t->pdo->prepare("UPDATE products SET status = 'inactive' WHERE id = ?")->execute([$prodPartial]);
+$lifecycle = new OrderLifecycleService($t->pdo);
+$cancelResult = $lifecycle->cancelOrder((int) $partialOrder['order_id'], (int) $buyer['id']);
+$t->assertTrue($cancelResult['success'] ?? false, 'Inventory regression: pending COD order can be cancelled');
+$restored = $t->pdo->query("SELECT stock_quantity, status FROM products WHERE id = {$prodPartial}")->fetch(PDO::FETCH_ASSOC);
+$t->assertEquals(3, (int) $restored['stock_quantity'], 'Inventory regression: cancellation restores reserved quantity once');
+$t->assertEquals('inactive', $restored['status'], 'Inventory regression: cancellation does not unhide an inactive product');
+$replayedCancel = $lifecycle->cancelOrder((int) $partialOrder['order_id'], (int) $buyer['id']);
+$t->assertTrue(!($replayedCancel['success'] ?? true), 'Inventory regression: cancellation replay is rejected');
+$afterCancelReplay = (int) $t->pdo->query("SELECT stock_quantity FROM products WHERE id = {$prodPartial}")->fetchColumn();
+$t->assertEquals(3, $afterCancelReplay, 'Inventory regression: cancellation replay does not restock twice');
+
 $couponCode = 'QA1ONCE_' . strtoupper(bin2hex(random_bytes(3)));
 $t->pdo->prepare("INSERT INTO coupons (code, discount_type, discount_value, max_discount_amount, min_order_value, start_date, end_date, usage_limit, used_count, status) VALUES (?, 'fixed', 50000, 0, 200000, DATE_SUB(NOW(), INTERVAL 1 DAY), DATE_ADD(NOW(), INTERVAL 7 DAY), 1, 0, 1)")
     ->execute([$couponCode]);
@@ -148,6 +180,35 @@ if (class_exists('CheckoutOrderService') && class_exists('PaymentConfirmationSer
         return $params;
     };
 
+    // Late payment after reservation expiry exercises the payment service's
+    // second stock-decrement path against the same 3−2 partial-stock case.
+    $prodSlug4 = 'qa-stock-late-pay-' . bin2hex(random_bytes(4));
+    $t->pdo->prepare("INSERT INTO products (user_id, category_id, title, slug, description, price, condition_status, status, stock_quantity) VALUES (?, 1, 'QA Late Payment Stock Product', ?, 'desc', 100000, 'good', 'active', 3)")
+        ->execute([$seller['id'], $prodSlug4]);
+    $prodLatePay = (int) $t->pdo->lastInsertId();
+    $latePaymentOrder = $checkoutSvc->createOrder((int) $buyer2['id'], [
+        ['product_id' => $prodLatePay, 'quantity' => 2],
+    ], [
+        'payment_method' => 'vnpay',
+        'shipping_address' => 'QA late payment address',
+        'shipping_phone' => '0900000004',
+    ]);
+    $t->pdo->prepare('UPDATE orders SET reservation_expires_at = DATE_SUB(NOW(), INTERVAL 1 MINUTE) WHERE id = ?')->execute([(int) $latePaymentOrder['order_id']]);
+    $t->assertEquals(1, $lifecycle->expireStaleReservations([$prodLatePay]), 'Inventory regression: expired payment reservation releases once');
+    $latePaymentParams = $buildSignedParams([
+        'vnp_TmnCode' => 'QA_SANDBOX_TMN',
+        'vnp_Amount' => (string) (200000 * 100),
+        'vnp_TxnRef' => (string) $latePaymentOrder['order_number'],
+        'vnp_ResponseCode' => '00',
+        'vnp_TransactionNo' => '14999900',
+        'vnp_BankCode' => 'NCB',
+    ]);
+    $latePaymentResult = $confirmSvc->processVnpayCallback($latePaymentParams, $vnpHashSecret);
+    $t->assertEquals('00', $latePaymentResult['RspCode'] ?? null, 'Inventory regression: late VNPay payment can fulfill released stock');
+    $latePaymentStock = $t->pdo->query("SELECT stock_quantity, status FROM products WHERE id = {$prodLatePay}")->fetch(PDO::FETCH_ASSOC);
+    $t->assertEquals(1, (int) $latePaymentStock['stock_quantity'], 'Inventory regression: late payment checkout of 2 from 3 leaves exactly 1');
+    $t->assertEquals('active', $latePaymentStock['status'], 'Inventory regression: late partial payment keeps remaining stock active');
+
     // 4a. Tampered vnp_Amount (4500 instead of 45000000) with valid HMAC -> RspCode 04
     $tamperedAmtParams = $buildSignedParams([
         'vnp_TmnCode' => 'QA_SANDBOX_TMN',
@@ -204,6 +265,7 @@ if (class_exists('CheckoutOrderService') && class_exists('PaymentConfirmationSer
         'payment_method' => 'vnpay',
         'txt_billing_fullname' => 'QA Buyer',
         'txt_billing_mobile' => '0900000002',
+        'specific_address' => '100 QA Ave',
         'txt_inv_addr1' => '100 QA Ave',
         'txt_bill_city' => 'HCM',
     ], $buyerJar);
@@ -221,7 +283,9 @@ $t->pdo->prepare("DELETE FROM carts WHERE user_id IN (?, ?, ?)")->execute([$sell
 $t->pdo->prepare("DELETE FROM notifications WHERE user_id = ?")->execute([$seller['id']]);
 $t->pdo->prepare("DELETE FROM orders WHERE buyer_id IN (?, ?)")->execute([$buyer['id'], $buyer2['id']]);
 $t->pdo->prepare("DELETE FROM coupons WHERE id = ?")->execute([$couponId]);
-$t->pdo->prepare("DELETE FROM products WHERE id IN (?, ?)")->execute([$prodA, $prodB]);
+$t->pdo->prepare("DELETE FROM orders WHERE id = ?")->execute([(int) $partialOrder['order_id']]);
+$t->pdo->prepare("DELETE FROM orders WHERE id = ?")->execute([(int) $latePaymentOrder['order_id']]);
+$t->pdo->prepare("DELETE FROM products WHERE id IN (?, ?, ?, ?)")->execute([$prodA, $prodB, $prodPartial, $prodLatePay]);
 $t->pdo->prepare("DELETE FROM users WHERE id IN (?, ?, ?)")->execute([$seller['id'], $buyer['id'], $buyer2['id']]);
 
 exit($t->summary('PaymentAndInventoryTest'));

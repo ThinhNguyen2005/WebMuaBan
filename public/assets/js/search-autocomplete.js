@@ -81,7 +81,7 @@ class SearchAutocomplete {
         this.showLoadingState();
 
         try {
-            const response = await fetch((window.baseUrl || '') + `app/Controllers/extra/api.php?action=search_suggestions&keyword=${encodeURIComponent(keyword)}`);
+            const response = await fetch((window.baseUrl || '') + `api/extra?action=search_suggestions&keyword=${encodeURIComponent(keyword)}`);
             
             const data = await response.json();
             console.log('API Response:', data);

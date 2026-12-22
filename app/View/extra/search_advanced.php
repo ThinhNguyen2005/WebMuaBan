@@ -2,7 +2,15 @@
 require_once('../../../config/config.php');
 require_once('../../Models/extra/Search.php');
 require_once(__DIR__ . '/../../helpers.php');
-include_once __DIR__ . '/../../Components/header/Header.php';
+$legacySearch = trim((string)($_GET['search'] ?? $_GET['q'] ?? ''));
+if ($legacySearch !== '') {
+    $allowed = ['category', 'condition', 'min_price', 'max_price', 'sort', 'page'];
+    $params = ['search' => $legacySearch];
+    foreach ($allowed as $key) if (isset($_GET[$key]) && $_GET[$key] !== '') $params[$key] = (string)$_GET[$key];
+    header('Location: ' . BASE_URL . 'products?' . http_build_query($params), true, 302);
+    exit;
+}
+include_once __DIR__ . '/../../Components/header/GreenHeader.php';
 include_once __DIR__ . '/../../Components/footer/Footer.php';
 
 // Lấy parameters
@@ -58,19 +66,20 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tìm kiếm<?= !empty($query) ? ' - ' . htmlspecialchars($query) : '' ?> - HIHand Shop</title>
+    <title>Tìm kiếm<?= !empty($query) ? ' - ' . htmlspecialchars($query) : '' ?> - WebMuaBan</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- Unified Product Card Styles for Search -->
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/unified-product-cards.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/search.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/legacy-customer-green.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/footer.css">
     <!-- Mobile Responsive CSS for Search Pages -->
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/mobile-search-pages.css">
 </head>
-<body>
-    <?php renderHeader($pdo); ?>
+<body class="green-shop">
+    <?php renderGreenHeader(); ?>
     
     <div class="search-container">
         <!-- Search Filters -->
@@ -143,7 +152,7 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
         <!-- Breadcrumbs -->
         <nav aria-label="breadcrumb" class="breadcrumb-nav mb-3">
             <ol class="breadcrumb">
-                <li class="breadcrumb-item"><a href="<?php echo BASE_URL; ?>public/index.php?page=home"><i class="fas fa-home"></i> Trang chủ</a></li>
+                <li class="breadcrumb-item"><a href="<?php echo BASE_URL; ?>"><i class="fas fa-home"></i> Trang chủ</a></li>
                 <li class="breadcrumb-item active" aria-current="page">Tìm kiếm</li>
             </ol>
         </nav>
@@ -210,15 +219,6 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
                                         <span class="time"><i class="far fa-clock me-1"></i><?php echo isset($product['created_at']) ? date('d/m/Y', strtotime($product['created_at'])) : 'Vừa xong'; ?></span>
                                     </div>
                                     
-                                    <!-- Rating & Sales -->
-                                    <div class="product-rating">
-                                        <span class="stars">
-                                            <i class="fas fa-star"></i>
-                                            <?php echo isset($product['rating']) ? number_format($product['rating'], 1) : '5.0'; ?>
-                                        </span>
-                                        <span class="separator">•</span>
-                                        <span class="sales">Đã bán <?php echo isset($product['sales_count']) ? number_format($product['sales_count']) : rand(10, 500); ?></span>
-                                    </div>
                                 </div>
                                 
                                 <!-- Quick Add Button (appears on hover) -->
@@ -283,10 +283,10 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
                         <p>Chúng tôi không tìm thấy kết quả cho <strong>"<?= htmlspecialchars($query) ?>"</strong>. Vui lòng thử lại với từ khóa khác.</p>
                         
                         <div class="empty-state-actions">
-                            <a href="<?php echo BASE_URL; ?>public/index.php?page=products" class="btn btn-primary">
+                            <a href="<?php echo BASE_URL; ?>products" class="btn btn-primary">
                                 <i class="fas fa-shopping-bag me-2"></i> Xem tất cả sản phẩm
                             </a>
-                            <a href="<?php echo BASE_URL; ?>public/index.php?page=home" class="btn btn-outline-secondary">
+                            <a href="<?php echo BASE_URL; ?>" class="btn btn-outline-secondary">
                                 <i class="fas fa-home me-2"></i> Quay lại trang chủ
                             </a>
                         </div>
@@ -311,11 +311,9 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
         </div>
     </div>
     <script>window.userId = <?php echo isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 'null'; ?>;</script>
-    <?php require_once __DIR__ . '/../user/ChatView.php'; ?>
-    <script src="<?php echo BASE_URL; ?>public/assets/js/user_chat_system.js"></script>
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    <script src="<?php echo BASE_URL; ?>public/assets/js/main.js"></script>
+    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/main.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <?php footer(); ?>
 </body>
 </html>

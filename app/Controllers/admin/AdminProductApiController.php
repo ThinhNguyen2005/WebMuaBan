@@ -7,6 +7,104 @@ require_once __DIR__ . '/../auth_helper.php';
  */
 final class AdminProductApiController
 {
+    public static function updateStock(PDO $pdo): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'Use POST.']);
+            return;
+        }
+        $id = (int) ($_POST['product_id'] ?? 0);
+        $stock = filter_var($_POST['stock_quantity'] ?? null, FILTER_VALIDATE_INT);
+        if ($id <= 0 || $stock === false || $stock === null || $stock < 0) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Sản phẩm hoặc số lượng không hợp lệ.'], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+        $exists = $pdo->prepare("SELECT id, stock_quantity, status FROM products WHERE id = ? AND status != 'deleted'");
+        $exists->execute([$id]);
+        $product = $exists->fetch(PDO::FETCH_ASSOC);
+        if (!$product) {
+            http_response_code(404);
+            echo json_encode(['success' => false, 'message' => 'Không tìm thấy sản phẩm.'], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+        $stmt = $pdo->prepare("UPDATE products SET status = CASE WHEN status = 'sold' AND ? > 0 THEN 'active' ELSE status END, stock_quantity = ?, updated_at = NOW() WHERE id = ?");
+        $stmt->execute([$stock, $stock, $id]);
+        if (isset($_SESSION['user_id'])) {
+            log_admin_action($pdo, (int) $_SESSION['user_id'], 'product_stock_update', $id, [
+                'old_stock' => (int) $product['stock_quantity'],
+                'new_stock' => $stock,
+            ]);
+        }
+        echo json_encode(['success' => true], JSON_UNESCAPED_UNICODE);
+    }
+
+    public static function updateCatalog(PDO $pdo): void
+    {
+        header('Content-Type: application/json; charset=utf-8');
+        if (strtoupper((string) ($_SERVER['REQUEST_METHOD'] ?? 'GET')) !== 'POST') {
+            http_response_code(405);
+            echo json_encode(['success' => false, 'message' => 'Use POST.']);
+            return;
+        }
+        $id = (int) ($_POST['product_id'] ?? 0);
+        $title = trim((string) ($_POST['title'] ?? ''));
+        $description = trim((string) ($_POST['description'] ?? ''));
+        $price = filter_var(str_replace('.', '', (string) ($_POST['price'] ?? '')), FILTER_VALIDATE_FLOAT);
+        $categoryId = (int) ($_POST['category_id'] ?? 0);
+        $condition = (string) ($_POST['condition_status'] ?? '');
+        $stock = filter_var($_POST['stock_quantity'] ?? null, FILTER_VALIDATE_INT);
+        if ($id < 1 || $title === '' || $description === '' || $price === false || $price <= 0 || $categoryId < 1 || !in_array($condition, ['new', 'like_new', 'good', 'fair', 'poor'], true) || $stock === false || $stock === null || $stock < 0) {
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Kiểm tra lại tên, danh mục, giá, tình trạng và tồn kho.'], JSON_UNESCAPED_UNICODE);
+            return;
+        }
+        try {
+            $exists = $pdo->prepare("SELECT id, title, description, price, category_id, condition_status, stock_quantity, status FROM products WHERE id = ? AND status != 'deleted'");
+            $exists->execute([$id]);
+            $product = $exists->fetch(PDO::FETCH_ASSOC);
+            if (!$product) {
+                http_response_code(404);
+                echo json_encode(['success' => false, 'message' => 'Không tìm thấy sản phẩm.'], JSON_UNESCAPED_UNICODE);
+                return;
+            }
+            $stored = null;
+            if (isset($_FILES['image']) && ($_FILES['image']['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                require_once __DIR__ . '/../../helpers.php';
+                $stored = saveUploadedImage($_FILES['image'], 'public/uploads/products', ['prefix' => 'prod_']);
+            }
+
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("UPDATE products SET title = ?, description = ?, price = ?, category_id = ?, condition_status = ?, status = CASE WHEN status = 'sold' AND ? > 0 THEN 'active' ELSE status END, stock_quantity = ?, updated_at = NOW() WHERE id = ?");
+            $stmt->execute([$title, $description, $price, $categoryId, $condition, $stock, $stock, $id]);
+            if ($stored !== null) {
+                $path = 'uploads/products/' . $stored['filename'];
+                $clear = $pdo->prepare('UPDATE product_images SET is_primary = 0 WHERE product_id = ?');
+                $clear->execute([$id]);
+                $image = $pdo->prepare('INSERT INTO product_images (product_id, image_path, is_primary, created_at) VALUES (?, ?, 1, NOW())');
+                $image->execute([$id, $path]);
+            }
+            $pdo->commit();
+            if (isset($_SESSION['user_id'])) {
+                $changedFields = [];
+                foreach (['title' => $title, 'description' => $description, 'price' => $price, 'category_id' => $categoryId, 'condition_status' => $condition, 'stock_quantity' => $stock] as $field => $value) {
+                    if ((string) $product[$field] !== (string) $value) $changedFields[] = $field;
+                }
+                if ($stored !== null) $changedFields[] = 'image';
+                log_admin_action($pdo, (int) $_SESSION['user_id'], 'product_update', $id, ['changed_fields' => $changedFields]);
+            }
+            echo json_encode(['success' => true], JSON_UNESCAPED_UNICODE);
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            if (isset($stored['full_path']) && is_file($stored['full_path'])) @unlink($stored['full_path']);
+            error_log('Admin catalog edit failed: ' . $e->getMessage());
+            http_response_code(500);
+            echo json_encode(['success' => false, 'message' => 'Không thể lưu sản phẩm.'], JSON_UNESCAPED_UNICODE);
+        }
+    }
+
     public static function handleDetail(PDO $pdo): void
     {
         header('Content-Type: application/json; charset=utf-8');
@@ -203,7 +301,7 @@ final class AdminProductApiController
                     }
 
                     if ($field === 'status') {
-                        $allowedStatuses = ['pending', 'active', 'reject', 'sold'];
+                        $allowedStatuses = ['active', 'sold', 'inactive'];
                         if (!in_array($value, $allowedStatuses, true)) {
                             throw new RuntimeException('Trạng thái không hợp lệ');
                         }
@@ -341,8 +439,8 @@ final class AdminProductApiController
 
                 switch ($bulkAction) {
                     case 'hide':
-                        $ok = $pdo->prepare('UPDATE products SET status = ? WHERE id = ?')->execute(['reject', $pid]);
-                        $logDetails['new_status'] = 'reject';
+                        $ok = $pdo->prepare('UPDATE products SET status = ?, updated_at = NOW() WHERE id = ?')->execute(['inactive', $pid]);
+                        $logDetails['new_status'] = 'inactive';
                         break;
                     case 'delete':
                         require_once __DIR__ . '/../../helpers.php';
@@ -415,7 +513,7 @@ final class AdminProductApiController
                     'status' => [
                         'pending' => 'chờ duyệt',
                         'active' => 'đang bán',
-                        'reject' => 'đã từ chối',
+                        'inactive' => 'đang ẩn',
                         'sold' => 'đã bán',
                     ],
                     'condition_status' => [

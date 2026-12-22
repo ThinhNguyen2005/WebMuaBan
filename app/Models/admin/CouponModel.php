@@ -20,7 +20,8 @@ function createCoupon($pdo, $data)
         ':code' => $data['code'],
         ':discount_type' => $data['discount_type'],
         ':discount_value' => $data['discount_value'],
-        ':max_discount_amount' => !empty($data['max_discount_amount']) ? $data['max_discount_amount'] : null,
+        // The schema requires a numeric cap; zero means there is no maximum.
+        ':max_discount_amount' => !empty($data['max_discount_amount']) ? $data['max_discount_amount'] : 0,
         ':min_order_value' => !empty($data['min_order_value']) ? $data['min_order_value'] : 0,
         ':start_date' => !empty($data['start_date']) ? date('Y-m-d H:i:s', strtotime($data['start_date'])) : null,
         ':end_date' => !empty($data['end_date']) ? date('Y-m-d H:i:s', strtotime($data['end_date'])) : null,
@@ -28,6 +29,23 @@ function createCoupon($pdo, $data)
         ':status' => $data['status'] ?? 1
     ]);
     return true;
+}
+
+function updateCoupon($pdo, $id, $data)
+{
+    $stmt = $pdo->prepare("UPDATE coupons SET code=:code, discount_type=:discount_type, discount_value=:discount_value, max_discount_amount=:max_discount_amount, min_order_value=:min_order_value, start_date=:start_date, end_date=:end_date, usage_limit=:usage_limit, status=:status WHERE id=:id");
+    return $stmt->execute([
+        ':id' => $id,
+        ':code' => $data['code'],
+        ':discount_type' => $data['discount_type'],
+        ':discount_value' => $data['discount_value'],
+        ':max_discount_amount' => !empty($data['max_discount_amount']) ? $data['max_discount_amount'] : 0,
+        ':min_order_value' => !empty($data['min_order_value']) ? $data['min_order_value'] : 0,
+        ':start_date' => !empty($data['start_date']) ? date('Y-m-d H:i:s', strtotime($data['start_date'])) : null,
+        ':end_date' => !empty($data['end_date']) ? date('Y-m-d H:i:s', strtotime($data['end_date'])) : null,
+        ':usage_limit' => !empty($data['usage_limit']) ? $data['usage_limit'] : 0,
+        ':status' => $data['status'] ?? 0,
+    ]);
 }
 
 function deleteCoupon($pdo, $id)

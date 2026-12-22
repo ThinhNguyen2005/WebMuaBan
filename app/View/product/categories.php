@@ -41,7 +41,7 @@ $category_styles = [
     'default' => ['icon' => 'fas fa-cube', 'color' => '#9e9e9e', 'bg' => '#fafafa']
 ];
 
-require_once __DIR__ . '/../../Components/header/Header.php';
+require_once __DIR__ . '/../../Components/header/GreenHeader.php';
 require_once __DIR__ . '/../../Components/footer/Footer.php';
 ?>
 <!DOCTYPE html>
@@ -49,7 +49,7 @@ require_once __DIR__ . '/../../Components/footer/Footer.php';
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Danh mục sản phẩm - Web Mua Bán Đồ Cũ</title>
+    <title>Danh mục sản phẩm - WebMuaBan</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
@@ -174,8 +174,8 @@ require_once __DIR__ . '/../../Components/footer/Footer.php';
         }
     </style>
 </head>
-<body>
-    <?php renderHeader($pdo); ?>
+<body class="green-shop">
+    <?php renderGreenHeader(); ?>
     
     <div class="categories-page-container">
         <div class="page-header">
@@ -187,7 +187,7 @@ require_once __DIR__ . '/../../Components/footer/Footer.php';
             <?php foreach ($categories as $category): 
                 $style = $category_styles[$category['slug']] ?? $category_styles['default'];
             ?>
-            <a href="category.php?slug=<?php echo $category['slug']; ?>" class="category-item">
+            <a href="products?category=<?php echo (int) $category['id']; ?>" class="category-item">
                 <div class="category-icon-wrapper" style="background: <?php echo $style['bg']; ?>;">
                     <i class="<?php echo $style['icon']; ?>" style="color: <?php echo $style['color']; ?>;"></i>
                 </div>

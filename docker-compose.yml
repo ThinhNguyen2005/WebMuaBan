@@ -49,6 +49,9 @@ services:
       - ./data/muabandocu.sql:/docker-entrypoint-initdb.d/01-muabandocu.sql:ro
       - ./data/migrations/002_production_remediation.sql:/docker-entrypoint-initdb.d/02-production_remediation.sql:ro
       - ./data/migrations/003_release_blocker_remediation.sql:/docker-entrypoint-initdb.d/03-release_blocker_remediation.sql:ro
+      - ./data/migrations/004_green_storefront.sql:/docker-entrypoint-initdb.d/04-green_storefront.sql:ro
+      - ./data/migrations/005_guest_checkout.sql:/docker-entrypoint-initdb.d/05_guest_checkout.sql:ro
+      - ./data/migrations/006_newsletter_subscriptions.sql:/docker-entrypoint-initdb.d/06_newsletter_subscriptions.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "mysqladmin ping -h 127.0.0.1 -uroot -p$$MYSQL_ROOT_PASSWORD || exit 1"]
       interval: 10s

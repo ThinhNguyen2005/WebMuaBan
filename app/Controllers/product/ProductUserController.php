@@ -80,7 +80,11 @@ function updateProduct($pdo, $user_id, $product_id, $data)
     if ($price <= 0) {
         throw new InvalidArgumentException('Giá sản phẩm phải lớn hơn 0.');
     }
-    $stmt = $pdo->prepare("UPDATE products SET category_id=?, title=?, description=?, price=?, condition_status=?, location=?, status='pending', updated_at=NOW() WHERE id=? AND user_id=? AND status != 'deleted'");
+    $stockQuantity = filter_var($data['stock_quantity'] ?? null, FILTER_VALIDATE_INT);
+    if ($stockQuantity === false || $stockQuantity === null || $stockQuantity < 0) {
+        throw new InvalidArgumentException('Tồn kho phải là số nguyên không âm.');
+    }
+    $stmt = $pdo->prepare("UPDATE products SET category_id=?, title=?, description=?, price=?, condition_status=?, location=?, stock_quantity=?, status='active', updated_at=NOW() WHERE id=? AND user_id=? AND status != 'deleted'");
     $ok = $stmt->execute([
         (int) $data['category_id'],
         trim((string) $data['title']),
@@ -88,6 +92,7 @@ function updateProduct($pdo, $user_id, $product_id, $data)
         $price,
         (string) $data['condition_status'],
         trim((string) ($data['location'] ?? '')),
+        $stockQuantity,
         (int) $product_id,
         (int) $user_id
     ]);
@@ -129,6 +134,7 @@ function handleProductUserApi(PDO $pdo): void
 {
     require_once __DIR__ . '/../auth_helper.php';
     header('Content-Type: application/json; charset=utf-8');
+    requireAdminJson();
 
     $user_id = (int) ($_SESSION['user_id'] ?? 0);
     if ($user_id <= 0) {
@@ -165,7 +171,7 @@ function handleProductUserApi(PDO $pdo): void
         }
         $rawPrice = str_replace('.', '', (string) ($_POST['price'] ?? ''));
         $priceVal = is_numeric($rawPrice) ? (float) $rawPrice : -1.0;
-        if ($priceVal <= 0 || trim((string) ($_POST['title'] ?? '')) === '' || (int) ($_POST['category_id'] ?? 0) <= 0) {
+        if ($priceVal <= 0 || trim((string) ($_POST['title'] ?? '')) === '' || (int) ($_POST['category_id'] ?? 0) <= 0 || filter_var($_POST['stock_quantity'] ?? null, FILTER_VALIDATE_INT) === false || (int) ($_POST['stock_quantity'] ?? -1) < 0) {
             http_response_code(400);
             echo json_encode(['success' => false, 'message' => 'Thông tin sản phẩm hoặc giá bán (> 0đ) không hợp lệ.'], JSON_UNESCAPED_UNICODE);
             return;

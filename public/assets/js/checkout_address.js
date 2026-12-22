@@ -8,6 +8,8 @@ document.addEventListener('DOMContentLoaded', function() {
     const wardSelect = document.getElementById('ward');
     const fullAddressInput = document.getElementById('txt_inv_addr1');
     const cityInput = document.getElementById('txt_bill_city');
+    const wardNameInput = document.getElementById('shipping_ward');
+    const provinceNameInput = document.getElementById('shipping_province');
 
     const API_BASE = 'https://provinces.open-api.vn/api/v2';
     const FALLBACK_PROVINCES = [
@@ -104,6 +106,8 @@ document.addEventListener('DOMContentLoaded', function() {
 
         // Cập nhật City cho VNPay
         cityInput.value = provinceText;
+        wardNameInput.value = wardText === 'Chọn Phường/Xã' ? '' : wardText;
+        provinceNameInput.value = provinceText === 'Chọn Tỉnh/Thành' ? '' : provinceText;
 
         // Cập nhật địa chỉ đầy đủ cho DB (API v2: Tỉnh + Phường)
         let addrParts = [];
