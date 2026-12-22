@@ -14,7 +14,6 @@ if ($StrictRelease -and $Target -eq 'Schema') {
 $ledgerPath = Join-Path $Root '.agents\remediation\findings.jsonl'
 $featureMapPath = Join-Path $Root '.agents\FEATURE_MAP.md'
 $remediationDir = Join-Path $Root '.agents\remediation'
-$featuresDir = Join-Path $Root '.agents\features'
 
 if (-not (Test-Path $ledgerPath)) {
     Write-Error "Missing ledger: $ledgerPath"
@@ -25,7 +24,8 @@ if (-not (Test-Path $featureMapPath)) {
     exit 1
 }
 
-$featureMapText = Get-Content -Path $featureMapPath -Raw -Encoding UTF8
+$featureMapLines = Get-Content -Path $featureMapPath -Encoding UTF8
+$featureTargets = @{}
 $lines = Get-Content -Path $ledgerPath -Encoding UTF8
 if ($lines.Count -eq 0) {
     Write-Error "findings.jsonl is empty."
@@ -39,6 +39,23 @@ $objects = @()
 $parents = @{}
 $statusCounts = @{}
 $errors = @()
+
+# Keep historical ledger IDs, but require each to resolve through the current feature map.
+foreach ($mapLine in $featureMapLines) {
+    if ($mapLine -match '^\|\s*(FT-\d{2})\s*\|.*\]\((features/[a-z-]+\.md)\)\s*\|\s*$') {
+        $featureId = $Matches[1]
+        $featurePath = $Matches[2]
+        if ($featureTargets.ContainsKey($featureId)) {
+            $errors += "FEATURE_MAP.md: duplicate mapping for '$featureId'."
+        } else {
+            $featureTargets[$featureId] = $featurePath
+        }
+        $featureFile = Join-Path $Root (Join-Path '.agents' ($featurePath -replace '/', '\'))
+        if (-not (Test-Path -LiteralPath $featureFile -PathType Leaf)) {
+            $errors += "FEATURE_MAP.md: mapped document '$featurePath' for '$featureId' does not exist."
+        }
+    }
+}
 
 for ($idx = 0; $idx -lt $lines.Count; $idx++) {
     $lineNum = $idx + 1
@@ -75,12 +92,8 @@ for ($idx = 0; $idx -lt $lines.Count; $idx++) {
     $statusCounts[$obj.status]++
 
     foreach ($ft in $obj.features) {
-        if ($featureMapText -notmatch [regex]::Escape($ft)) {
-            $errors += "$($obj.id): feature '$ft' missing from FEATURE_MAP.md."
-        }
-        $ftFile = Join-Path $featuresDir "$ft.md"
-        if (-not (Test-Path $ftFile)) {
-            $errors += "$($obj.id): missing feature file $ftFile."
+        if (-not $featureTargets.ContainsKey($ft)) {
+            $errors += "$($obj.id): feature '$ft' has no current mapping in FEATURE_MAP.md."
         }
     }
 

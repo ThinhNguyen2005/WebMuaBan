@@ -32,7 +32,7 @@ function getCurrentUser() {
     if (!isLoggedIn()) {
         return null;
     }
-    
+
     global $pdo;
     $auth = new Auth($pdo);
     return $auth->getCurrentUser();
@@ -49,11 +49,11 @@ function requireLogin($redirect_url = null) {
         } else {
             $_SESSION['login_redirect_url'] = $_SERVER['REQUEST_URI'];
         }
-        
-        header('Location: ' . BASE_URL . 'public/index.php?page=login');
+
+        header('Location: ' . BASE_URL);
         exit();
     }
-    
+
     return $_SESSION;
 }
 
@@ -61,7 +61,11 @@ function requireLogin($redirect_url = null) {
  * Yêu cầu quyền admin (xác thực lại role & status từ CSDL)
  */
 function requireAdmin() {
-    $user = requireLogin();
+    if (empty($_SESSION['user_id'])) {
+        header('Location: ' . BASE_URL);
+        exit();
+    }
+    $user = $_SESSION;
 
     global $pdo;
     try {
@@ -346,6 +350,52 @@ function safeRedirect($url, $allowed_domains = []) {
 /**
  * Ghi log thao tác admin vào bảng admin_action_logs
  */
+if (!function_exists('resolveLogClientIp')) {
+    /** Resolve log IP from REMOTE_ADDR, trusting forwarded hops only behind explicitly trusted proxy IPs. */
+    function resolveLogClientIp(array $server, ?string $trustedProxyIps = null): ?string
+    {
+        $peer = trim((string) ($server['REMOTE_ADDR'] ?? ''));
+        $peerPacked = @inet_pton($peer);
+        if ($peerPacked === false) {
+            return null;
+        }
+
+        $trusted = [];
+        foreach (explode(',', $trustedProxyIps ?? '') as $proxyIp) {
+            $proxyIp = trim($proxyIp);
+            $packed = @inet_pton($proxyIp);
+            if ($packed !== false) {
+                $trusted[bin2hex($packed)] = true;
+            }
+        }
+        if (!isset($trusted[bin2hex($peerPacked)])) {
+            return $peer;
+        }
+
+        $forwarded = trim((string) ($server['HTTP_X_FORWARDED_FOR'] ?? ''));
+        if ($forwarded === '') {
+            return $peer;
+        }
+        $hops = array_map('trim', explode(',', $forwarded));
+        $packedHops = [];
+        foreach ($hops as $hop) {
+            $packed = @inet_pton($hop);
+            if ($packed === false) {
+                return $peer;
+            }
+            $packedHops[] = [$hop, bin2hex($packed)];
+        }
+
+        for ($index = count($packedHops) - 1; $index >= 0; $index--) {
+            [$ip, $packed] = $packedHops[$index];
+            if (!isset($trusted[$packed])) {
+                return $ip;
+            }
+        }
+        return $packedHops[0][0] ?? $peer;
+    }
+}
+
 if (!function_exists('log_admin_action')) {
     function log_admin_action(PDO $pdo, int $adminId, string $action, ?int $productId = null, array $details = []): void
     {
@@ -354,7 +404,7 @@ if (!function_exists('log_admin_action')) {
         }
 
         try {
-            $ip = $_SERVER['REMOTE_ADDR'] ?? null;
+            $ip = resolveLogClientIp($_SERVER, getenv('TRUSTED_PROXY_IPS') ?: null);
             $ua = $_SERVER['HTTP_USER_AGENT'] ?? null;
             $detailsJson = !empty($details) ? json_encode($details, JSON_UNESCAPED_UNICODE) : null;
 
@@ -388,9 +438,21 @@ if (!function_exists('log_user_action')) {
         }
 
         try {
-            $ip = $_SERVER['REMOTE_ADDR'] ?? null;
+            $ip = resolveLogClientIp($_SERVER, getenv('TRUSTED_PROXY_IPS') ?: null);
             $ua = $_SERVER['HTTP_USER_AGENT'] ?? null;
-            $detailsJson = !empty($details) ? json_encode($details, JSON_UNESCAPED_UNICODE) : null;
+            if ($action === 'view_product' && isset($details['product_id'])) {
+                $sessionMarker = session_id() !== '' ? hash('sha256', session_id()) : '';
+                if ($sessionMarker !== '') {
+                    $detailsJson = json_encode(['product_id' => (string)$details['product_id'], '_session' => $sessionMarker], JSON_UNESCAPED_UNICODE);
+                    $recent = $pdo->prepare("SELECT id FROM user_logs WHERE user_id <=> :user_id AND action = 'view_product' AND details = :details AND created_at >= DATE_SUB(NOW(), INTERVAL 30 SECOND) LIMIT 1");
+                    $recent->execute([':user_id' => $userId, ':details' => $detailsJson]);
+                    if ($recent->fetchColumn()) return;
+                } else {
+                    $detailsJson = json_encode($details, JSON_UNESCAPED_UNICODE);
+                }
+            } else {
+                $detailsJson = !empty($details) ? json_encode($details, JSON_UNESCAPED_UNICODE) : null;
+            }
 
             $stmt = $pdo->prepare("
                 INSERT INTO user_logs (user_id, action, description, details, ip_address, user_agent)
@@ -436,7 +498,7 @@ function getFlashMessages() {
 function displayFlashMessages() {
     $messages = getFlashMessages();
     if (empty($messages)) return '';
-    
+
     $html = '';
     foreach ($messages as $message) {
         $alertClass = $message['type'] === 'error' ? 'alert-danger' : 'alert-' . $message['type'];
@@ -445,7 +507,6 @@ function displayFlashMessages() {
         $html .= '<button type="button" class="btn-close" data-bs-dismiss="alert"></button>';
         $html .= '</div>';
     }
-    
+
     return $html;
 }
-?>

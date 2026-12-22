@@ -1,0 +1,79 @@
+body.green-shop {
+  min-height: 100vh;
+  background: #faf8f2;
+  color: #173c30;
+}
+
+.lookup-card {
+  box-sizing: border-box;
+  width: min(100% - 32px, 48rem);
+  margin: clamp(1.5rem, 5vw, 4.5rem) auto;
+  padding: clamp(1.5rem, 5vw, 3.5rem);
+  background: #fff;
+  border: 1px solid #e4e7df;
+}
+
+.lookup-eyebrow {
+  margin: 0 0 .8rem;
+  color: #5c6e60;
+  font-family: 'Roboto Condensed', sans-serif;
+  font-size: .8rem;
+  font-weight: 700;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+
+.lookup-card h1,
+.lookup-card h2 {
+  color: #173c30;
+  font-family: 'Playfair Display', Georgia, serif;
+}
+
+.lookup-card h1 {
+  margin: 0 0 .7rem;
+  font-size: clamp(2rem, 5vw, 3.1rem);
+  line-height: 1.08;
+}
+
+.lookup-card p { line-height: 1.65; }
+.lookup-form { display: grid; gap: 1.25rem; margin-top: 2rem; }
+.lookup-field { display: grid; gap: .45rem; min-width: 0; }
+.lookup-field label { color: #26382c; font-weight: 650; }
+.lookup-field small { color: #5b665d; line-height: 1.45; }
+.lookup-field input {
+  box-sizing: border-box;
+  width: 100%;
+  min-height: 50px;
+  padding: .75rem .85rem;
+  border: 1px solid #7b8b7e;
+  border-radius: 2px;
+  background: #fff;
+  color: #17241c;
+  font: inherit;
+}
+.lookup-field input:focus-visible,
+.lookup-form button:focus-visible,
+.lookup-card a:focus-visible { outline: 3px solid #527c57; outline-offset: 3px; }
+.lookup-form button {
+  min-height: 52px;
+  padding: .75rem 1.1rem;
+  border: 0;
+  border-radius: 2px;
+  background: #173c30;
+  color: #fff;
+  font: inherit;
+  font-weight: 700;
+  cursor: pointer;
+}
+.lookup-form button:hover { background: #24513e; }
+.lookup-alert { margin-top: 1.5rem; padding: 1rem 1.1rem; border-left: 3px solid #315d40; background: #f1f5ef; color: #173c30; }
+.lookup-alert h2 { margin: 0 0 .5rem; font-size: 1.4rem; }
+.lookup-alert p:last-child { margin-bottom: 0; }
+.lookup-error { border-color: #9b3e32; background: #fff2ef; color: #702b24; }
+.lookup-home { margin-top: 1.5rem; }
+.lookup-card a { color: #24513e; text-underline-offset: .2em; }
+
+@media (min-width: 700px) {
+  .lookup-form { grid-template-columns: 1fr 1fr; gap: 1.25rem 1rem; }
+  .lookup-form button { grid-column: 1 / -1; justify-self: start; min-width: 13rem; }
+}

@@ -25,7 +25,6 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
     <!-- Header Component CSS -->
     <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/components/header.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/header-mobile-fix.css'), ENT_QUOTES, 'UTF-8'); ?>">
-    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/notifications.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/footer.css'), ENT_QUOTES, 'UTF-8'); ?>">
 
     <nav class="navbar navbar-expand-lg navbar-light bg-white shadow-sm fixed-top d-none d-lg-block" id="mainHeader"
@@ -42,13 +41,13 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
         <div class="container-fluid px-2 px-sm-3 px-lg-4" style="padding-top: 4px; padding-bottom: 4px;">
             <!-- Logo -->
             <a class="navbar-brand d-flex align-items-center me-auto me-lg-4 text-decoration-none"
-                href="<?php echo BASE_URL; ?>public/index.php?page=home" style="transition: none; opacity: 1; padding: 0;">
-                <i class="fas fa-recycle text-primary me-2" style="font-size: clamp(20px, 5vw, 26px);"></i>
+                href="<?php echo BASE_URL; ?>" style="transition: none; opacity: 1; padding: 0;">
+                <i aria-hidden="true" class="fas fa-recycle text-primary me-2" style="font-size: clamp(20px, 5vw, 26px);"></i>
                 <h1 class="mb-0 fw-bold text-gradient d-none d-sm-inline"
-                    style="font-size: clamp(18px, 4vw, 24px); color: #2563eb; line-height: 1.2;">HIHand Shop</h1>
+                    style="font-size: clamp(18px, 4vw, 24px); color: #2563eb; line-height: 1.2;">WebMuaBan</h1>
                 <h1 class="mb-0 fw-bold text-gradient d-sm-none"
                     style="font-size: clamp(14px, 3vw, 18px); color: #2563eb; line-height: 1.2;">
-                    HIHand</h1>
+                    WebMuaBan</h1>
             </a>
 
             <!-- Main Content -->
@@ -60,7 +59,7 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
                         <button class="btn d-flex align-items-center categories-btn" type="button" data-bs-toggle="dropdown"
                             aria-expanded="false"
                             style="height: 44px; padding: 0 16px; border-radius: 22px; border: none; background: white; color: #4f46e5; font-weight: 600; font-size: 14px; transition: all 0.3s ease; white-space: nowrap; box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);">
-                            <i class="fas fa-list" style="font-size: 14px; margin-right: 8px;"></i>
+                            <i aria-hidden="true" class="fas fa-list" style="font-size: 14px; margin-right: 8px;"></i>
                             <span>Danh mục</span>
                         </button>
                         <ul class="dropdown-menu categories-dropdown-menu"
@@ -69,10 +68,10 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
                             <!-- All Categories Header -->
                             <li
                                 style="padding: 12px 16px; border-bottom: 1px solid #f0f0f0; background: white; border-radius: 12px 12px 0 0;">
-                                <a href="<?php echo BASE_URL; ?>public/index.php?page=products"
+                                <a href="<?php echo BASE_URL; ?>products"
                                     style="display: flex; align-items: center; justify-content: space-between; text-decoration: none; color: #1f2937; font-weight: 600; font-size: 14px;">
                                     <span>Tất cả danh mục</span>
-                                    <i class="fas fa-check" style="color: #fbbf24; font-size: 16px;"></i>
+                                    <i aria-hidden="true" class="fas fa-check" style="color: #fbbf24; font-size: 16px;"></i>
                                 </a>
                             </li>
 
@@ -100,22 +99,22 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
                                         $isActive = ($current_slug === $category['slug']) ? 'background: #f3f4f6; color: #4f46e5; border-left: 3px solid #4f46e5;' : 'border-left: 3px solid transparent;';
                                         ?>
                                         <li>
-                                            <a href="<?php echo BASE_URL; ?>app/View/product/category.php?slug=<?php echo htmlspecialchars($category['slug'] ?? ''); ?>"
+                                            <a href="<?php echo BASE_URL; ?>category?slug=<?php echo htmlspecialchars($category['slug'] ?? ''); ?>"
                                                 class="category-dropdown-item"
                                                 style="display: flex; align-items: center; justify-content: space-between; padding: 12px 16px; font-size: 14px; color: #4b5563; font-weight: 500; text-decoration: none; cursor: pointer; <?php echo $isActive; ?> transition: all 0.2s ease;">
                                                 <div style="display: flex; align-items: center; gap: 12px;">
-                                                    <i class="<?php echo $icon; ?>"
+                                                    <i aria-hidden="true" class="<?php echo $icon; ?>"
                                                         style="width: 20px; text-align: center; opacity: 0.8;"></i>
                                                     <span><?php echo htmlspecialchars($category['name'] ?? 'Unnamed'); ?></span>
                                                 </div>
-                                                <i class="fas fa-chevron-right" style="font-size: 10px; opacity: 0.3;"></i>
+                                                <i aria-hidden="true" class="fas fa-chevron-right" style="font-size: 10px; opacity: 0.3;"></i>
                                             </a>
                                         </li>
                                     <?php endforeach; ?>
                                 </div>
                             <?php else: ?>
                                 <li style="padding: 18px 16px; text-align: center; color: #9ca3af; font-size: 13px;">
-                                    <i class="fas fa-inbox me-2"></i>Chưa có danh mục
+                                    <i aria-hidden="true" class="fas fa-inbox me-2"></i>Chưa có danh mục
                                 </li>
                             <?php endif; ?>
                         </ul>
@@ -125,13 +124,14 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
                 <!-- Search Form - Modern Rounded Style -->
                 <div class="desktop-search-section">
                     <form id="search-form2" class="desktop-search-form" method="GET"
-                        action="<?php echo BASE_URL; ?>app/View/extra/search_advanced.php"
+                        action="<?php echo BASE_URL; ?>search"
                         onsubmit="return validateSearchForm(event);">
+                        <label class="visually-hidden" for="search-input-desktop">Tìm kiếm sản phẩm</label>
                         <input type="text" id="search-input-desktop" name="q" placeholder="Bạn tìm gì hôm nay?"
                             class="desktop-search-input"
                             value="<?php echo isset($_GET['q']) ? htmlspecialchars($_GET['q']) : ''; ?>" autocomplete="off">
                         <button type="submit" class="desktop-search-btn" aria-label="Tìm kiếm">
-                            <i class="fas fa-search"></i>
+                            <i aria-hidden="true" class="fas fa-search"></i>
                         </button>
                     </form>
 
@@ -168,25 +168,15 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
             <div class="d-flex align-items-center gap-2">
                 <?php if (isset($_SESSION['user_id'])): ?>
                     <!-- Notifications -->
-                    <a href="<?php echo BASE_URL; ?>app/View/extra/notifications.php"
-                        class="btn btn-link text-dark p-1 position-relative notifications-bell" title="Thông báo" aria-label="Thông báo">
-                        <i class="fas fa-bell" style="font-size: 20px;"></i>
-                        <?php if ($unread_notifications > 0): ?>
-                            <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger"
-                                style="font-size: 12px; padding: 0.2em 0.4em;">
-                                <?php echo min($unread_notifications, 99); ?>
-                                <?php echo $unread_notifications > 99 ? '+' : ''; ?>
-                            </span>
-                        <?php endif; ?>
-                    </a>
+
 
 
 
                     <!-- Cart -->
-                    <a href="<?php echo BASE_URL; ?>app/View/cart/index.php"
+                    <a href="<?php echo BASE_URL; ?>cart"
                         class="btn btn-link text-dark p-1 position-relative" title="Giỏ hàng" aria-label="Giỏ hàng">
-                        <i class="fas fa-shopping-cart" style="font-size: 20px;"></i>
-                        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count"
+                        <i aria-hidden="true" class="fas fa-shopping-cart" style="font-size: 20px;"></i>
+                        <span role="status" aria-live="polite" aria-atomic="true" class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger cart-count"
                             style="font-size: 12px; padding: 0.2em 0.4em; display: <?php echo $cart_count > 0 ? 'flex' : 'none'; ?>;">
                             <?php echo $cart_count > 9 ? '9+' : (int) $cart_count; ?>
                         </span>
@@ -198,7 +188,7 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
                             class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center justify-content-center"
                             type="button" data-bs-toggle="dropdown" aria-expanded="false"
                             style="height: 42px; font-size: 16px; border-radius: 8px; border: none;">
-                            <i class="fas fa-user-circle me-2" style="font-size: 18px;"></i>
+                            <i aria-hidden="true" class="fas fa-user-circle me-2" style="font-size: 18px;"></i>
                             <span>Tài khoản</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end account-dropdown-menu">
@@ -210,40 +200,24 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
                             </li>
                             <?php
                             if ($_SESSION['user_role'] == 'admin') {
-                                echo '<li><a class="dropdown-item" href="' . BASE_URL . 'app/View/admin/QuanLyTaiKhoanView.php"><i class="fas fa-solid fa-medal me-2"></i>Quản lý tài khoản</a></li>';
-                                echo '<li><a class="dropdown-item" href="' . BASE_URL . 'app/View/admin/DanhSachBoxChatView.php"><i class="fas fa-solid fa-envelope me-2"></i>Xem tin nhắn từ người dùng</a></li>';
-                                echo '<li><a class="dropdown-item" href="' . BASE_URL . 'app/View/admin/products.php"><i class="fas fa-solid fa-check me-2"></i>Duyệt sản phẩm</a></li>';
-                                echo '<li><a class="dropdown-item" href="' . BASE_URL . 'app/View/admin/manage_products.php"><i class="fas fa-cogs me-2"></i>Quản lý sản phẩm</a></li>';
+                                echo '<li><a class="dropdown-item" href="' . BASE_URL . 'admin/stock"><i aria-hidden="true" class="fas fa-cogs me-2"></i>Quản lý sản phẩm</a></li>';
                             }
                             ?>
-                            <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>app/View/product/Product.php"><i
-                                        class="fas fa-box me-2"></i>Tin đăng của tôi</a></li>
-                            <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>app/View/order/order_history.php"><i
-                                        class="fas fa-history me-2"></i>Lịch sử mua hàng</a></li>
-                            <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>app/View/user/vouchers.php"><i
-                                        class="fas fa-ticket-alt me-2"></i>Kho Voucher</a></li>
-                            <li><a class="dropdown-item" href="<?php echo BASE_URL; ?>app/View/user/ProfileUserView.php"><i
-                                        class="fas fa-user me-2"></i>Thông tin cá nhân</a></li>
+
+
+
                             <li>
                                 <hr class="dropdown-divider">
                             </li>
                             <li>
                                 <form method="POST" action="<?php echo BASE_URL; ?>logout" class="m-0">
                                     <input type="hidden" name="csrf_token" value="<?php echo htmlspecialchars(generateCSRF(), ENT_QUOTES, 'UTF-8'); ?>">
-                                    <button type="submit" class="dropdown-item"><i class="fas fa-sign-out-alt me-2"></i>Đăng xuất</button>
+                                    <button type="submit" class="dropdown-item"><i aria-hidden="true" class="fas fa-sign-out-alt me-2"></i>Đăng xuất</button>
                                 </form>
                             </li>
                         </ul>
                     </div>
 
-                    <!-- Post Ad Button -->
-                    <a href="<?php echo BASE_URL; ?>app/View/product/sell.php"
-                        class="btn btn-warning d-flex align-items-center justify-content-center fw-bold"
-                        title="Đăng tin bán hàng"
-                        style="height: 44px; min-width: 140px; padding: 0 20px; font-size: 15px; line-height: 1; gap: 8px; border-radius: 22px; border: none; transition: all 0.3s ease;">
-                        <i class="fas fa-plus-circle" style="font-size: 18px;"></i>
-                        <span style="line-height: 1; font-weight: 700;">ĐĂNG TIN</span>
-                    </a>
                 <?php else: ?>
                     <!-- Guest user dropdown -->
                     <div class="dropdown">
@@ -251,22 +225,17 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
                             class="btn btn-outline-secondary dropdown-toggle d-flex align-items-center justify-content-center"
                             type="button" data-bs-toggle="dropdown" aria-expanded="false"
                             style="height: 44px; font-size: 15px; border-radius: 22px; border: 1px solid #e5e7eb; padding: 0 16px; background: white; color: #374151; font-weight: 600;">
-                            <i class="fas fa-user-circle me-2" style="font-size: 20px;"></i>
+                            <i aria-hidden="true" class="fas fa-user-circle me-2" style="font-size: 20px;"></i>
                             <span>Tài khoản</span>
                         </button>
                         <ul class="dropdown-menu dropdown-menu-end guest-dropdown-menu">
                             <li>
-                                <a href="<?php echo BASE_URL; ?>public/index.php?page=login" class="btn btn-primary mb-2">Đăng
-                                    nhập</a>
-                            </li>
-                            <li>
-                                <a href="<?php echo BASE_URL; ?>public/index.php?page=register"
-                                    class="btn btn-outline-primary">Đăng kỷ tài khoản</a>
+                                <a href="<?php echo BASE_URL; ?>order-lookup" class="btn btn-primary mb-2">Tra cứu đơn hàng</a>
                             </li>
                             <li>
                                 <hr class="dropdown-divider">
                             </li>
-                            <li><a class="dropdown-item" href="#"><i class="fas fa-question-circle me-2"></i>Trợ giúp</a></li>
+                            <li><a class="dropdown-item" href="#"><i aria-hidden="true" class="fas fa-question-circle me-2"></i>Trợ giúp</a></li>
                         </ul>
                     </div>
                 <?php endif; ?>
@@ -293,10 +262,7 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
         });
     </script>
 
-    <!-- Notifications Popup JS -->
-    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/notifications.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script src="<?php echo htmlspecialchars(assetUrl('assets/js/search-autocomplete.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
-    <script src="<?php echo htmlspecialchars(assetUrl('assets/js/cart-count-realtime.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script src="<?php echo htmlspecialchars(assetUrl('assets/js/search-placeholder-animation.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
 
     <!-- Global userId variable for chat system -->
@@ -309,4 +275,3 @@ function renderHeaderFull($pdo, $categories = [], $cart_count = 0, $unread_notif
 
     <?php
 }
-

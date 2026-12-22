@@ -7,7 +7,7 @@
 require_once __DIR__ . '/../../../config/config.php';
 global $pdo;
 
-require_once __DIR__ . '/../../Components/header/Header.php';
+require_once __DIR__ . '/../../Components/header/GreenHeader.php';
 require_once __DIR__ . '/../../Components/footer/Footer.php';
 
 // If this page is accessed directly (not through controller), fetch products
@@ -110,8 +110,8 @@ if (!isset($products)) {
     <meta charset="UTF-8">
     <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Sản phẩm - Web Mua Bán Đồ Cũ</title>
-    <meta name="description" content="Khám phá danh sách sản phẩm đồ cũ chất lượng, đa dạng danh mục với mức giá hợp lý tại Web Mua Bán Đồ Cũ.">
+    <title>Sản phẩm - WebMuaBan</title>
+    <meta name="description" content="Khám phá đồ gia dụng và vật dụng sống xanh được tuyển chọn tại WebMuaBan.">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
@@ -123,6 +123,7 @@ if (!isset($products)) {
     <!-- Mobile Responsive CSS for Product Pages (Loaded last) -->
     <link rel="stylesheet"
         href="<?php echo htmlspecialchars(assetUrl('assets/css/mobile-product-pages.css'), ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/green-shop.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <style>
         .product-badge {
             position: absolute;
@@ -154,10 +155,18 @@ if (!isset($products)) {
     </style>
 </head>
 
-<body class="bg-[#f0f2f5] font-sans text-gray-800">
-    <?php renderHeader($pdo); ?>
+<body class="green-shop">
+    <?php renderGreenHeader(); ?>
 
     <main id="main-content" class="container py-4" style="max-width: 1280px;">
+        <?php if ($category): ?>
+            <?php
+            $stmt = $pdo->prepare("SELECT name FROM categories WHERE id = ?");
+            $stmt->execute([$category]);
+            $category_name = $stmt->fetchColumn() ?: '';
+            ?>
+        <?php endif; ?>
+
         <!-- Breadcrumbs -->
         <nav aria-label="breadcrumb" class="mb-4">
             <ol class="d-flex flex-wrap list-unstyled p-0 small text-secondary align-items-center gap-1">
@@ -179,32 +188,21 @@ if (!isset($products)) {
             </ol>
         </nav>
 
-        <?php if ($category): ?>
-            <?php
-            // Lấy tên danh mục
-            $stmt = $pdo->prepare("SELECT name FROM categories WHERE id = ?");
-            $stmt->execute([$category]);
-            $category_name = $stmt->fetchColumn();
-            ?>
-        <?php endif; ?>
-
-
-
         <div class="section-header"
             style="margin-top: 20px; border-bottom: 2px solid #f0f0f0; padding-bottom: 15px; margin-bottom: 30px;">
             <div class="text-left">
                 <h1 class="section-title">
                     <?php if ($category): ?>
-                        Danh sách sản phẩm trong ngành
+                        <?php echo htmlspecialchars($category_name ?: 'Sản phẩm', ENT_QUOTES, 'UTF-8'); ?>
                     <?php else: ?>
-                        Tất cả danh mục sản phẩm
+                        Sản phẩm có chọn lọc
                     <?php endif; ?>
                 </h1>
                 <?php if ($search): ?>
                     <p class="text-gray-600 mt-2">Kết quả tìm kiếm cho:
                         "<strong><?php echo htmlspecialchars($search); ?></strong>"</p>
                 <?php endif; ?>
-                <p class="text-gray-500 mt-1">Tìm thấy <span
+                <p class="green-results-count mt-1">Tìm thấy <span
                         class="font-semibold text-blue-600"><?php echo $total_products; ?></span> sản phẩm</p>
             </div>
         </div>
@@ -218,12 +216,13 @@ if (!isset($products)) {
         <?php else: ?>
             <div class="products-grid mb-4">
                 <?php foreach ($products as $product): ?>
-                    <div class="product-card" style="cursor: pointer;"
-                        onclick="window.location.href='<?php echo BASE_URL; ?>product?id=<?php echo (int) $product['id']; ?>'">
+                    <article class="product-card">
                         <div class="product-image">
                             <?php if ($product['image_path']): ?>
+                                <a class="product-card__image-link" href="<?php echo BASE_URL; ?>product?id=<?php echo (int) $product['id']; ?>">
                                 <img src="<?php echo BASE_URL . 'public/' . htmlspecialchars($product['image_path']); ?>"
                                     alt="<?php echo htmlspecialchars($product['title']); ?>">
+                                </a>
                             <?php else: ?>
                                 <div class="no-image">
                                     <i class="fas fa-image"></i>
@@ -241,54 +240,26 @@ if (!isset($products)) {
                             <?php endif; ?>
                         </div>
 
-                        <div class="product-content">
-                            <div class="product-specs">
-                                <?php if (!empty($product['category_name'])): ?>
-                                    <span class="spec-tag"><?php echo htmlspecialchars($product['category_name']); ?></span>
-                                <?php endif; ?>
-                                <span class="spec-tag"><?php echo getConditionText($product['condition_status']); ?></span>
-                            </div>
-
-                            <h2 class="product-title"><?php echo htmlspecialchars($product['title']); ?></h2>
+                        <div class="product-content"><h2 class="product-title"><a href="<?php echo BASE_URL; ?>product?id=<?php echo (int) $product['id']; ?>"><?php echo htmlspecialchars($product['title']); ?></a></h2>
 
                             <div class="product-price-section">
-                                <span class="current-price"><?php echo formatPrice($product['price']); ?></span>
+                                <span class="current-price"><?php echo number_format((float) $product['price'], 0, ',', '.') . ' ₫'; ?></span>
                                 <?php if (isset($product['original_price']) && $product['original_price'] > $product['price']): ?>
-                                    <span class="original-price"><?php echo formatPrice($product['original_price']); ?></span>
+                                    <span class="original-price"><?php echo number_format((float) $product['original_price'], 0, ',', '.') . ' ₫'; ?></span>
                                     <span
                                         class="discount-percent">-<?php echo round((1 - $product['price'] / $product['original_price']) * 100); ?>%</span>
                                 <?php endif; ?>
-                            </div>
-
-                            <div class="product-meta"
-                                style="display: flex; justify-content: space-between; font-size: 11px; color: #4b5563; margin-bottom: 8px;">
-                                <span class="location"><i
-                                        class="fas fa-location-dot me-1"></i><?php echo htmlspecialchars($product['location'] ?? 'Toàn quốc'); ?></span>
-                                <span class="time"><i
-                                        class="far fa-clock me-1"></i><?php echo isset($product['created_at']) ? date('d/m/Y', strtotime($product['created_at'])) : 'Vừa xong'; ?></span>
-                            </div>
-
-                            <div class="product-footer">
-                                <div class="product-rating">
-                                    <span class="stars">
-                                        <i class="fas fa-star"></i>
-                                        <?php echo isset($product['rating']) && $product['rating'] > 0 ? number_format($product['rating'], 1) : '5.0'; ?>
-                                    </span>
-                                    <span class="separator">•</span>
-                                    <span class="sales">Đã bán
-                                        <?php echo isset($product['sales_count']) && $product['sales_count'] > 0 ? number_format($product['sales_count']) : rand(0, 50); ?></span>
-                                </div>
-
+                            </div><div class="product-footer">
                                 <?php if ($product['stock_quantity'] > 0): ?>
                                     <button type="button" class="btn-add-cart-footer"
-                                        onclick="event.stopPropagation(); addToCartFromList(event, <?php echo (int) $product['id']; ?>)"
+                                        onclick="addToCartFromList(event, <?php echo (int) $product['id']; ?>)"
                                         title="Thêm vào giỏ" aria-label="Thêm vào giỏ hàng">
                                         <i class="fas fa-cart-plus"></i>
                                     </button>
                                 <?php endif; ?>
                             </div>
                         </div>
-                    </div>
+                    </article>
                 <?php endforeach; ?>
             </div>
         <?php endif; ?>
@@ -394,7 +365,7 @@ if (!isset($products)) {
 
             try {
                 const csrfToken = document.querySelector('meta[name="csrf-token"]')?.content || '';
-                const response = await fetch('<?php echo BASE_URL; ?>app/Controllers/cart/CartController.php', {
+                const response = await fetch('<?php echo BASE_URL; ?>api/cart', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/x-www-form-urlencoded',
@@ -408,6 +379,7 @@ if (!isset($products)) {
 
                 if (data.success) {
                     showToast('success', 'Thành công!', 'Đã thêm sản phẩm vào giỏ hàng');
+                    document.dispatchEvent(new CustomEvent('cart:item-added'));
 
                     // Update cart count in header
                     const cartCountElements = document.querySelectorAll('.cart-count');
@@ -435,6 +407,17 @@ if (!isset($products)) {
                 }
             }
         }
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/gsap.min.js" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.5/dist/ScrollTrigger.min.js" defer></script>
+    <script>
+      window.addEventListener("DOMContentLoaded", () => {
+        const cards = [...document.querySelectorAll(".products-grid .product-card")];
+        if (!cards.length || !window.gsap || !window.ScrollTrigger || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+        gsap.registerPlugin(ScrollTrigger);
+
+        ScrollTrigger.batch(cards, { start: "top 92%", once: true, onEnter: batch => gsap.fromTo(batch, { opacity: .72, y: 16 }, { opacity: 1, y: 0, duration: .42, stagger: .07, ease: "power2.out", overwrite: true }) });
+      });
     </script>
 </body>
 

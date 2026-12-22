@@ -1,0 +1,4 @@
+<?php
+$catalogUrl = (defined('BASE_URL') ? BASE_URL : '/') . 'products';
+?>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Không tìm thấy trang | WebMuaBan</title><link rel="stylesheet" href="<?= htmlspecialchars((defined('BASE_URL') ? BASE_URL : '/') . 'public/assets/css/storefront-type.css', ENT_QUOTES, 'UTF-8') ?>"><link rel="stylesheet" href="<?= htmlspecialchars((defined('BASE_URL') ? BASE_URL : '/') . 'public/assets/css/green-content.css', ENT_QUOTES, 'UTF-8') ?>"></head><body class="green-home"><main class="gc-wrap"><section class="gc-empty gc-not-found"><p class="gc-eyebrow">404 · KHÔNG TÌM THẤY</p><h1>Trang này không còn ở đây.</h1><p>Liên kết có thể đã thay đổi. Bạn có thể tiếp tục khám phá các sản phẩm đang có.</p><a class="gc-not-found__link" href="<?= htmlspecialchars($catalogUrl, ENT_QUOTES, 'UTF-8') ?>">Khám phá sản phẩm</a></section></main></body></html>

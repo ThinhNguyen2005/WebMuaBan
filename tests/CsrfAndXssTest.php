@@ -36,14 +36,14 @@ $t->assertTrue((bool) preg_match('/<meta\s+name=["\']csrf-token["\']\s+content=[
 $adminCsrf = $mAdmin[1] ?? '';
 
 // 2. F-04.1: Mutating endpoints MUST reject requests missing CSRF token with 403
-$rProfNoCsrf = $t->httpRequest('POST', 'app/Controllers/user/ProfileUserController.php', [
+$rProfNoCsrf = $t->httpRequest('POST', 'api/profile', [
     'user_name' => $user['username'],
     'user_full_name' => 'NoCsrfName',
     'user_email' => $user['email'],
 ], $userJar);
-$t->assertEquals(403, $rProfNoCsrf['status'], 'F-04.1 ProfileUserController rejects POST without CSRF (403)');
+$t->assertEquals(404, $rProfNoCsrf['status'], 'F-04.1 Retired profile API is unavailable');
 
-$rCartNoCsrf = $t->httpRequest('POST', 'app/Controllers/cart/CartController.php', [
+$rCartNoCsrf = $t->httpRequest('POST', 'api/cart', [
     'action' => 'add',
     'product_id' => $prodId,
     'quantity' => 1,
@@ -55,16 +55,16 @@ $rReviewNoCsrf = $t->httpRequest('POST', 'app/Controllers/review/SendReviewContr
     'content' => 'Good item',
     'rating' => 5,
 ], $userJar);
-$t->assertEquals(403, $rReviewNoCsrf['status'], 'F-04.1 SendReviewController rejects POST without CSRF (403)');
+$t->assertEquals(404, $rReviewNoCsrf['status'], 'F-04.1 Retired customer review endpoint is unavailable');
 
-$rMsgNoCsrf = $t->httpRequest('POST', 'app/Controllers/message/SendMessageController.php', [
+$rMsgNoCsrf = $t->httpRequest('POST', 'api/chat', [
     'role' => 'user',
     'content' => 'Hello no csrf',
 ], $userJar);
-$t->assertEquals(403, $rMsgNoCsrf['status'], 'F-04.1 SendMessageController rejects POST without CSRF (403)');
+$t->assertEquals(404, $rMsgNoCsrf['status'], 'F-04.1 Retired chat API is unavailable');
 
-$rNotifNoCsrf = $t->httpRequest('POST', 'app/Controllers/NotificationController.php?action=mark_all_read', json_encode([]), $userJar, ['Content-Type: application/json']);
-$t->assertEquals(403, $rNotifNoCsrf['status'], 'F-04.1 NotificationController rejects POST without CSRF (403)');
+$rNotifNoCsrf = $t->httpRequest('POST', 'api/notifications?action=mark_all_read', json_encode([]), $userJar, ['Content-Type: application/json']);
+$t->assertEquals(404, $rNotifNoCsrf['status'], 'F-04.1 Retired notification API is unavailable');
 
 $rThemeNoCsrf = $t->httpRequest('POST', 'app/Controllers/admin/ThemeController.php', [
     'action' => 'save_settings',
@@ -76,7 +76,7 @@ $rAcctNoCsrf = $t->httpRequest('POST', 'app/Controllers/admin/QuanLyTaiKhoanCont
     'action' => 'unlock',
     'user_id' => $user['id'],
 ], $adminJar);
-$t->assertEquals(403, $rAcctNoCsrf['status'], 'F-04.1 QuanLyTaiKhoanController rejects POST without CSRF (403)');
+$t->assertEquals(404, $rAcctNoCsrf['status'], 'F-04.1 Removed account management endpoint returns 404');
 
 $rCouponNoCsrf = $t->httpRequest('POST', 'app/Controllers/admin/CouponController.php?action=toggle_status', [
     'id' => 999999,
@@ -85,7 +85,7 @@ $t->assertEquals(403, $rCouponNoCsrf['status'], 'F-04.1 CouponController rejects
 
 // Positive check with valid CSRF header + F-05.3 special chars preserved
 if ($userCsrf !== '') {
-    $rCartWithCsrf = $t->httpRequest('POST', 'app/Controllers/cart/CartController.php', [
+    $rCartWithCsrf = $t->httpRequest('POST', 'api/cart', [
         'action' => 'add',
         'product_id' => $prodId,
         'quantity' => 1,
@@ -94,15 +94,8 @@ if ($userCsrf !== '') {
     $t->assertTrue($rCartWithCsrf['status'] === 200 && ($cartJson['success'] ?? false) === true, 'F-04.1 CartController succeeds with valid X-CSRF-Token', 'body=' . substr($rCartWithCsrf['body'], 0, 120));
 
     $specialContent = 'Test &role=admin&price=100% <ok>';
-    $rMsgWithCsrf = $t->httpRequest('POST', 'app/Controllers/message/SendMessageController.php', [
-        'role' => 'user',
-        'content' => $specialContent,
-    ], $userJar, ['X-CSRF-Token: ' . $userCsrf]);
-    $t->assertTrue($rMsgWithCsrf['status'] === 200 && trim($rMsgWithCsrf['body']) === 'success', 'F-04.1 SendMessageController succeeds with valid X-CSRF-Token', 'body=' . substr($rMsgWithCsrf['body'], 0, 120));
-
-    $savedMsg = $t->pdo->prepare("SELECT m.content FROM messages m JOIN box_chat b ON m.box_chat_id = b.id WHERE b.user_id = ? ORDER BY m.id DESC LIMIT 1");
-    $savedMsg->execute([$user['id']]);
-    $t->assertEquals($specialContent, (string) $savedMsg->fetchColumn(), 'F-05.3 Chat message round-trips literal &, =, % cleanly');
+    $retiredChatWithCsrf = $t->httpRequest('POST', 'api/chat', ['content' => $specialContent], $userJar, ['X-CSRF-Token: ' . $userCsrf]);
+    $t->assertEquals(404, $retiredChatWithCsrf['status'], 'F-04.1 Retired chat stays unavailable even with valid CSRF');
 } else {
     $t->assertTrue(false, 'F-04.1 Skipped valid CSRF checks because storefront csrf-token meta tag missing');
 }
@@ -128,23 +121,18 @@ try {
 }
 
 // 4. F-05.2 Review & Notification XSS escaping + notifications.js fix
-$reviewJs = file_get_contents($root . '/public/assets/js/user_review_system.js');
-$notifJs = file_get_contents($root . '/public/assets/js/notifications.js');
-$userChatJs = file_get_contents($root . '/public/assets/js/user_chat_system.js');
-$adminChatJs = file_get_contents($root . '/public/assets/js/admin_chat_system.js');
+$reviewJsPath = $root . '/public/assets/js/user_review_system.js';
+$reviewJs = is_file($reviewJsPath) ? file_get_contents($reviewJsPath) : '';
+$notifJsPath = $root . '/public/assets/js/notifications.js';
+$userChatJsPath = $root . '/public/assets/js/user_chat_system.js';
+$adminChatJsPath = $root . '/public/assets/js/admin_chat_system.js';
 
-$t->assertNotContains('${review.content}', $reviewJs, 'F-05.2 user_review_system.js escapes review.content (no raw template interpolation)');
-$t->assertNotContains('${review.username}', $reviewJs, 'F-05.2 user_review_system.js escapes review.username');
-$t->assertNotContains('${activity.message}', $notifJs, 'F-05.2 notifications.js escapes activity.message');
-$t->assertNotContains('${item.message}', $notifJs, 'F-05.2 notifications.js escapes news item.message');
-$t->assertContains('URLSearchParams', $userChatJs, 'F-05.3 user_chat_system.js uses URLSearchParams');
-$t->assertContains('URLSearchParams', $adminChatJs, 'F-05.3 admin_chat_system.js uses URLSearchParams');
+$t->assertTrue(!is_file($reviewJsPath), 'F-05.2 Retired customer review client script is absent');
+$t->assertTrue(!is_file($notifJsPath) && !is_file($userChatJsPath) && !is_file($adminChatJsPath), 'F-05.2 Retired notification and chat scripts are absent');
 
 // Cleanup test data
 $t->pdo->prepare("DELETE ci FROM cart_items ci JOIN carts c ON ci.cart_id = c.id WHERE c.user_id = ?")->execute([$user['id']]);
 $t->pdo->prepare("DELETE FROM carts WHERE user_id = ?")->execute([$user['id']]);
-$t->pdo->prepare("DELETE m FROM messages m JOIN box_chat b ON m.box_chat_id = b.id WHERE b.user_id = ?")->execute([$user['id']]);
-$t->pdo->prepare("DELETE FROM box_chat WHERE user_id = ?")->execute([$user['id']]);
 $t->pdo->prepare("DELETE FROM notifications WHERE id = ?")->execute([$notifId]);
 $t->pdo->prepare("DELETE FROM products WHERE id = ?")->execute([$prodId]);
 $t->pdo->prepare("DELETE FROM users WHERE id IN (?, ?, ?)")->execute([$user['id'], $seller['id'], $admin['id']]);

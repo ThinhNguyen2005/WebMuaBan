@@ -44,6 +44,49 @@ class CartModel
         return (int) $cart['id'];
     }
 
+    public function getOrCreateGuestCartId(string $token): int
+    {
+        $stmt = $this->pdo->prepare('SELECT id FROM carts WHERE guest_token = ?');
+        $stmt->execute([$token]);
+        $id = $stmt->fetchColumn();
+        if ($id) return (int) $id;
+        $stmt = $this->pdo->prepare('INSERT INTO carts (user_id, guest_token) VALUES (NULL, ?)');
+        $stmt->execute([$token]);
+        return (int) $this->pdo->lastInsertId();
+    }
+
+    public function getGuestItems(string $token, array $productIds = []): array
+    {
+        $filter = '';
+        $params = [$token];
+        if ($productIds) {
+            $filter = ' AND ci.product_id IN (' . implode(',', array_fill(0, count($productIds), '?')) . ')';
+            $params = array_merge($params, array_map('intval', $productIds));
+        }
+        $stmt = $this->pdo->prepare("SELECT ci.product_id,ci.quantity,ci.added_price,p.title AS product_title,p.price AS current_price,p.stock_quantity,p.status AS product_status,pi.image_path,(ci.quantity * p.price) AS subtotal,u.username AS seller_name FROM carts c JOIN cart_items ci ON ci.cart_id=c.id JOIN products p ON p.id=ci.product_id JOIN users u ON p.user_id=u.id LEFT JOIN product_images pi ON p.id=pi.product_id AND pi.is_primary=1 WHERE c.guest_token=?$filter AND (ci.status IS NULL OR ci.status='active') AND (ci.is_hidden IS NULL OR ci.is_hidden=0) ORDER BY ci.added_at DESC");
+        $stmt->execute($params);
+        return $stmt->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function mutateGuestCart(string $token, int $productId, ?int $quantity): bool
+    {
+        $cartId = $this->getOrCreateGuestCartId($token);
+        if ($quantity === null) {
+            $stmt = $this->pdo->prepare('DELETE FROM cart_items WHERE cart_id=? AND product_id=?');
+            return $stmt->execute([$cartId, $productId]);
+        }
+        $item = $this->findCartItem($cartId, $productId);
+        if ($item) return $this->updateExistingCartItemQuantity((int) $item['id'], $quantity);
+        $product = $this->findProductById($productId);
+        return $this->addNewCartItem($cartId, $productId, $quantity, (float) $product['price'], (string) $product['condition_status']);
+    }
+
+    public function clearGuestCart(string $token): bool
+    {
+        $stmt = $this->pdo->prepare('DELETE ci FROM cart_items ci JOIN carts c ON c.id=ci.cart_id WHERE c.guest_token=?');
+        return $stmt->execute([$token]);
+    }
+
     /**
      * Lấy tất cả sản phẩm trong giỏ hàng của người dùng.
      *

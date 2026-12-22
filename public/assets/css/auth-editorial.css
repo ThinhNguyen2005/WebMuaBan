@@ -1,0 +1,77 @@
+body:has(.login-container), body:has(.register-container) {
+  min-height: 100vh; height: auto; overflow-y: auto; padding: 28px 20px;
+  font-family: 'Plus Jakarta Sans', sans-serif;
+  background: linear-gradient(rgba(18,35,25,.58),rgba(18,35,25,.58)), url('../images/green-home/story.webp') center/cover fixed;
+}
+.login-container, .register-container {
+  width: min(100%, 445px); height: auto; max-height: none; display: block;
+  background: #fbfaf6; border-radius: 3px; box-shadow: 0 24px 80px #10251955;
+}
+.login-banner, .register-banner { display:none; }
+.login-form-wrapper, .register-form-wrapper { padding: 34px 38px 36px; overflow: visible; }
+.login-form-wrapper, .register-form-wrapper { position:relative; }
+.auth-close { position:absolute; top:16px; right:19px; color:#657066; font:300 1.65rem/1 system-ui,sans-serif; text-decoration:none; }
+.auth-close:hover { color:#20352a; }
+.brand-logo { color:#244b36; font-size:1.1rem; margin:0 0 30px; }
+.brand-logo svg { display:none; }
+.form-header { margin-bottom:24px; }
+.form-header h2 { font: 500 2rem/1.15 Georgia,serif; letter-spacing:-.035em; color:#20352a; margin-bottom:8px; }
+.form-header p { color:#505a51; }
+.form-label { font-size:.9rem; color:#334238; }
+.login-container .text-secondary, .register-container .text-secondary { color:#4b5563 !important; }
+.divider { color:#4b5563 !important; }
+.register-text a { color:#245b3e !important; }
+.toggle-password { color:#263c2e; font-size:1rem; }
+.form-control { border:0; border-bottom:1px solid #c9cec7; border-radius:0; padding:10px 2px; background:transparent; }
+.form-control:focus { border-color:#315a40; box-shadow:0 2px #315a40; background:transparent; }
+.toggle-password { right:4px; }
+.auth-close { color:#46564a; }
+.forgot-password-link, .register-text a { color:#315a40; }
+.btn-primary-custom { margin-top:16px; border-radius:2px; background:#244b36; box-shadow:none; padding:14px; }
+.btn-primary-custom:hover { background:#183b29; transform:none; }
+.btn-google { border-radius:2px; }
+.register-text { margin-top:22px; }
+:where(.login-container,.register-container) :focus-visible { outline:3px solid #a6bd94; outline-offset:3px; }
+@media(max-width:520px) {
+  body:has(.login-container), body:has(.register-container) { padding:20px; }
+  .login-form-wrapper, .register-form-wrapper { padding:30px 24px; }
+}
+@import url('./storefront-type.css');
+.admin-auth { min-height:100svh; display:grid; place-items:center; margin:0; padding:32px 20px; color:#173c30; font-family:'Be Vietnam Pro',sans-serif; background:linear-gradient(135deg,rgba(18,35,25,.62),rgba(18,35,25,.32)),url('../images/green-home/story.webp') center/cover fixed; }
+.admin-auth .login-container { width:min(100%,460px); margin:0; border:1px solid #d8ded2; border-radius:3px; background:#faf8f2; box-shadow:0 24px 80px rgba(16,37,25,.34); }
+.admin-auth .login-form-wrapper { position:relative; width:100%; padding:42px clamp(24px,7vw,48px) 38px; overflow:visible; }
+.admin-auth .brand-logo { display:inline-flex; align-items:center; gap:10px; margin:0 0 34px; color:#173c30; font:700 19px/1.2 'Be Vietnam Pro',sans-serif; text-decoration:none; }
+.admin-auth .brand-mark { display:grid; place-items:center; width:34px; height:34px; color:#faf8f2; background:#173c30; font:600 20px/1 'Playfair Display',Georgia,serif; }
+.admin-auth .form-header { margin:0 0 26px; }
+.admin-auth .admin-kicker { margin:0 0 12px; color:#3d674e; font:700 12px/1.3 'Roboto Condensed',sans-serif; letter-spacing:.12em; text-transform:uppercase; }
+.admin-auth .form-header h1 { margin:0 0 9px; color:#173c30; font:500 clamp(30px,7vw,38px)/1.12 'Playfair Display',Georgia,serif; letter-spacing:-.03em; }
+.admin-auth .form-header>p:last-child { margin:0; color:#48584d; font-size:15px; line-height:1.6; }
+.admin-auth .admin-auth-form { display:grid; gap:19px; }
+.admin-auth .form-group { display:grid; gap:7px; min-width:0; margin:0; }
+.admin-auth .form-label { margin:0; color:#263c30; font-size:14px; font-weight:600; }
+.admin-auth .form-control { display:block; width:100%; min-height:48px; box-sizing:border-box; padding:11px 14px; border:1px solid #aab8aa; border-radius:2px; color:#19372d; background:#fff; font:400 16px/1.4 'Be Vietnam Pro',sans-serif; box-shadow:none; }
+.admin-auth .form-control:focus { border-color:#245c40; outline:3px solid rgba(36,92,64,.2); outline-offset:1px; box-shadow:none; }
+.admin-auth .password-wrapper { position:relative; width:100%; }
+.admin-auth .password-wrapper .form-control { padding-right:52px; }
+.admin-auth .toggle-password { position:absolute; z-index:1; top:50%; right:5px; transform:translateY(-50%); display:grid; place-items:center; width:42px; height:42px; padding:9px; border:0; border-radius:2px; color:#234b36; background:transparent; cursor:pointer; }
+.admin-auth .toggle-password svg { width:21px; height:21px; }
+.admin-auth .toggle-password:hover { background:#edf1e9; }
+.admin-auth .admin-remember { display:flex; align-items:center; gap:10px; min-height:44px; color:#34483a; font-size:14px; cursor:pointer; }
+.admin-auth .admin-remember input { width:18px; height:18px; margin:0; accent-color:#20523e; }
+.admin-auth .btn-primary-custom { width:100%; min-height:52px; margin:0; border:1px solid #173c30; border-radius:2px; color:#fff; background:#173c30; font:600 16px/1.3 'Be Vietnam Pro',sans-serif; cursor:pointer; }
+.admin-auth .btn-primary-custom:hover { background:#285944; }
+.admin-auth .admin-auth-links { display:grid; gap:13px; margin-top:22px; text-align:center; }
+.admin-auth .admin-auth-links a { color:#23573a; font-size:14px; line-height:1.5; text-underline-offset:3px; }
+.admin-auth .admin-auth-status { margin:0 0 18px; padding:12px 14px; border:1px solid; font-size:14px; line-height:1.5; }
+.admin-auth .admin-auth-status.is-error { color:#8b2521; background:#fff0ed; border-color:#ce837d; }
+.admin-auth .admin-auth-status.is-success { color:#1e5836; background:#edf7ee; border-color:#83ad8c; }
+.admin-auth .auth-close { color:#43584a; }
+.admin-auth :focus-visible { outline:3px solid #a6bd94; outline-offset:3px; }
+@media(max-width:520px) { .admin-auth { padding:16px; background-attachment:scroll; } .admin-auth .login-form-wrapper { padding:32px 24px 28px; } .admin-auth .brand-logo { margin-bottom:26px; } }
+.admin-auth,.admin-auth *,.admin-auth *::before,.admin-auth *::after { box-sizing:border-box; }
+body.admin-auth { font-family:'Be Vietnam Pro',sans-serif; }
+.admin-auth .brand-logo { display:inline-flex; width:max-content; }
+.admin-auth .brand-mark { display:none; }
+.admin-auth .form-control { border-color:#728074; }
+.admin-auth .form-control:focus { border-color:#245c40; outline:3px solid #245c40; outline-offset:2px; }
+.admin-auth :focus-visible { outline:3px solid #245c40; outline-offset:3px; }

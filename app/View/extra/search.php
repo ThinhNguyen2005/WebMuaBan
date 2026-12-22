@@ -1,7 +1,7 @@
 <?php
 require_once('../../../config/config.php');
 require_once('../../Models/extra/Search.php');
-include_once __DIR__ . '/../../Components/header/Header.php';
+include_once __DIR__ . '/../../Components/header/GreenHeader.php';
 include_once __DIR__ . '/../../Components/footer/Footer.php';
 
 $query = $_GET['q'] ?? '';
@@ -16,14 +16,15 @@ if (!empty($query)) {
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tìm kiếm - Web Mua Bán Đồ Cũ</title>
+    <title>Tìm kiếm - WebMuaBan</title>
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/search.css">
+    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/legacy-customer-green.css">
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/footer.css">
     <!-- Mobile Responsive CSS for Search Pages -->
     <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/mobile-search-pages.css">
 </head>
-<body>
-    <?php renderHeader($pdo); ?>
+<body class="green-shop">
+    <?php renderGreenHeader(); ?>
     <div class="container">
         <div class="search-header">
             <h1>Kết quả tìm kiếm</h1>

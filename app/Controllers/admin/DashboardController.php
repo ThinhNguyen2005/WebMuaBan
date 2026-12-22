@@ -10,6 +10,7 @@ ob_start();
 
 require_once __DIR__ . '/../../../config/config.php';
 require_once __DIR__ . '/../auth_helper.php';
+require_once __DIR__ . '/../../Models/admin/AdminRevenueModel.php';
 
 // Clear any output that may have been generated
 while (ob_get_level() > 0) {
@@ -52,63 +53,24 @@ try {
 exit;
 
 function getDashboardMetrics(PDO $pdo): array {
+    $revenue = new AdminRevenueModel($pdo);
     return [
         'total_orders' => (int) $pdo->query("SELECT COUNT(*) FROM orders")->fetchColumn(),
-        'paid_orders' => (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE payment_status = 'paid'")->fetchColumn(),
+        'paid_orders' => $revenue->paidOrderCount(),
         'pending_orders' => (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE status = 'pending'")->fetchColumn(),
         'unread_messages' => (int) $pdo->query("SELECT COUNT(*) FROM box_chat WHERE is_read = 0")->fetchColumn(),
+        'low_stock' => (int) $pdo->query("SELECT COUNT(*) FROM products WHERE status = 'active' AND stock_quantity < 5")->fetchColumn(),
     ];
 }
 
 function getDateRange($period, $year = null) {
-    $year = $year ?? date('Y');
-    
-    switch ($period) {
-        case 'today':
-            return [
-                'start' => date('Y-m-d 00:00:00'),
-                'end' => date('Y-m-d 23:59:59')
-            ];
-            
-        case 'week':
-            $monday = date('Y-m-d 00:00:00', strtotime('monday this week'));
-            $sunday = date('Y-m-d 23:59:59', strtotime('sunday this week'));
-            return ['start' => $monday, 'end' => $sunday];
-            
-        case 'month':
-            return [
-                'start' => date('Y-m-01 00:00:00'),
-                'end' => date('Y-m-t 23:59:59')
-            ];
-            
-        case 'year':
-            return [
-                'start' => "$year-01-01 00:00:00",
-                'end' => "$year-12-31 23:59:59"
-            ];
-            
-        case '7days':
-            return [
-                'start' => date('Y-m-d 00:00:00', strtotime('-7 days')),
-                'end' => date('Y-m-d 23:59:59')
-            ];
-            
-        case '30days':
-            return [
-                'start' => date('Y-m-d 00:00:00', strtotime('-30 days')),
-                'end' => date('Y-m-d 23:59:59')
-            ];
-            
-        default:
-            return [
-                'start' => date('Y-m-01 00:00:00'),
-                'end' => date('Y-m-t 23:59:59')
-            ];
-    }
+    return AdminRevenueModel::dateRange((string) $period, $year);
 }
 
 function getStatsData($pdo, $period, $year, $orderStatus) {
     $range = getDateRange($period, $year);
+    $rangeEndExclusive = AdminRevenueModel::exclusiveEnd($range['end']);
+    $revenueQuery = new AdminRevenueModel($pdo);
     
     // Build status filter
     $statusFilter = '';
@@ -116,51 +78,36 @@ function getStatsData($pdo, $period, $year, $orderStatus) {
         $statusFilter = " AND status = " . $pdo->quote($orderStatus);
     }
     
-    // Revenue
-    $stmt = $pdo->prepare("
-        SELECT COALESCE(SUM(total_amount), 0) 
-        FROM orders 
-        WHERE created_at BETWEEN ? AND ? 
-        AND payment_status = 'paid'
-        $statusFilter
-    ");
-    $stmt->execute([$range['start'], $range['end']]);
-    $revenue = (float) $stmt->fetchColumn();
+    $revenue = $revenueQuery->revenue($range['start'], $rangeEndExclusive, $orderStatus === 'all' ? null : $orderStatus);
     
     // Orders count
     $stmt = $pdo->prepare("
         SELECT COUNT(*) 
         FROM orders 
-        WHERE created_at BETWEEN ? AND ?
+        WHERE created_at >= ? AND created_at < ?
         $statusFilter
     ");
-    $stmt->execute([$range['start'], $range['end']]);
+    $stmt->execute([$range['start'], $rangeEndExclusive]);
     $ordersCount = (int) $stmt->fetchColumn();
     
     // New users
     $stmt = $pdo->prepare("
         SELECT COUNT(*) 
         FROM users 
-        WHERE created_at BETWEEN ? AND ?
+        WHERE created_at >= ? AND created_at < ?
     ");
-    $stmt->execute([$range['start'], $range['end']]);
+    $stmt->execute([$range['start'], $rangeEndExclusive]);
     $newUsers = (int) $stmt->fetchColumn();
     
     // AOV (Average Order Value)
-    $aov = $ordersCount > 0 ? $revenue / $ordersCount : 0;
+    $paidOrdersCount = $revenueQuery->paidCount($range['start'], $rangeEndExclusive, $orderStatus === 'all' ? null : $orderStatus);
+    $aov = $paidOrdersCount > 0 ? $revenue / $paidOrdersCount : 0;
     
     // Get previous period for growth calculation
     $prevRange = getPreviousPeriodRange($period, $year);
+    $prevRangeEndExclusive = AdminRevenueModel::exclusiveEnd($prevRange['end']);
     
-    $stmt = $pdo->prepare("
-        SELECT COALESCE(SUM(total_amount), 0) 
-        FROM orders 
-        WHERE created_at BETWEEN ? AND ? 
-        AND payment_status = 'paid'
-        $statusFilter
-    ");
-    $stmt->execute([$prevRange['start'], $prevRange['end']]);
-    $prevRevenue = (float) $stmt->fetchColumn();
+    $prevRevenue = $revenueQuery->revenue($prevRange['start'], $prevRangeEndExclusive, $orderStatus === 'all' ? null : $orderStatus);
     
     $growthRate = $prevRevenue > 0 ? (($revenue - $prevRevenue) / $prevRevenue) * 100 : 0;
     
@@ -168,24 +115,13 @@ function getStatsData($pdo, $period, $year, $orderStatus) {
     $stmt = $pdo->prepare("
         SELECT status, COUNT(*) as count
         FROM orders
-        WHERE created_at BETWEEN ? AND ?
+        WHERE created_at >= ? AND created_at < ?
         GROUP BY status
     ");
-    $stmt->execute([$range['start'], $range['end']]);
+    $stmt->execute([$range['start'], $rangeEndExclusive]);
     $ordersByStatus = $stmt->fetchAll(PDO::FETCH_ASSOC);
     
-    // Revenue by day (for chart)
-    $stmt = $pdo->prepare("
-        SELECT DATE(created_at) as date, COALESCE(SUM(total_amount), 0) as revenue
-        FROM orders
-        WHERE created_at BETWEEN ? AND ?
-        AND payment_status = 'paid'
-        $statusFilter
-        GROUP BY DATE(created_at)
-        ORDER BY date ASC
-    ");
-    $stmt->execute([$range['start'], $range['end']]);
-    $revenueByDay = $stmt->fetchAll(PDO::FETCH_ASSOC);
+    $revenueByDay = $revenueQuery->dailyRevenue($range['start'], $rangeEndExclusive, $orderStatus === 'all' ? null : $orderStatus);
     
     // Global stats (for stat cards that might stay global or need context)
     $stmt = $pdo->query("SELECT COUNT(*) FROM users WHERE status = 'active'");
@@ -194,13 +130,7 @@ function getStatsData($pdo, $period, $year, $orderStatus) {
     $stmt = $pdo->query("SELECT COUNT(*) FROM orders");
     $totalOrdersGlobal = (int) $stmt->fetchColumn();
 
-    $stmt = $pdo->query("
-        SELECT COALESCE(SUM(total_amount), 0) 
-        FROM orders 
-        WHERE DATE(created_at) = CURDATE() 
-          AND payment_status = 'paid'
-    ");
-    $todayRevenueGlobal = (float) $stmt->fetchColumn();
+    $todayRevenueGlobal = $revenueQuery->revenue(date('Y-m-d 00:00:00'), date('Y-m-d 00:00:00', strtotime('tomorrow')));
 
     // Month-over-month growth stats
     $stmt = $pdo->query("
@@ -229,17 +159,19 @@ function getStatsData($pdo, $period, $year, $orderStatus) {
     $usersLastMonth = (int) $stmt->fetchColumn();
     $usersMonthChange = $usersLastMonth > 0 ? (($usersThisMonth - $usersLastMonth) / $usersLastMonth) * 100 : 0;
 
-    $topProducts = getTopProducts($pdo, $range['start'], $range['end'], 20);
-    $topCustomers = getTopCustomers($pdo, $range['start'], $range['end'], 5);
-    $returnRate = getReturnRate($pdo, $range['start'], $range['end']);
+    $topProducts = getTopProducts($pdo, $range['start'], $rangeEndExclusive, 20);
+    $topCustomers = getTopCustomers($pdo, $range['start'], $rangeEndExclusive, 5);
+    $returnRate = getReturnRate($pdo, $range['start'], $rangeEndExclusive);
     $recentOrders = getRecentOrdersDetailed($pdo, 10);
     
     return [
         'revenue' => $revenue,
         'orders_count' => $ordersCount,
+        'paid_orders_count' => $paidOrdersCount,
         'new_users' => $newUsers,
         'aov' => $aov,
         'growth_rate' => $growthRate,
+        'previous_revenue' => $prevRevenue,
         'today_revenue' => $todayRevenueGlobal,
         'total_orders' => $totalOrdersGlobal,
         'total_users' => $totalUsersGlobal,
@@ -254,59 +186,13 @@ function getStatsData($pdo, $period, $year, $orderStatus) {
         'recent_orders' => $recentOrders,
         'period' => $period,
         'year' => $year,
+        'range' => $range,
         'status_filter' => $orderStatus
     ];
 }
 
 function getPreviousPeriodRange($period, $year) {
-    switch ($period) {
-        case 'today':
-            $yesterday = date('Y-m-d', strtotime('-1 day'));
-            return [
-                'start' => "$yesterday 00:00:00",
-                'end' => "$yesterday 23:59:59"
-            ];
-            
-        case 'week':
-            $prevMonday = date('Y-m-d 00:00:00', strtotime('monday last week'));
-            $prevSunday = date('Y-m-d 23:59:59', strtotime('sunday last week'));
-            return ['start' => $prevMonday, 'end' => $prevSunday];
-            
-        case 'month':
-            $prevMonth = date('Y-m-d', strtotime('first day of last month'));
-            $prevMonthEnd = date('Y-m-d', strtotime('last day of last month'));
-            return [
-                'start' => "$prevMonth 00:00:00",
-                'end' => "$prevMonthEnd 23:59:59"
-            ];
-            
-        case 'year':
-            $prevYear = $year - 1;
-            return [
-                'start' => "$prevYear-01-01 00:00:00",
-                'end' => "$prevYear-12-31 23:59:59"
-            ];
-            
-        case '7days':
-            return [
-                'start' => date('Y-m-d 00:00:00', strtotime('-14 days')),
-                'end' => date('Y-m-d 23:59:59', strtotime('-7 days'))
-            ];
-            
-        case '30days':
-            return [
-                'start' => date('Y-m-d 00:00:00', strtotime('-60 days')),
-                'end' => date('Y-m-d 23:59:59', strtotime('-30 days'))
-            ];
-            
-        default:
-            $prevMonth = date('Y-m-d', strtotime('first day of last month'));
-            $prevMonthEnd = date('Y-m-d', strtotime('last day of last month'));
-            return [
-                'start' => "$prevMonth 00:00:00",
-                'end' => "$prevMonthEnd 23:59:59"
-            ];
-    }
+    return AdminRevenueModel::previousDateRange((string) $period, $year);
 }
 
 function getAvailableYears($pdo) {
@@ -335,12 +221,12 @@ function getTopProducts($pdo, $startDate, $endDate, $limit = 10) {
             pi.image_path as image,
             p.price,
             p.stock_quantity,
-            COALESCE(SUM(oi.quantity), 0) as total_sold,
-            COALESCE(SUM(oi.quantity * oi.product_price), 0) as total_revenue
+            COALESCE(SUM(CASE WHEN o.id IS NOT NULL THEN oi.quantity ELSE 0 END), 0) as total_sold,
+            COALESCE(SUM(CASE WHEN o.id IS NOT NULL THEN oi.quantity * oi.product_price ELSE 0 END), 0) as total_revenue
         FROM products p
         LEFT JOIN product_images pi ON p.id = pi.product_id AND pi.is_primary = 1
-        LEFT JOIN order_items oi ON p.id = oi.product_id
-        LEFT JOIN orders o ON oi.order_id = o.id AND o.created_at BETWEEN ? AND ? AND o.payment_status = 'paid'
+        INNER JOIN order_items oi ON p.id = oi.product_id
+        INNER JOIN orders o ON oi.order_id = o.id AND o.created_at >= ? AND o.created_at < ? AND " . AdminRevenueModel::paidCondition('o') . "
         WHERE p.status != 'deleted'
         GROUP BY p.id, p.title, pi.image_path, p.price, p.stock_quantity
         ORDER BY total_sold DESC
@@ -366,8 +252,8 @@ function getTopCustomers($pdo, $startDate, $endDate, $limit = 5) {
             MAX(o.created_at) as last_order_date
         FROM users u
         INNER JOIN orders o ON u.id = o.buyer_id
-        WHERE o.created_at BETWEEN ? AND ?
-        AND o.payment_status = 'paid'
+        WHERE o.created_at >= ? AND o.created_at < ?
+        AND " . AdminRevenueModel::paidCondition('o') . "
         GROUP BY u.id
         ORDER BY total_spent DESC
         LIMIT ?
@@ -385,7 +271,7 @@ function getReturnRate($pdo, $startDate, $endDate) {
     $stmt = $pdo->prepare("
         SELECT COUNT(*) 
         FROM orders 
-        WHERE created_at BETWEEN ? AND ?
+        WHERE created_at >= ? AND created_at < ?
     ");
     $stmt->execute([$startDate, $endDate]);
     $totalOrders = (int) $stmt->fetchColumn();
@@ -394,7 +280,7 @@ function getReturnRate($pdo, $startDate, $endDate) {
     $stmt = $pdo->prepare("
         SELECT COUNT(*), COALESCE(SUM(total_amount), 0)
         FROM orders 
-        WHERE created_at BETWEEN ? AND ?
+        WHERE created_at >= ? AND created_at < ?
         AND status = 'cancelled'
     ");
     $stmt->execute([$startDate, $endDate]);
@@ -417,17 +303,19 @@ function getRecentOrdersDetailed($pdo, $limit = 10) {
     $stmt = $pdo->prepare("
         SELECT 
             o.id,
+            o.order_number,
             o.total_amount,
             o.payment_status,
             o.status,
             o.created_at,
+            o.recipient_name AS guest_name,
             u.id as user_id,
-            u.username,
+            COALESCE(NULLIF(u.username, ''), NULLIF(o.recipient_name, ''), 'Khách mua') AS username,
             u.email,
             u.avatar
         FROM orders o
-        INNER JOIN users u ON o.buyer_id = u.id
-        ORDER BY o.created_at DESC
+        LEFT JOIN users u ON o.buyer_id = u.id
+        ORDER BY o.created_at DESC, o.id DESC
         LIMIT ?
     ");
     $stmt->bindValue(1, max(1, min(100, (int) $limit)), PDO::PARAM_INT);

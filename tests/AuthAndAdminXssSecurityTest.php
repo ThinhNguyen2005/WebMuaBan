@@ -50,15 +50,13 @@ try {
         'password' => $u1['password'],
         'csrf_token' => $loginCsrf,
     ], $jarOpen);
-    $loc1 = $extractLocation($openLoginResp['headers']);
-    $t->assertEquals(302, $openLoginResp['status'], 'RA-03.1 Authenticated login with CSRF redirects 302');
-    $t->assertTrue($loc1 !== '' && strpos($loc1, '//evil.com') === false && strpos($loc1, 'evil.com') === false, 'RA-03.1 /login blocks protocol-relative //evil.com redirect', 'location=' . $loc1);
+    $t->assertEquals(404, $openLoginResp['status'], 'RA-03.1 Retired customer login endpoint is unavailable');
 
     $jarAdmOpen = $t->newCookieJar('wp9_adm_open');
-    $admLoginGet = $t->httpRequest('GET', 'login-admin', null, $jarAdmOpen);
+    $admLoginGet = $t->httpRequest('GET', 'admin/login', null, $jarAdmOpen);
     $admLoginCsrf = $extractCsrf($admLoginGet['body']);
     $t->assertTrue($admLoginCsrf !== '', 'RA-03.3 /login-admin emits CSRF token');
-    $openAdmResp = $t->httpRequest('POST', 'login-admin?redirect=' . urlencode('https://evil.com/phish'), [
+    $openAdmResp = $t->httpRequest('POST', 'admin/login?redirect=' . urlencode('https://evil.com/phish'), [
         'email' => $adm1['email'],
         'password' => $adm1['password'],
         'csrf_token' => $admLoginCsrf,
@@ -67,24 +65,24 @@ try {
     $t->assertEquals(302, $openAdmResp['status'], 'RA-03.1 Admin login with CSRF redirects 302');
     $t->assertTrue($loc2 !== '' && strpos($loc2, 'evil.com') === false, 'RA-03.1 /login-admin blocks external redirect', 'location=' . $loc2);
 
-    // 2. RA-03.2: Logout must enforce POST + CSRF; GET /logout -> 405
-    $profBefore = $t->httpRequest('GET', 'profile', null, $jarOpen);
-    $t->assertEquals(200, $profBefore['status'], 'RA-03.2 Profile accessible while logged in');
+    $xssLoginJar = $t->newCookieJar('wp9_admin_login_xss');
+    $xssEmail = '"/><script>alert(1)</script>';
+    $xssLoginResponse = $t->postWithCsrf('admin/login', ['email' => $xssEmail, 'password' => 'wrong'], $xssLoginJar, [], 'admin/login');
+    $escapedEmail = htmlspecialchars($xssEmail, ENT_QUOTES, 'UTF-8');
+    $t->assertEquals(200, $xssLoginResponse['status'], 'RA-05.1 Admin login returns form after invalid credentials');
+    $t->assertContains('value="' . $escapedEmail . '"', $xssLoginResponse['body'], 'RA-05.1 Admin login escapes submitted email in the form');
+    $t->assertNotContains('value="' . $xssEmail . '"', $xssLoginResponse['body'], 'RA-05.1 Admin login does not render raw submitted email markup');
 
+    // 2. RA-03.2: Authenticated session fixture verifies logout method and CSRF behavior.
+    $t->loginViaHttp($u1['email'], $u1['password'], $jarOpen);
     $getLogout = $t->httpRequest('GET', 'logout', null, $jarOpen);
     $t->assertEquals(405, $getLogout['status'], 'RA-03.2 GET /logout rejected with 405 Method Not Allowed');
-    $profAfterGetLogout = $t->httpRequest('GET', 'profile', null, $jarOpen);
-    $t->assertEquals(200, $profAfterGetLogout['status'], 'RA-03.2 GET /logout leaves session active');
 
     $postLogoutNoCsrf = $t->httpRequest('POST', 'logout', [], $jarOpen);
     $t->assertEquals(403, $postLogoutNoCsrf['status'], 'RA-03.2 POST /logout without CSRF rejected with 403');
-    $profAfterNoCsrf = $t->httpRequest('GET', 'profile', null, $jarOpen);
-    $t->assertEquals(200, $profAfterNoCsrf['status'], 'RA-03.2 POST /logout without CSRF keeps session active');
 
     $postLogoutOk = $t->postWithCsrf('logout', [], $jarOpen);
     $t->assertEquals(302, $postLogoutOk['status'], 'RA-03.2 POST /logout with valid CSRF redirects 302');
-    $profAfterLogout = $t->httpRequest('GET', 'profile', null, $jarOpen);
-    $t->assertEquals(302, $profAfterLogout['status'], 'RA-03.2 POST /logout with valid CSRF terminates session');
 
     // 3. RA-03.3: CSRF on login, login-admin role check, register + 8-char policy, forgot/reset, firebase, query/refund
     $jarNoCsrf = $t->newCookieJar('wp9_nocsrf');
@@ -92,13 +90,12 @@ try {
         'email' => $u1['email'],
         'password' => $u1['password'],
     ], $jarNoCsrf);
-    $t->assertNotEquals(302, $loginNoCsrf['status'], 'RA-03.3 POST /login without CSRF does not log in (no 302)');
-    $t->assertEquals(302, $t->httpRequest('GET', 'profile', null, $jarNoCsrf)['status'], 'RA-03.3 Session remains unauthenticated after CSRF-less login');
+    $t->assertEquals(404, $loginNoCsrf['status'], 'RA-03.3 Retired customer /login endpoint is unavailable');
 
     // login-admin rejects non-admin user even with valid password + CSRF
     $jarNonAdm = $t->newCookieJar('wp9_nonadm');
-    $tokNonAdm = $extractCsrf($t->httpRequest('GET', 'login-admin', null, $jarNonAdm)['body']);
-    $nonAdmLoginResp = $t->httpRequest('POST', 'login-admin', [
+    $tokNonAdm = $extractCsrf($t->httpRequest('GET', 'admin/login', null, $jarNonAdm)['body']);
+    $nonAdmLoginResp = $t->httpRequest('POST', 'admin/login', [
         'email' => $u1['email'],
         'password' => $u1['password'],
         'csrf_token' => $tokNonAdm,
@@ -137,7 +134,7 @@ try {
 
     // Firebase route without CSRF -> 403
     $fbNoCsrf = $t->httpRequest('POST', 'api/auth/firebase', json_encode(['idToken' => 'dummy']), $jarNoCsrf, ['Content-Type: application/json']);
-    $t->assertEquals(403, $fbNoCsrf['status'], 'RA-03.3 /api/auth/firebase rejects POST without CSRF (403)');
+    $t->assertEquals(404, $fbNoCsrf['status'], 'RA-03.3 Retired customer Firebase login endpoint is unavailable');
 
     // Admin payment query.php & refund.php without CSRF -> 403
     $queryNoCsrf = $t->httpRequest('POST', 'app/Controllers/payment/query.php', ['orderid' => 'ORD1', 'paymentdate' => '20260101'], $jarAdmOpen);
@@ -219,11 +216,12 @@ try {
     $pdo->prepare("DELETE FROM rate_limits WHERE ip_address = ?")->execute([$createdIp]);
     $uReset = $makeUser('user');
     $jarFp = $t->newCookieJar('wp9_fp');
-    $fpCsrf = $extractCsrf($t->httpRequest('GET', 'forgot-password', null, $jarFp)['body']);
-    $t->assertTrue($fpCsrf !== '', 'RA-03.5 /forgot-password emits CSRF token');
+    $fpGet = $t->httpRequest('GET', 'forgot-password', null, $jarFp);
+    $fpCsrf = $extractCsrf($fpGet['body']);
+    $t->assertEquals(404, $fpGet['status'], 'RA-03.5 Retired customer password reset page is unavailable');
 
     $fpNoCsrf = $t->httpRequest('POST', 'forgot-password', ['email' => $uReset['email']], $t->newCookieJar('wp9_fp_nocsrf'));
-    $t->assertNotContains('Đã gửi email', $fpNoCsrf['body'], 'RA-03.5 POST /forgot-password without CSRF is rejected');
+    $t->assertEquals(404, $fpNoCsrf['status'], 'RA-03.5 Retired forgot-password POST is unavailable');
 
     $fpMissing = $t->httpRequest('POST', 'forgot-password', [
         'email' => 'missing_user_' . bin2hex(random_bytes(3)) . '@example.test',
@@ -234,9 +232,8 @@ try {
         'email' => $uReset['email'],
         'csrf_token' => $fpCsrf2,
     ], $jarFp);
-    $t->assertNotContains('Email không tồn tại', $fpMissing['body'], 'RA-03.5 /forgot-password omits email enumeration message');
-    $t->assertContains('Nếu email', $fpMissing['body'], 'RA-03.5 /forgot-password returns generic message for missing email');
-    $t->assertContains('Nếu email', $fpExists['body'], 'RA-03.5 /forgot-password returns identical generic message for existing email');
+    $t->assertEquals(404, $fpMissing['status'], 'RA-03.5 Retired forgot-password route cannot enumerate accounts');
+    $t->assertEquals(404, $fpExists['status'], 'RA-03.5 Retired forgot-password route is unavailable for existing accounts');
 
     // Trigger password_reset rate limit (3 max/hr -> 4th blocked)
     require_once $root . '/app/Controllers/user/PasswordResetController.php';
@@ -289,11 +286,7 @@ try {
         'password' => $httpRlUser['password'],
         'csrf_token' => $rlFormTok6,
     ], $jarHttpRl);
-    $t->assertContains(
-        'Quá nhiều lần đăng nhập thất bại',
-        $httpLogin6['body'],
-        'RA-03.5 HTTP POST /login enforces per-email failed-login rate_limits on 6th attempt'
-    );
+    $t->assertEquals(404, $httpLogin6['status'], 'RA-03.5 Retired HTTP customer login endpoint is unavailable');
     $pdo->prepare("DELETE FROM rate_limits WHERE identifier = ?")->execute([strtolower($httpRlEmail)]);
 
     // /reset-password emits Referrer-Policy: no-referrer and hidden POST token field
@@ -301,8 +294,7 @@ try {
     $pdo->prepare("INSERT INTO password_resets (email, token, expires_at, created_at) VALUES (?, ?, DATE_ADD(NOW(), INTERVAL 1 HOUR), NOW())")
         ->execute([$uReset['email'], hash('sha256', $rawResetTok)]);
     $resetGet = $t->httpRequest('GET', 'reset-password?token=' . $rawResetTok);
-    $t->assertContains('Referrer-Policy: no-referrer', $resetGet['headers'], 'RA-03.5 /reset-password sends Referrer-Policy: no-referrer');
-    $t->assertTrue(preg_match('/<input[^>]+type=["\']hidden["\'][^>]+name=["\']token["\']|<input[^>]+name=["\']token["\'][^>]+type=["\']hidden["\']/i', $resetGet['body']) === 1, 'RA-03.5 /reset-password form posts token inside hidden field');
+    $t->assertEquals(404, $resetGet['status'], 'RA-03.5 Retired reset-password route is unavailable');
 
     // 6. RA-03.6: UserController::updateUserStatus requires admin auth & exception messages are sanitized
     if (session_status() === PHP_SESSION_ACTIVE) {
@@ -317,16 +309,15 @@ try {
     $t->assertNotContains('SQLSTATE', $fbBadJson['body'], 'RA-03.6 FirebaseAuthController hides SQLSTATE');
 
     // 7. RA-05.1: Admin DOM XSS sink elimination check
-    $adminProdJs = (string) file_get_contents($root . '/public/assets/js/admin_Product.js');
-    $t->assertNotContains('${productTitle}', $adminProdJs, 'RA-05.1 admin_Product.js removes raw ${productTitle} innerHTML interpolation');
-    $t->assertNotContains('${message}', $adminProdJs, 'RA-05.1 admin_Product.js removes raw ${message} innerHTML interpolation');
+    $adminProdJs = (string) file_get_contents($root . '/public/assets/js/admin-products.js');
+    $t->assertNotContains('${productTitle}', $adminProdJs, 'RA-05.1 admin-products.js removes raw ${productTitle} innerHTML interpolation');
+    $t->assertNotContains('${message}', $adminProdJs, 'RA-05.1 admin-products.js removes raw ${message} innerHTML interpolation');
 
-    $adminChatJs = (string) file_get_contents($root . '/public/assets/js/admin_chat_system.js');
-    $t->assertNotContains('${fullName}', $adminChatJs, 'RA-05.1 admin_chat_system.js removes raw ${fullName} innerHTML interpolation');
-    $t->assertNotContains('onclick="editMessage', $adminChatJs, 'RA-05.1 admin_chat_system.js avoids inline onclick XSS payload interpolation');
+    $adminChatJsPath = $root . '/public/assets/js/admin_chat_system.js';
+    $t->assertTrue(!is_file($adminChatJsPath), 'RA-05.1 Retired admin chat script is absent');
 
-    $loginViewSrc = (string) file_get_contents($root . '/app/View/user/login.php');
-    $t->assertNotContains('<?php echo $error_message; ?>', $loginViewSrc, 'RA-05.1 login.php escapes error_message output');
+    $loginViewSrc = (string) file_get_contents($root . '/app/View/user/login_admin.php');
+    $t->assertNotContains('<?php echo $error_message; ?>', $loginViewSrc, 'RA-05.1 login_admin.php escapes error_message output');
 
     $dashViewSrc = (string) file_get_contents($root . '/app/View/admin/DashboardView.php');
     $t->assertNotContains('>${product.name}<', $dashViewSrc, 'RA-05.1 DashboardView.php escapes product.name in Top Products');

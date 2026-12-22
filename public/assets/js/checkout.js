@@ -2,14 +2,50 @@ document.addEventListener("DOMContentLoaded", function () {
   const paymentOptions = document.querySelectorAll(".payment-option");
   const checkoutForm = document.getElementById("checkout-form");
   const submitBtn = document.querySelector(".btn-checkout-action");
+  const paymentNote = document.querySelector("[data-payment-note]");
 
   function syncPaymentButtonLabel(method) {
     if (!submitBtn) return;
     if (method === 'cod') {
-      submitBtn.innerHTML = '<i class="fas fa-check-circle me-2"></i>XÁC NHẬN ĐẶT HÀNG (COD)';
+      submitBtn.innerHTML = '<i class="fas fa-check-circle me-2"></i>Đặt hàng COD';
+      if (paymentNote) paymentNote.textContent = 'Thanh toán khi nhận hàng';
     } else {
-      submitBtn.innerHTML = '<i class="fas fa-lock me-2"></i>THANH TOÁN QUA VNPAY';
+      submitBtn.innerHTML = '<i class="fas fa-lock me-2"></i>Thanh toán qua VNPAY';
+      if (paymentNote) paymentNote.textContent = 'Thanh toán an toàn qua VNPay';
     }
+  }
+  const formatMoney = value => `${new Intl.NumberFormat('vi-VN').format(Number(value) || 0)} ₫`;
+  function updateCouponTotals(cartTotal, finalTotal) {
+    const discount = Math.max(0, Number(cartTotal) - Number(finalTotal));
+    const cartEl = document.querySelector('[data-cart-total]');
+    const discountEl = document.querySelector('[data-discount-total]');
+    const finalEl = document.querySelector('[data-final-total]');
+    if (cartEl) cartEl.textContent = formatMoney(cartTotal);
+    if (discountEl) discountEl.textContent = `− ${formatMoney(discount)}`;
+    if (finalEl) finalEl.textContent = formatMoney(finalTotal);
+  }
+  function showAppliedCoupon(code) {
+    const area = document.querySelector('[data-coupon-area]');
+    if (!area) return;
+    const panel = document.createElement('div');
+    panel.className = 'alert alert-success d-flex justify-content-between align-items-center p-2 mb-0';
+    panel.dataset.couponPanel = '';
+    panel.innerHTML = '<div><i class="fas fa-check-circle me-1" aria-hidden="true"></i><strong data-applied-coupon></strong><small class="d-block text-muted">Đã áp dụng</small></div><button class="btn btn-sm btn-outline-danger border-0" type="button" id="remove-coupon-btn" aria-label="Gỡ mã giảm giá"><i class="fas fa-times" aria-hidden="true"></i></button>';
+    area.replaceChildren(panel);
+    panel.querySelector('[data-applied-coupon]').textContent = code;
+    panel.querySelector('[data-applied-coupon]').dataset.appliedCoupon = code;
+    panel.querySelector('#remove-coupon-btn')?.addEventListener('click', removeCoupon);
+  }
+  function showNoCoupon() {
+    const area = document.querySelector('[data-coupon-area]');
+    if (!area) return;
+    const node = document.createElement('div');
+    node.className = 'p-2 border rounded text-muted small cursor-pointer bg-white';
+    node.dataset.couponEmpty = '';
+    node.dataset.bsToggle = 'modal';
+    node.dataset.bsTarget = '#voucherModal';
+    node.textContent = 'Chưa có mã giảm giá nào được áp dụng';
+    area.replaceChildren(node);
   }
 
   // Handle payment option selection styling
@@ -122,21 +158,28 @@ document.addEventListener("DOMContentLoaded", function () {
     try {
       const baseUrl = window.baseUrl || (window.APP_CONFIG ? window.APP_CONFIG.baseUrl : '/');
       const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-      const response = await fetch(`${baseUrl}app/Controllers/cart/CartController.php`, {
+      const response = await fetch(`${baseUrl}api/cart`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/x-www-form-urlencoded',
           ...(csrfToken ? { 'X-CSRF-Token': csrfToken } : {})
         },
-        body: `action=apply_coupon&code=${encodeURIComponent(code)}`
+        body: `action=apply_coupon&code=${encodeURIComponent(code)}&shipping_phone=${encodeURIComponent(document.getElementById('txt_billing_mobile')?.value || '')}`
       });
       const data = await response.json();
 
       if (data.success) {
+        updateCouponTotals(data.cart_total, data.final_total);
+        showAppliedCoupon(data.coupon?.code || code);
         showToast(data.message, "success");
-        setTimeout(() => location.reload(), 500);
+        document.querySelector('#voucherModal .btn-close')?.click();
       } else {
         showToast(data.message, "error");
+        if (document.querySelector('[data-applied-coupon]')) {
+          const currentTotal = Number((document.querySelector('[data-cart-total]')?.textContent || '').replace(/[^\d]/g, ''));
+          updateCouponTotals(currentTotal, currentTotal);
+          showNoCoupon();
+        }
         if (btnElement) {
           btnElement.disabled = false;
           btnElement.innerHTML = btnElement.dataset.originalText;
@@ -180,17 +223,30 @@ document.addEventListener("DOMContentLoaded", function () {
     });
   }
 
+  const phoneInput = document.getElementById('txt_billing_mobile');
+  if (phoneInput) {
+    phoneInput.addEventListener('change', () => {
+      const activeCode = document.querySelector('[data-applied-coupon]')?.dataset.appliedCoupon || '';
+      if (activeCode) applyCouponCode(activeCode, null);
+    });
+  }
   // Handle remove coupon
   const removeCouponBtn = document.getElementById('remove-coupon-btn');
   if (removeCouponBtn) {
-    removeCouponBtn.addEventListener('click', async function () {
-      const originalText = removeCouponBtn.innerHTML;
-      removeCouponBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span>';
+    removeCouponBtn.setAttribute('aria-label', 'Gỡ mã giảm giá');
+    removeCouponBtn.addEventListener('click', removeCoupon);
+  }
+  async function removeCoupon() {
+      const removeButton = document.getElementById('remove-coupon-btn');
+      if (!removeButton) return;
+      const originalText = removeButton.innerHTML;
+      removeButton.disabled = true;
+      removeButton.innerHTML = '<span class="spinner-border spinner-border-sm" aria-hidden="true"></span>';
 
       try {
         const baseUrl = window.baseUrl || (window.APP_CONFIG ? window.APP_CONFIG.baseUrl : '/');
         const csrfToken = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-        const response = await fetch(`${baseUrl}app/Controllers/cart/CartController.php`, {
+        const response = await fetch(`${baseUrl}api/cart`, {
           method: 'POST',
           headers: {
             'Content-Type': 'application/x-www-form-urlencoded',
@@ -202,17 +258,20 @@ document.addEventListener("DOMContentLoaded", function () {
         const data = await response.json();
 
         if (data.success) {
+          const cartTotal = Number((document.querySelector('[data-cart-total]')?.textContent || '').replace(/[^\d]/g, ''));
+          updateCouponTotals(cartTotal, cartTotal);
+          showNoCoupon();
           showToast(data.message, "success");
-          setTimeout(() => location.reload(), 1000);
         } else {
           showToast(data.message || 'Lỗi khi gỡ mã', "error");
-          removeCouponBtn.innerHTML = originalText;
+          removeButton.disabled = false;
+          removeButton.innerHTML = originalText;
         }
       } catch (error) {
         showToast("Lỗi kết nối máy chủ", "error");
-        removeCouponBtn.innerHTML = originalText;
+        removeButton.disabled = false;
+        removeButton.innerHTML = originalText;
       }
-    });
   }
 
   // Global access

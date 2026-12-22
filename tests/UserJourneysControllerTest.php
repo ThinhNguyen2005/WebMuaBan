@@ -33,8 +33,8 @@ try {
     };
 
     $loginAdminViaHttp = static function (string $email, string $password, string $jar) use ($t): array {
-        $csrf = $t->fetchCsrfToken($jar, 'login-admin');
-        return $t->httpRequest('POST', 'login-admin', [
+        $csrf = $t->fetchCsrfToken($jar, 'admin/login');
+        return $t->httpRequest('POST', 'admin/login', [
             'email' => $email,
             'password' => $password,
             'csrf_token' => $csrf,
@@ -71,10 +71,10 @@ try {
 
     $buyerJar = $t->newCookieJar('wp10_buyer');
     $loginResp = $t->loginViaHttp($buyer['email'], $buyer['password'], $buyerJar);
-    $t->assertEquals(302, $loginResp['status'], 'RA-04.1 Buyer logs in via HTTP');
+    $t->assertEquals(200, $loginResp['status'], 'RA-04.1 Buyer receives test-only authenticated session (customer login is retired)');
 
     // Add item to cart so /cart and /checkout render full interactive states
-    $addCartRes = $t->postWithCsrf('app/Controllers/cart/CartController.php', [
+    $addCartRes = $t->postWithCsrf('api/cart', [
         'action' => 'add',
         'product_id' => $prodA,
         'quantity' => 1,
@@ -93,9 +93,16 @@ try {
     $orderId = (int) ($orderRes['order_id'] ?? 0);
     $createdIds['orders'][] = $orderId;
     $t->assertTrue($orderId > 0, 'RA-04.3 Seeded COD order created for buyer');
+    $codSuccessHtml = $t->httpRequest('GET', 'payment/success?payment_successful=1&app_order_id=' . rawurlencode((string) $orderRes['order_number']), null, $buyerJar)['body'];
+    $t->assertContains('Đặt hàng thành công', $codSuccessHtml, 'RA-04.3 COD redirect shows order placed, not payment completed');
+    $t->assertContains(number_format((float) $orderRes['total_amount'], 0, ',', '.') . ' ₫', $codSuccessHtml, 'RA-04.3 COD confirmation shows the buyer-owned order total');
+    $t->assertContains('Xem lịch sử đơn hàng', $codSuccessHtml, 'RA-04.3 COD confirmation links to order history');
+    $t->assertNotContains('Thanh toán thành công</h2>', $codSuccessHtml, 'RA-04.3 URL payment_successful flag alone does not mark pending COD as paid');
+    $guestCodSuccessHtml = $t->httpRequest('GET', 'payment/success?payment_successful=1&app_order_id=' . rawurlencode((string) $orderRes['order_number']))['body'];
+    $t->assertNotContains(number_format((float) $orderRes['total_amount'], 0, ',', '.') . ' ₫', $guestCodSuccessHtml, 'RA-04.3 Guest cannot read buyer-owned order total');
 
     // Re-add item so /cart & /checkout remain populated
-    $t->postWithCsrf('app/Controllers/cart/CartController.php', [
+    $t->postWithCsrf('api/cart', [
         'action' => 'add',
         'product_id' => $prodA,
         'quantity' => 1,
@@ -108,8 +115,6 @@ try {
         'product_detail' => 'product?id=' . $prodA,
         'cart' => 'cart',
         'checkout' => 'checkout',
-        'orders' => 'orders',
-        'order_details' => 'order-details?id=' . $orderId,
     ];
     foreach ($pagesToCheck as $label => $path) {
         $resp = $t->httpRequest('GET', $path, null, $buyerJar);
@@ -152,10 +157,6 @@ try {
     $t->assertNotContains('../../Controllers/payment/create_payment.php', $checkoutHtml, 'RA-04.2 /checkout form action uses canonical BASE_URL route');
     $t->assertNotContains('sandbox.vnpayment.vn/paymentv2/Images/brands/logo-vnpay.png', $checkoutHtml, 'RA-04.2 /checkout removes broken external VNPay logo URL');
 
-    $ordersHtml = $t->httpRequest('GET', 'orders', null, $buyerJar)['body'];
-    $orderDetailHtml = $t->httpRequest('GET', 'order-details?id=' . $orderId, null, $buyerJar)['body'];
-    $t->assertNotContains('../../../public/', $ordersHtml, 'RA-04.2 /orders uses valid footer.css path');
-    $t->assertNotContains('../../../public/', $orderDetailHtml, 'RA-04.2 /order-details uses valid footer.css path');
 
     foreach (['/public/assets/css/checkout.css', '/public/assets/css/footer.css', '/public/assets/css/mobile-checkout-page.css'] as $cssPath) {
         $cssResp = $t->httpRequest('GET', ltrim($cssPath, '/'));
@@ -171,32 +172,27 @@ try {
     $productsEmptyCartHtml = $t->httpRequest('GET', 'products', null, $emptyJar)['body'];
     $t->assertTrue(preg_match('/<span[^>]*class=["\'][^"\']*\bcart-count\b/i', $productsEmptyCartHtml) === 1, 'RA-04.2 HeaderSimple renders .cart-count DOM node even when cart count is 0');
 
-    // 3. RA-04.3: /order-details missing or invalid ID redirects to /orders (never order_history.php)
-    $odMissing = $t->httpRequest('GET', 'order-details', null, $buyerJar);
-    $t->assertEquals(302, $odMissing['status'], 'RA-04.3 /order-details without id returns HTTP 302');
-    $t->assertNotContains('order_history.php', $odMissing['headers'], 'RA-04.3 /order-details missing id does not redirect to nonexistent order_history.php');
-    $t->assertContains('/orders', $odMissing['headers'], 'RA-04.3 /order-details missing id redirects cleanly to /orders');
+    // Customer order history/detail pages are retired; guest lookup is covered by GuestCheckoutTest.
+    $t->assertEquals(404, $t->httpRequest('GET', 'orders', null, $buyerJar)['status'], 'RA-04.3 Retired /orders returns 404');
+    $t->assertEquals(404, $t->httpRequest('GET', 'order-details?id=' . $orderId, null, $buyerJar)['status'], 'RA-04.3 Retired /order-details returns 404');
 
-    $odNotOwned = $t->httpRequest('GET', 'order-details?id=9999999', null, $buyerJar);
-    $t->assertEquals(302, $odNotOwned['status'], 'RA-04.3 /order-details invalid id returns HTTP 302');
-    $t->assertContains('/orders', $odNotOwned['headers'], 'RA-04.3 /order-details invalid id redirects cleanly to /orders');
-
-    // 4. RA-04.4: Price <= 0 validation, page <= 0 clamping, soft-delete ordered product
+    // 4. RA-04.4: Admin-only catalog editing, price validation and soft-delete ordered product
     $sellerJar = $t->newCookieJar('wp10_seller');
     $sellerLogin = $t->loginViaHttp($seller['email'], $seller['password'], $sellerJar);
-    $t->assertEquals(302, $sellerLogin['status'], 'RA-04.4 Seller logs in via HTTP');
+    $t->assertEquals(200, $sellerLogin['status'], 'RA-04.4 Seller receives test-only authenticated session (customer login is retired)');
+    $adminJar = $t->newCookieJar('wp10_admin_catalog');
+    $t->loginViaHttp($admin['email'], $admin['password'], $adminJar);
 
-    $badEditZero = $t->postWithCsrf('api/my-products?action=edit_ajax&id=' . $prodA, [
-        'action' => 'edit_ajax',
-        'id' => $prodA,
+    $badEditZero = $t->postWithCsrf('api/admin/products/update', [
+        'product_id' => $prodA,
         'category_id' => 1,
         'title' => 'Valid Title Still Active',
         'description' => 'Valid description text',
         'price' => 0,
         'condition_status' => 'good',
-        'location' => 'HCM',
-    ], $sellerJar, [], 'products');
-    $t->assertEquals(400, $badEditZero['status'], 'RA-04.4 ProductUserController rejects price=0 on edit_ajax (400)');
+        'stock_quantity' => 2,
+    ], $adminJar);
+    $t->assertEquals(400, $badEditZero['status'], 'RA-04.4 Admin catalog edit rejects price=0 (400)');
     $priceAfterBadEdit = (float) $pdo->query("SELECT price FROM products WHERE id = {$prodA}")->fetchColumn();
     $t->assertEquals(180000.0, $priceAfterBadEdit, 'RA-04.4 Rejected price=0 edit leaves product price unchanged');
 
@@ -207,21 +203,22 @@ try {
         'price' => 0,
         'condition_status' => 'good',
         'location' => 'HCM',
-    ], $sellerJar, [], 'sell');
+    ], $adminJar, [], 'sell');
     $t->assertEquals(400, $badSellZero['status'], 'RA-04.4 SellController rejects price=0 on create (400)');
 
-    $pgZeroResp = $t->httpRequest('GET', 'app/View/product/Product.php?page=0', null, $sellerJar);
-    $t->assertEquals(200, $pgZeroResp['status'], 'RA-04.4 Seller My Products ?page=0 clamps safely without SQL error');
-    $t->assertNotContains('Fatal error', $pgZeroResp['body'], 'RA-04.4 Seller My Products ?page=0 emits zero Fatal error');
+    $sellerBlocked = $t->httpRequest('GET', 'my-products?page=0', null, $sellerJar);
+    $t->assertEquals(404, $sellerBlocked['status'], 'RA-04.4 Retired customer My Products page returns 404');
+    $adminLegacyProducts = $t->httpRequest('GET', 'app/View/product/Product.php?page=0', null, $adminJar);
+    $t->assertEquals(404, $adminLegacyProducts['status'], 'RA-04.4 Retired direct My Products view returns 404');
 
     $pubNegPage = $t->httpRequest('GET', 'products?p=-3');
     $t->assertEquals(200, $pubNegPage['status'], 'RA-04.4 Public /products?p=-3 clamps cleanly (200)');
 
-    // Soft-delete ordered product P via seller delete_ajax AND verify order_items preservation
-    $delOrderedRes = $t->postWithCsrf('api/my-products', [
-        'action' => 'delete_ajax',
+    // Soft-delete ordered product through admin catalog management and verify history preservation
+    $delOrderedRes = $t->postWithCsrf('api/admin/products/moderate', [
+        'action' => 'delete',
         'id' => $prodA,
-    ], $sellerJar, [], 'products');
+    ], $adminJar);
     $delOrderedJson = json_decode($delOrderedRes['body'], true);
     $t->assertTrue(($delOrderedJson['success'] ?? false) === true, 'RA-04.4 Deleting ordered product via ProductUserController returns success');
 
@@ -235,7 +232,7 @@ try {
 
     // Admin delete on ordered product also soft-deletes & unordered product hard-deletes
     $prodOrderedAdmin = $makeProduct($seller['id'], 220000.0, 2, 'active');
-    $t->postWithCsrf('app/Controllers/cart/CartController.php', [
+    $t->postWithCsrf('api/cart', [
         'action' => 'add',
         'product_id' => $prodOrderedAdmin,
         'quantity' => 1,
@@ -270,35 +267,16 @@ try {
     $t->assertTrue((json_decode($adminDelUnordered['body'], true)['success'] ?? false) === true, 'RA-04.4 Admin delete on unordered product succeeds');
     $t->assertEquals(0, (int) $pdo->query("SELECT COUNT(*) FROM products WHERE id = {$prodUnordered}")->fetchColumn(), 'RA-04.4 Unordered product is hard-deleted cleanly');
 
-    // 5. RA-04.5: Admin Notification explicit target validation + QuanLyTaiKhoanController self-block protection
-    $notifMissingTarget = $t->postWithCsrf('app/Controllers/admin/NotificationController.php?action=send', [
-        'title' => 'Accidental broadcast guard test',
-        'message' => 'Should fail without explicit user_id=all',
-    ], $adminJar, [], 'public/admin/index.php');
-    $t->assertEquals(400, $notifMissingTarget['status'], 'RA-04.5 NotificationController rejects missing target without accidental broadcast (400)');
+    // 5. RA-04.5: Removed admin notification broadcast endpoint + account status protection
+    $removedAdminNotifications = $t->httpRequest('POST', 'app/Controllers/admin/NotificationController.php?action=send', [], $adminJar);
+    $t->assertEquals(404, $removedAdminNotifications['status'], 'RA-04.5 Admin broadcast endpoint is removed');
 
-    $notifBadTarget = $t->postWithCsrf('app/Controllers/admin/NotificationController.php?action=send', [
-        'user_id' => 'invalid_user',
-        'title' => 'Invalid target test',
-        'message' => 'Should return 400',
-    ], $adminJar, [], 'public/admin/index.php');
-    $t->assertEquals(400, $notifBadTarget['status'], 'RA-04.5 NotificationController rejects non-numeric/non-all user_id (400)');
-
-    $notifAllTarget = $t->postWithCsrf('app/Controllers/admin/NotificationController.php?action=send', [
-        'user_id' => 'all',
-        'title' => 'Explicit Broadcast ' . bin2hex(random_bytes(2)),
-        'message' => 'Explicit all target allowed',
-    ], $adminJar, [], 'public/admin/index.php');
-    $notifAllJson = json_decode($notifAllTarget['body'], true);
-    $t->assertEquals(200, $notifAllTarget['status'], 'RA-04.5 NotificationController accepts explicit user_id=all (200)');
-    $t->assertTrue(($notifAllJson['success'] ?? false) === true, 'RA-04.5 NotificationController explicit user_id=all returns success=true');
-
-    $selfBlockResp = $t->postWithCsrf('app/Controllers/admin/QuanLyTaiKhoanController.php', [
-        'action' => 'block',
-        'user_id' => $admin['id'],
-    ], $adminJar, [], 'public/admin/index.php');
-    $t->assertEquals(400, $selfBlockResp['status'], 'RA-04.5 QuanLyTaiKhoanController prevents admin self-block (400)');
-    $t->assertEquals('active', (string) $pdo->query("SELECT status FROM users WHERE id = {$admin['id']}")->fetchColumn(), 'RA-04.5 Admin status remains active after self-block attempt');
+    $adminHome = $t->httpRequest('GET', 'public/admin/index.php?page=dashboard', null, $adminJar);
+    $t->assertEquals(200, $adminHome['status'], 'RA-04.5 Admin authentication and dashboard access remain available');
+    $removedUsersPage = $t->httpRequest('GET', 'public/admin/index.php?page=users', null, $adminJar);
+    $t->assertEquals(404, $removedUsersPage['status'], 'RA-04.5 Legacy account management URL returns 404');
+    $removedAccountController = $t->httpRequest('POST', 'app/Controllers/admin/QuanLyTaiKhoanController.php', [], $adminJar);
+    $t->assertEquals(404, $removedAccountController['status'], 'RA-04.5 Legacy account action endpoint returns 404');
 
     // 6. RA-04.6: Parameterized PDO::PARAM_INT LIMIT/OFFSET execution under ATTR_EMULATE_PREPARES=false
     require_once $root . '/app/Models/extra/Search.php';
@@ -316,6 +294,44 @@ try {
     $statsJson = json_decode($statsResp['body'], true);
     $t->assertEquals(200, $statsResp['status'], 'RA-04.6 DashboardController get_stats returns HTTP 200');
     $t->assertTrue(($statsJson['success'] ?? false) === true, 'RA-04.6 DashboardController get_stats executes LIMIT queries cleanly with native prepares', $statsResp['body']);
+    $eligiblePaidSql = "payment_status = 'paid' AND status NOT IN ('cancelled','canceled','failed','expired','refunded','refund','reconciliation_required')";
+    $sumEligiblePaid = static function (string $start, string $end) use ($pdo, $eligiblePaidSql): array {
+        $stmt = $pdo->prepare("SELECT COUNT(*) AS orders_count, COALESCE(SUM(total_amount), 0) AS revenue FROM orders WHERE created_at BETWEEN ? AND ? AND $eligiblePaidSql");
+        $stmt->execute([$start, $end]);
+        $row = $stmt->fetch(PDO::FETCH_ASSOC) ?: [];
+        $count = (int) ($row['orders_count'] ?? 0);
+        $revenue = (float) ($row['revenue'] ?? 0);
+        return ['count' => $count, 'revenue' => $revenue, 'aov' => $count > 0 ? $revenue / $count : 0.0];
+    };
+    $monthStart = date('Y-m-01 00:00:00');
+    $monthEnd = date('Y-m-t 23:59:59');
+    $monthExpected = $sumEligiblePaid($monthStart, $monthEnd);
+    $t->assertEquals($monthExpected['count'], (int) ($statsJson['data']['paid_orders_count'] ?? -1), 'RA-04.6 Dashboard paid order count matches independent eligible-paid SQL');
+    $t->assertTrue(abs($monthExpected['revenue'] - (float) ($statsJson['data']['revenue'] ?? -1)) < 0.01, 'RA-04.6 Dashboard monthly revenue matches independent eligible-paid SQL');
+    $t->assertTrue(abs($monthExpected['aov'] - (float) ($statsJson['data']['aov'] ?? -1)) < 0.01, 'RA-04.6 Dashboard monthly AOV matches independent eligible-paid SQL');
+
+    $sevenDaysResp = $t->httpRequest('GET', 'app/Controllers/admin/DashboardController.php?action=get_stats&period=7days&year=' . date('Y') . '&status=all', null, $adminJar);
+    $sevenDaysJson = json_decode($sevenDaysResp['body'], true);
+    $t->assertEquals(200, $sevenDaysResp['status'], 'RA-04.6 Dashboard seven-day metrics return HTTP 200');
+    $sevenDaysExpected = $sumEligiblePaid(date('Y-m-d 00:00:00', strtotime('-6 days')), date('Y-m-d 23:59:59'));
+    $t->assertTrue(abs($sevenDaysExpected['revenue'] - (float) ($sevenDaysJson['data']['revenue'] ?? -1)) < 0.01, 'RA-04.6 Dashboard seven-day revenue matches independent eligible-paid SQL');
+    $previousSevenDaysExpected = $sumEligiblePaid(date('Y-m-d 00:00:00', strtotime('-13 days')), date('Y-m-d 23:59:59', strtotime('-7 days')));
+    $t->assertTrue(abs($previousSevenDaysExpected['revenue'] - (float) ($sevenDaysJson['data']['previous_revenue'] ?? -1)) < 0.01, 'RA-04.6 Dashboard previous seven-day revenue matches independent eligible-paid SQL');
+
+    // 7. RA-04.7: Authenticated admin orders, revenue, inventory pages execute under strict SQL mode.
+    $qaOrderNumber = (string) $pdo->query('SELECT order_number FROM orders WHERE id = ' . (int) $ord2['order_id'])->fetchColumn();
+    $ordersResp = $t->httpRequest('GET', 'admin/?page=orders&q=' . rawurlencode($qaOrderNumber), null, $adminJar);
+    $t->assertEquals(200, $ordersResp['status'], 'RA-04.7 Orders page returns HTTP 200');
+    $t->assertContains($qaOrderNumber, $ordersResp['body'], 'RA-04.7 Orders search returns matching authenticated fixture');
+    $t->assertNotContains('Không tải được dữ liệu', $ordersResp['body'], 'RA-04.7 Orders page renders without query error');
+
+    $paymentsResp = $t->httpRequest('GET', 'admin/?page=payments', null, $adminJar);
+    $t->assertEquals(200, $paymentsResp['status'], 'RA-04.7 Payments page returns HTTP 200');
+    $t->assertNotContains('Không tải được dữ liệu', $paymentsResp['body'], 'RA-04.7 Payments page renders without query error');
+
+    $stockResp = $t->httpRequest('GET', 'admin/?page=stock', null, $adminJar);
+    $t->assertEquals(200, $stockResp['status'], 'RA-04.7 Stock page returns HTTP 200');
+    $t->assertNotContains('Không tải được dữ liệu', $stockResp['body'], 'RA-04.7 Stock page renders without query error');
 } finally {
     if (!empty($createdIds['orders'])) {
         $in = implode(',', array_map('intval', $createdIds['orders']));

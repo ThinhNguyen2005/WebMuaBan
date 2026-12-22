@@ -33,22 +33,10 @@ function getUserSidebarItems() {
             'label' => 'Thông tin cá nhân'
         ],
         [
-            'id' => 'products',
-            'url' => '/user/products',
-            'icon' => 'box',
-            'label' => 'Sản phẩm của tôi'
-        ],
-        [
             'id' => 'orders',
             'url' => '/user/orders',
             'icon' => 'receipt',
             'label' => 'Đơn hàng'
-        ],
-        [
-            'id' => 'sell',
-            'url' => '/sell',
-            'icon' => 'plus-circle',
-            'label' => 'Đăng bán sản phẩm'
         ],
         [
             'id' => 'change-password',

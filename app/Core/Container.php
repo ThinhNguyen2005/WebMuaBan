@@ -182,10 +182,6 @@ function setupContainer()
         return new CartController();
     });
     
-    $container->register('orderController', function($c) {
-        return new OrderController();
-    });
-    
     // ========== Application Config ==========
     $container->register('config', function($c) {
         $appEnv = function_exists('getConfig') ? getConfig('APP_ENV', 'development') : (getenv('APP_ENV') ?: ($_ENV['APP_ENV'] ?? 'development'));

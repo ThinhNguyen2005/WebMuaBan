@@ -1,25 +1,14 @@
 // Toast helper
 function showToast(type, title, message) {
     const toastContainer = document.getElementById('toast-container') || createToastContainer();
-    const toastEl = document.createElement('div');
-    toastEl.className = `toast align-items-center text-white bg-${type === 'success' ? 'success' : 'danger'} border-0`;
-    toastEl.setAttribute('role', 'alert');
-    toastEl.setAttribute('aria-live', 'assertive');
-    toastEl.setAttribute('aria-atomic', 'true');
-    toastEl.innerHTML = `
-        <div class="d-flex">
-            <div class="toast-body text-white">
-                <strong>${title}</strong> ${message}
-            </div>
-            <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
-        </div>
-    `;
+    const toastEl = document.createElement('p');
+    toastEl.className = `catalog-toast ${type === 'success' ? 'success' : 'error'}`;
+    toastEl.setAttribute('role', 'status');
+    const strong = document.createElement('strong');
+    strong.textContent = `${title} `;
+    toastEl.append(strong, document.createTextNode(message || ''));
     toastContainer.appendChild(toastEl);
-    const toast = new bootstrap.Toast(toastEl, { delay: 3500 });
-    toast.show();
-    toastEl.addEventListener('hidden.bs.toast', function () {
-        toastEl.remove();
-    });
+    window.setTimeout(() => toastEl.remove(), 3500);
 }
 function createToastContainer() {
     let container = document.getElementById('toast-container');
@@ -111,7 +100,7 @@ function renderImagesDescPreview() {
 }
 
 document.addEventListener('DOMContentLoaded', function () {
-    var form = document.querySelector('.sell-card form');
+    var form = document.getElementById('sellForm');
     if (!form) return;
 
     // Auto-Format Price Input
@@ -131,23 +120,10 @@ document.addEventListener('DOMContentLoaded', function () {
     form.addEventListener('submit', function (e) {
         e.preventDefault();
 
-        // Gộp mô tả trước khi gửi
-        var desc = document.getElementById('description').value.trim();
-        var date = document.getElementById('purchase_date') ? document.getElementById('purchase_date').value : '';
-        var attach = document.getElementById('attachments') ? document.getElementById('attachments').value.trim() : '';
-        var fullDesc = desc;
-        if (date) {
-            fullDesc += "\nMua từ: " + date;
-        }
-        if (attach) {
-            fullDesc += "\nSản phẩm đính kèm: " + attach;
-        }
-        document.getElementById('description').value = fullDesc;
-
         var formData = new FormData(form);
 
         // Clean Price before sending
-        let rawPrice = formData.get('price').toString().replace(/\./g, '');
+        let rawPrice = String(formData.get('price') || '').replace(/\D/g, '');
         formData.set('price', rawPrice);
 
         // Xóa các file ảnh mô tả cũ (nếu có)
@@ -167,7 +143,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 showToast(data.success ? 'success' : 'danger', data.success ? 'Thành công!' : 'Thất bại!', data.message);
                 if (data.success) {
                     setTimeout(function () {
-                        window.location.href = (window.baseUrl || '') + 'app/View/product/Product.php';
+                        window.location.href = (window.baseUrl || '/') + 'admin/stock';
                     }, 1500);
                 }
             })

@@ -101,7 +101,7 @@
 .header-logo-text {
   font-size: 20px;
   font-weight: 700;
-  color: var(--primary, #2563eb);
+  color: #244b36;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;

@@ -1,0 +1,37 @@
+.gh-products .gh-product-rail{display:grid;grid-auto-columns:minmax(245px,1fr);grid-auto-flow:column;gap:18px;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;padding:4px 2px 18px}
+.gh-products .gh-product-rail::-webkit-scrollbar{display:none}
+.gh-products .gh-product{min-width:0;scroll-snap-align:start;padding:0 0 14px;background:#fff;border:1px solid #e5e4db;border-radius:4px;overflow:hidden}
+.gh-products .gh-product-image{position:relative;display:block;aspect-ratio:1/1;overflow:hidden;background:#f2f0e8}
+.gh-products .gh-product-image img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;transition:opacity .24s ease,transform .45s ease}
+.gh-products .gh-product-image-front{z-index:1;opacity:1}
+.gh-products .gh-product-image-back{z-index:2;opacity:0;transform:scale(1.45);object-position:center}
+.gh-products .gh-product-image:hover .gh-product-image-back,.gh-products .gh-product-image:focus-visible .gh-product-image-back,.gh-products .gh-product:focus-within .gh-product-image-back{opacity:1}
+.gh-products .gh-product-image:hover .gh-product-image-front,.gh-products .gh-product-image:focus-visible .gh-product-image-front,.gh-products .gh-product:focus-within .gh-product-image-front{opacity:0}
+.gh-products .gh-product-image img[src*="canvas-bag-cutout"]{object-fit:contain!important;padding:12px}
+.gh-products .gh-product-meta,.gh-products .gh-product h3,.gh-products .gh-product-description,.gh-products .gh-product-buy{margin-left:15px;margin-right:15px}
+.gh-products .gh-product-meta{margin-top:13px;margin-bottom:5px;color:#70766d;font-size:10px;letter-spacing:.08em;text-transform:uppercase}
+.gh-products .gh-product h3{min-height:0;margin-top:0;margin-bottom:5px;font-size:16px;line-height:1.3}
+.gh-products .gh-product h3 a{color:inherit;text-decoration:none}
+.gh-products .gh-product-description{min-height:2.6em;margin-top:0;margin-bottom:12px;color:#687268;font-size:12px;line-height:1.4}
+.gh-products .gh-product-buy{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.gh-products .gh-product-buy strong{color:#244b39;font-size:14px}
+.gh-products .gh-cart-add{display:grid;place-items:center;width:36px;height:36px;min-height:0;padding:0;flex:0 0 36px;margin:0;border:1px solid #e6e2d4;border-radius:2px;background:#eeeade;color:#244b39;font:inherit;font-size:13px;cursor:pointer;transition:background .2s ease,color .2s ease}
+.gh-products .gh-cart-add:hover,.gh-products .gh-cart-add:focus-visible{background:#244b39;color:#fff}
+.gh-products .gh-cart-add:focus-visible,.gh-products .gh-product-image:focus-visible{outline:2px solid #284f3c;outline-offset:3px}
+@media(max-width:700px){.gh-products .gh-product-rail{grid-auto-columns:minmax(72vw,1fr);gap:12px;scroll-padding-inline:8px}}
+@media(prefers-reduced-motion:reduce){.gh-products .gh-product-image img,.gh-products .gh-cart-add{transition:none}}
+/* Final card rhythm: shared baseline, quiet presentation and touch-sized actions. */
+.gh-products .gh-product{display:flex;flex-direction:column;background:transparent;border:0;border-radius:0;padding-bottom:0}
+.gh-products .gh-product-image{flex:none}
+.gh-products .gh-product-meta{font-size:11px;letter-spacing:.06em;color:#58655c}
+.gh-products .gh-product h3{font-size:17px;line-height:1.35;margin-bottom:7px}
+.gh-products .gh-product-description{min-height:3em;margin-bottom:14px;color:#536158;font-size:13px;line-height:1.5}
+.gh-products .gh-product-buy{margin-top:auto;min-height:44px}
+.gh-products .gh-product-buy strong{font-size:15px;color:#173f32}
+.gh-products .gh-cart-add{width:44px;height:44px;min-height:44px;flex-basis:44px;border:0;background:#eeeade;color:#173f32}
+.gh-products .gh-product-rail:focus-visible{outline:2px solid #24583e;outline-offset:4px}
+@media(max-width:700px){.gh-products .gh-product-rail{grid-auto-columns:minmax(72vw,1fr);overflow-y:hidden}}
+/* Use a restrained image swap so the second product view stays a subtle detail. */
+.gh-products .gh-product-image img{transition:opacity .4s ease,transform .55s cubic-bezier(.2,.7,.2,1)}
+.gh-products .gh-product-image-back{transform:scale(1.04)}
+@media(prefers-reduced-motion:reduce){.gh-products .gh-product-image img{transition:none}}

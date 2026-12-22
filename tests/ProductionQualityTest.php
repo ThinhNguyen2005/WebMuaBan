@@ -30,6 +30,17 @@ $t->assertNotContains('admin-style.css', $homeResp['body'], 'F-15.2 Home omits a
 $t->assertNotContains('clerk-auth-container', $homeResp['body'], 'F-14.1 Home omits unused #clerk-auth-container');
 $t->assertNotContains('user-scalable=no', $homeResp['body'], 'F-16.1 Home omits user-scalable=no');
 $t->assertNotContains('maximum-scale=1', $homeResp['body'], 'F-16.1 Home omits maximum-scale=1');
+$articlesResp = $t->httpRequest('GET', 'articles');
+$t->assertEquals(200, $articlesResp['status'], 'Green editorial index returns HTTP 200');
+$t->assertContains('GÓC SỐNG XANH', $articlesResp['body'], 'Editorial index renders green content intro');
+$t->assertContains('/articles?slug=', $articlesResp['body'], 'Editorial cards link to article detail');
+$detailArticleResp = $t->httpRequest('GET', 'articles?slug=xe-dap-cu-them-vong-doi');
+$t->assertEquals(200, $detailArticleResp['status'], 'Published editorial detail returns HTTP 200');
+$t->assertContains('Một chiếc xe đạp cũ', $detailArticleResp['body'], 'Editorial detail renders article title');
+$promotionsResp = $t->httpRequest('GET', 'promotions');
+$t->assertEquals(200, $promotionsResp['status'], 'Promotions page returns HTTP 200');
+$t->assertContains('Xem sản phẩm', $promotionsResp['body'], 'Promotions provide a product browse path');
+$t->assertContains('Giỏ hàng', $promotionsResp['body'], 'Promotions provide a cart path');
 $t->assertTrue(
     preg_match('/unified-product-cards\.css\?v=\d+/', $homeResp['body']) === 1,
     'F-15.1 Home uses numeric filemtime asset version for unified-product-cards.css'
@@ -84,21 +95,17 @@ $poisonSitemap = $t->httpRequest('GET', 'sitemap.xml', ['headers' => ['Host: evi
 $t->assertEquals(200, $poisonSitemap['status'], 'RA-08.2 /sitemap.xml responds cleanly under untrusted Host header');
 $t->assertNotContains('evil.example.com', $poisonSitemap['body'], 'RA-08.2 /sitemap.xml ignores poisoned Host header');
 
-// 6. F-15.3 Poll scripts enforce visibility guard & in-flight lock
-$pollFiles = [
-    'public/assets/js/cart-count-realtime.js',
-    'public/assets/js/user_chat_system.js',
-    'public/assets/js/admin_chat_system.js',
-];
-foreach ($pollFiles as $rel) {
-    $src = file_get_contents($root . '/' . $rel);
-    $t->assertTrue($src !== false && strpos($src, 'visibilityState') !== false, "F-15.3 {$rel} checks document.visibilityState");
-}
+// 6. F-15.3 Retired polling scripts are absent; the storefront header renders cart state directly.
+$t->assertTrue(!is_file($root . '/public/assets/js/cart-count-realtime.js'), 'F-15.3 Retired cart-count polling script is absent');
+$t->assertTrue(!is_file($root . '/public/assets/js/user_chat_system.js') && !is_file($root . '/public/assets/js/admin_chat_system.js'), 'F-15.3 Retired chat polling scripts are absent');
 
 // 7. RA-08.2 SEO meta description and <main> landmarks on Home & Products
 $t->assertContains('<meta name="description"', $homeResp['body'], 'RA-08.2 Home declares meta description');
 $t->assertContains('<main id="main-content"', $homeResp['body'], 'RA-08.1 Home declares <main id="main-content"> landmark');
 $t->assertContains('footer.css?v=', $homeResp['body'], 'RA-08.1 Home cache-busts footer.css with assetUrl');
+$t->assertContains('class="contact-float" href="#contact"', $homeResp['body'], 'RA-08.1 Home offers a direct contact anchor');
+$t->assertNotContains('id="chat-trigger"', $homeResp['body'], 'RA-08.1 Home does not render a live chat launcher');
+$t->assertNotContains('user_chat_system.js', $homeResp['body'], 'RA-08.1 Home does not load the live chat script');
 $t->assertContains('.hero-btn.btn-transparent, .hero-btn.btn-transparent:hover { color: #ffffff !important; }', $homeResp['body'], 'RA-08.1 FrontendThemeRenderer keeps white high-contrast hero CTA text');
 
 $productsResp = $t->httpRequest('GET', 'products');
@@ -110,7 +117,8 @@ $t->assertContains('<main id="main-content"', $productsResp['body'], 'RA-08.1 /p
 $indexCss = (string) file_get_contents($root . '/public/assets/css/index.css');
 $homeImpCss = (string) file_get_contents($root . '/public/assets/css/home-improvements.css');
 $mobileCss = (string) file_get_contents($root . '/public/assets/css/mobile-responsive-enhanced.css');
-$chatCss = (string) file_get_contents($root . '/public/assets/css/chat_widget_modern.css');
+$chatCssPath = $root . '/public/assets/css/chat_widget_modern.css';
+$chatCss = is_file($chatCssPath) ? (string) file_get_contents($chatCssPath) : '';
 $headerCss = (string) file_get_contents($root . '/public/assets/css/header-simple.css');
 $footerCss = (string) file_get_contents($root . '/public/assets/css/footer.css');
 
@@ -119,9 +127,11 @@ $t->assertContains('#ffffff', $indexCss, 'RA-08.1 index.css uses #ffffff high-co
 $t->assertContains('#ffffff', $homeImpCss, 'RA-08.1 home-improvements.css uses #ffffff high-contrast .btn-transparent text');
 $t->assertContains(':focus-visible', $indexCss, 'RA-08.1 index.css defines global :focus-visible outline');
 $t->assertContains(':focus-visible', $mobileCss, 'RA-08.1 mobile-responsive-enhanced.css defines :focus-visible outline');
-$t->assertContains(':focus-visible', $chatCss, 'RA-08.1 chat_widget_modern.css defines :focus-visible outline');
+$t->assertTrue(!is_file($chatCssPath), 'RA-08.1 Retired chat widget stylesheet is absent');
 $t->assertContains(':focus-visible', $headerCss, 'RA-08.1 header-simple.css defines :focus-visible outline');
-$t->assertContains('padding: 30px 0 88px', $footerCss, 'RA-08.1 footer.css clears floating mobile chat trigger');
+$t->assertContains('padding: 30px 0 88px', $footerCss, 'RA-08.1 footer.css clears floating contact navigation');
+$t->assertContains('color: #315a40', $footerCss, 'RA-08.1 contact navigation uses a high-contrast green label');
+$t->assertContains('body:has(#checkout-form) .contact-float', $footerCss, 'RA-08.1 contact navigation stays clear of checkout actions');
 
 // 9. RA-08.2 Composite index existence & optimizer usage via temporary seeded rows
 $requiredCompositeIndexes = [

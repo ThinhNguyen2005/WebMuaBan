@@ -47,21 +47,6 @@ class ViewHelper
     }
     
     /**
-     * Get rating display
-     */
-    public static function getRatingDisplay($product)
-    {
-        $rating = isset($product['rating']) ? number_format($product['rating'], 1) : '5.0';
-        $sales = isset($product['sales_count']) ? number_format($product['sales_count']) : rand(10, 500);
-        
-        return '<div class="product-rating">
-                    <span class="stars"><i class="fas fa-star"></i> ' . $rating . '</span>
-                    <span class="separator">•</span>
-                    <span class="sales">Đã bán ' . $sales . '</span>
-                </div>';
-    }
-    
-    /**
      * Get discount percentage badge
      */
     public static function getDiscountBadge($price, $originalPrice)

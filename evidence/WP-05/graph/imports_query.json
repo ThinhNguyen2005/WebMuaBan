@@ -1,0 +1,1 @@
+{"project":"D-website-WebMuaBan","format":"json","max_rows":99998,"max_output_tokens":10000,"query":"MATCH (a)-[r:IMPORTS]->(b) WHERE a.file_path STARTS WITH \"app/\" AND b.file_path STARTS WITH \"app/\" RETURN a.file_path, b.file_path, count(*) AS imports LIMIT 99998"}

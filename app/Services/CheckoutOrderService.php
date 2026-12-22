@@ -1,6 +1,7 @@
 <?php
 
 require_once __DIR__ . '/OrderLifecycleService.php';
+require_once __DIR__ . '/GuestOrderLookupService.php';
 
 /**
  * Transactional service for order creation, DB-authoritative pricing,
@@ -25,10 +26,13 @@ final class CheckoutOrderService
      * @param array $options Optional ['payment_method', 'coupon_code', 'shipping_address', 'shipping_phone', 'notes']
      * @return array{order_id:int,order_number:string,subtotal_amount:int,discount_amount:int,total_amount:int,coupon_id:?int,coupon_code:?string,payment_method:string,payment_status:string,status:string,inventory_state:string,reservation_expires_at:?string,items:array}
      */
-    public function createOrder(int $buyerId, array $items, array $options = []): array
+    public function createOrder(?int $buyerId, array $items, array $options = []): array
     {
-        if ($buyerId <= 0) {
-            throw new InvalidArgumentException('Bạn cần đăng nhập để đặt hàng.');
+        if ($buyerId !== null && $buyerId <= 0) {
+            $buyerId = null;
+        }
+        if ($buyerId === null && (trim((string) ($options['shipping_name'] ?? '')) === '' || trim((string) ($options['shipping_phone'] ?? '')) === '' || trim((string) ($options['shipping_address'] ?? '')) === '')) {
+            throw new InvalidArgumentException('Vui lòng nhập họ tên, số điện thoại và địa chỉ nhận hàng.');
         }
 
         $normalized = [];
@@ -59,6 +63,10 @@ final class CheckoutOrderService
         $couponCode = strtoupper(trim((string) ($options['coupon_code'] ?? '')));
         $shippingAddress = trim((string) ($options['shipping_address'] ?? ''));
         $shippingPhone = trim((string) ($options['shipping_phone'] ?? ''));
+        $normalizedShippingPhone = GuestOrderLookupService::normalizeVietnamesePhone($shippingPhone);
+        if ($buyerId === null && $normalizedShippingPhone === null) {
+            throw new InvalidArgumentException('Vui lòng nhập số điện thoại nhận hàng hợp lệ.');
+        }
         $notes = trim((string) ($options['notes'] ?? ''));
 
         // Server always owns order_number generation; ignore any client-submitted order_number/order_id.
@@ -101,7 +109,7 @@ final class CheckoutOrderService
                 }
                 $product = $productsById[$pid];
 
-                if ((int) $product['user_id'] === $buyerId) {
+                if ($buyerId !== null && (int) $product['user_id'] === $buyerId) {
                     throw new RuntimeException("Bạn không thể tự mua sản phẩm '{$product['title']}' do chính mình đăng bán.");
                 }
                 if ($product['status'] !== 'active') {
@@ -155,12 +163,21 @@ final class CheckoutOrderService
                     throw new RuntimeException('Mã giảm giá đã hết lượt sử dụng.');
                 }
 
+                $phone = $normalizedShippingPhone;
                 $dupStmt = $this->pdo->prepare(
-                    "SELECT COUNT(*) FROM orders
-                     WHERE buyer_id = ? AND coupon_id = ? AND status NOT IN ('cancelled','failed','expired')"
+                    "SELECT buyer_id, recipient_phone_normalized, recipient_phone, shipping_phone FROM orders
+                     WHERE coupon_id = ? AND status NOT IN ('cancelled','failed','expired') FOR UPDATE"
                 );
-                $dupStmt->execute([$buyerId, (int) $coupon['id']]);
-                if ((int) $dupStmt->fetchColumn() > 0) {
+                $dupStmt->execute([(int) $coupon['id']]);
+                $duplicate = false;
+                foreach ($dupStmt->fetchAll(PDO::FETCH_ASSOC) as $priorOrder) {
+                    if ($buyerId !== null && (int) ($priorOrder['buyer_id'] ?? 0) === $buyerId) { $duplicate = true; break; }
+                    if ($phone !== null) {
+                        $priorPhone = GuestOrderLookupService::normalizeVietnamesePhone((string) ($priorOrder['recipient_phone_normalized'] ?: ($priorOrder['recipient_phone'] ?: $priorOrder['shipping_phone'])));
+                        if ($priorPhone === $phone) { $duplicate = true; break; }
+                    }
+                }
+                if ($duplicate) {
                     throw new RuntimeException('Bạn đã sử dụng mã giảm giá này trước đó.');
                 }
 
@@ -212,15 +229,18 @@ final class CheckoutOrderService
 
             $stmtOrder = $this->pdo->prepare(
                 "INSERT INTO orders (
-                    order_number, buyer_id, subtotal_amount, coupon_id, coupon_consumed, coupon_code,
+                    order_number, buyer_id, recipient_name, recipient_phone, recipient_phone_normalized, subtotal_amount, coupon_id, coupon_consumed, coupon_code,
                     discount_amount, shipping_address, shipping_phone, total_amount,
                     status, payment_method, payment_status, inventory_state, reservation_expires_at,
                     notes, created_at, updated_at
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())"
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW(), NOW())"
             );
             $stmtOrder->execute([
                 $orderNumber,
                 $buyerId,
+                trim((string) ($options['shipping_name'] ?? '')) ?: null,
+                trim((string) ($options['shipping_phone'] ?? '')) ?: null,
+                GuestOrderLookupService::normalizeVietnamesePhone((string) ($options['shipping_phone'] ?? '')),
                 $subtotalAmount,
                 $couponId,
                 $couponConsumed,
@@ -248,8 +268,8 @@ final class CheckoutOrderService
             );
             $stockStmt = $this->pdo->prepare(
                 "UPDATE products
-                 SET stock_quantity = stock_quantity - ?,
-                     status = CASE WHEN stock_quantity - ? <= 0 THEN 'sold' ELSE status END
+                 SET status = CASE WHEN stock_quantity <= ? THEN 'sold' ELSE status END,
+                     stock_quantity = stock_quantity - ?
                  WHERE id = ? AND status = 'active' AND stock_quantity >= ?"
             );
             $notiStmt = $this->pdo->prepare("INSERT INTO notifications (user_id, title, message, type) VALUES (?, 'Đơn hàng mới', ?, 'order')");
@@ -284,7 +304,11 @@ final class CheckoutOrderService
                 }
             }
 
-            $this->removeBuyerCartItems($buyerId, $productIds);
+            if ($buyerId !== null) {
+                $this->removeBuyerCartItems($buyerId, $productIds);
+            } elseif (!empty($options['guest_token']) && preg_match('/^[a-f0-9]{64}$/', (string) $options['guest_token'])) {
+                $this->removeGuestCartItems((string) $options['guest_token'], $productIds);
+            }
 
             if ($startedTx) {
                 $this->pdo->commit();
@@ -381,5 +405,13 @@ final class CheckoutOrderService
                 WHERE c.user_id = ? AND ci.product_id IN ($placeholders)";
         $stmt = $this->pdo->prepare($sql);
         $stmt->execute(array_merge([$buyerId], $productIds));
+    }
+
+    private function removeGuestCartItems(string $token, array $productIds): void
+    {
+        if (!$productIds) return;
+        $placeholders = implode(',', array_fill(0, count($productIds), '?'));
+        $stmt = $this->pdo->prepare("DELETE ci FROM cart_items ci JOIN carts c ON ci.cart_id=c.id WHERE c.guest_token=? AND ci.product_id IN ($placeholders)");
+        $stmt->execute(array_merge([$token], $productIds));
     }
 }

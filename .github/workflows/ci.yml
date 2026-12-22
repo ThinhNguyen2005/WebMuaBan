@@ -65,8 +65,12 @@ jobs:
           mysql -h 127.0.0.1 -P 13307 -u root muabandocu_qa < data/muabandocu.sql
           mysql -h 127.0.0.1 -P 13307 -u root muabandocu_qa < data/migrations/002_production_remediation.sql
           mysql -h 127.0.0.1 -P 13307 -u root muabandocu_qa < data/migrations/003_release_blocker_remediation.sql
+          mysql -h 127.0.0.1 -P 13307 -u root muabandocu_qa < data/migrations/004_green_storefront.sql
+          mysql -h 127.0.0.1 -P 13307 -u root muabandocu_qa < data/migrations/006_newsletter_subscriptions.sql
           mysql -h 127.0.0.1 -P 13307 -u root muabandocu_qa < data/migrations/002_production_remediation.sql
           mysql -h 127.0.0.1 -P 13307 -u root muabandocu_qa < data/migrations/003_release_blocker_remediation.sql
+          mysql -h 127.0.0.1 -P 13307 -u root muabandocu_qa < data/migrations/004_green_storefront.sql
+          mysql -h 127.0.0.1 -P 13307 -u root muabandocu_qa < data/migrations/006_newsletter_subscriptions.sql
 
       - name: Configure and start Apache against public/ DocumentRoot
         run: |

@@ -15,26 +15,15 @@ if (session_status() === PHP_SESSION_NONE) {
     session_start();
 }
 $userId = isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : 0;
-if ($userId <= 0) {
-    if (!$isFormRedirect) {
-        header('Content-Type: application/json; charset=utf-8');
-        http_response_code(401);
-        echo json_encode(['code' => '98', 'message' => 'Bạn cần đăng nhập để thanh toán.', 'data' => null], JSON_UNESCAPED_UNICODE);
-        exit;
-    }
-    $_SESSION['login_redirect_url'] = BASE_URL . 'checkout';
-    $_SESSION['error_message'] = 'Bạn cần đăng nhập để thanh toán.';
-    header('Location: ' . BASE_URL . 'login');
-    exit;
-}
+$buyerId = $userId > 0 ? $userId : null;
 
 try {
     $cartController = new CartController($pdo);
     if (!empty($_SESSION['checkout_selected_ids'])) {
         $selectedIds = array_map('intval', explode(',', (string) $_SESSION['checkout_selected_ids']));
-        $cartItems = $cartController->getSelectedCartItems($selectedIds);
+        $cartItems = $buyerId !== null ? $cartController->getSelectedCartItems($selectedIds) : $cartController->getSelectedGuestCartItems($selectedIds);
     } else {
-        $cartItems = $cartController->getCartItems();
+        $cartItems = $buyerId !== null ? $cartController->getCartItems() : $cartController->getGuestCartItems();
     }
 
     $orderItemsInput = [];
@@ -45,29 +34,29 @@ try {
         ];
     }
 
-    $fullName = trim((string) ($_POST['txt_billing_fullname'] ?? ''));
-    $mobile = trim((string) ($_POST['txt_billing_mobile'] ?? ''));
-    $specificAddress = trim((string) ($_POST['specific_address'] ?? ''));
+    $fullName = trim((string) ($_POST['shipping_name'] ?? $_POST['txt_billing_fullname'] ?? ''));
+    $mobile = trim((string) ($_POST['shipping_phone'] ?? $_POST['txt_billing_mobile'] ?? $_POST['txt_billing_phone'] ?? ''));
+    $specificAddress = trim((string) ($_POST['specific_address'] ?? $_POST['shipping_address'] ?? ''));
     $billAddress = trim((string) ($_POST['txt_inv_addr1'] ?? ''));
-    $billCity = trim((string) ($_POST['txt_bill_city'] ?? ''));
-    $shippingAddressFull = trim($billAddress . ($billCity !== '' ? ', ' . $billCity : ''));
+    $billCity = trim((string) ($_POST['shipping_province'] ?? $_POST['txt_bill_city'] ?? ''));
+    $shippingWard = trim((string) ($_POST['shipping_ward'] ?? ''));
+    $addressParts = array_values(array_unique(array_filter([$specificAddress, $shippingWard, $billCity])));
+    if (!$addressParts && $billAddress !== '') $addressParts = [$billAddress];
+    $shippingAddressFull = implode(', ', $addressParts);
+    if ($fullName === '' || $mobile === '' || $specificAddress === '' || preg_match('/^[,\s]+$/', $shippingAddressFull)) {
+        throw new InvalidArgumentException('Vui lòng nhập họ tên, số điện thoại và địa chỉ cụ thể nhận hàng.');
+    }
 
-    if (isset($_POST['save_info']) && $_POST['save_info'] == '1' && $fullName !== '') {
+    if ($userId > 0 && isset($_POST['save_info']) && $_POST['save_info'] == '1' && $fullName !== '') {
         $updateUserStmt = $pdo->prepare("UPDATE users SET full_name = ?, phone = ?, address = ? WHERE id = ?");
         $updateUserStmt->execute([$fullName, $mobile, $specificAddress !== '' ? $specificAddress : $shippingAddressFull, $userId]);
     }
 
     $orderDesc = trim((string) ($_POST['order_desc'] ?? 'Thanh toan don hang'));
     $customerOrderNotes = trim((string) ($_POST['order_notes'] ?? ''));
-    $orderNotesForDb = $orderDesc;
+    $orderNotesForDb = '';
     if ($customerOrderNotes !== '') {
         $orderNotesForDb .= "\nGhi chú khách hàng: " . $customerOrderNotes;
-    }
-    if ($shippingAddressFull !== '') {
-        $orderNotesForDb .= "\nĐịa chỉ giao hàng: " . $shippingAddressFull;
-    }
-    if ($mobile !== '') {
-        $orderNotesForDb .= "\nSĐT người nhận: " . $mobile;
     }
 
     $appliedCouponCode = (string) ($_SESSION['applied_coupon']['code'] ?? ($_POST['coupon_code'] ?? ''));
@@ -77,17 +66,21 @@ try {
     }
 
     $checkoutSvc = new CheckoutOrderService($pdo);
-    $orderSummary = $checkoutSvc->createOrder($userId, $orderItemsInput, [
+    $orderSummary = $checkoutSvc->createOrder($buyerId, $orderItemsInput, [
         'payment_method' => $paymentMethod,
         'coupon_code' => $appliedCouponCode,
         'shipping_address' => $shippingAddressFull !== '' ? $shippingAddressFull : $specificAddress,
         'shipping_phone' => $mobile,
+        'shipping_name' => $fullName,
         'notes' => $orderNotesForDb,
+        'guest_token' => $buyerId === null ? (string) ($_SESSION['guest_token'] ?? '') : '',
     ]);
+
+    if ($buyerId === null) $_SESSION['guest_last_order_number'] = $orderSummary['order_number'];
 
     unset($_SESSION['applied_coupon'], $_SESSION['checkout_selected_ids']);
 
-    if (function_exists('log_user_action')) {
+    if ($userId > 0 && function_exists('log_user_action')) {
         log_user_action($pdo, $userId, 'create_order', "Tạo đơn hàng: {$orderSummary['order_number']}", [
             'order_id' => $orderSummary['order_id'],
             'order_number' => $orderSummary['order_number'],

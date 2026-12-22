@@ -161,8 +161,12 @@ try {
     $stock1AfterCreate = (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prod1}")->fetchColumn();
     $t->assertEquals(0, $stock1AfterCreate, 'RA-01 Zero-total order deducts stock 1 -> 0 on creation');
 
-    $c1 = $t->postWithCsrf('api/orders/cancel', ['order_id' => (int) ($ord1Row['id'] ?? 0)], $jar1);
-    $t->assertEquals(200, $c1['status'], 'RA-01 Cancelling zero-total confirmed order returns 200');
+    $wrongOwnerCancel = $lifecycleSvc->cancelOrder((int) ($ord1Row['id'] ?? 0), (int) $seller['id']);
+    $t->assertTrue(($wrongOwnerCancel['success'] ?? true) === false, 'RA-01 A different buyer cannot cancel the order');
+    $c1 = $lifecycleSvc->cancelOrder((int) ($ord1Row['id'] ?? 0), (int) $buyer1['id']);
+    $t->assertTrue(($c1['success'] ?? false) === true, 'RA-01 OrderLifecycleService cancels zero-total confirmed order');
+    $retiredCancelApi = $t->httpRequest('POST', 'api/orders/cancel', ['order_id' => (int) ($ord1Row['id'] ?? 0)], $jar1);
+    $t->assertEquals(404, $retiredCancelApi['status'], 'RA-01 Retired /api/orders/cancel returns 404 to logged-in buyer');
     $ord1AfterCancel = $pdo->query("SELECT status, inventory_state, coupon_consumed FROM orders WHERE id = " . (int) ($ord1Row['id'] ?? 0))->fetch(PDO::FETCH_ASSOC);
     $prod1AfterCancel = $pdo->query("SELECT stock_quantity, status FROM products WHERE id = {$prod1}")->fetch(PDO::FETCH_ASSOC);
     $cp1AfterCancel = (int) $pdo->query("SELECT used_count FROM coupons WHERE id = {$cp1['id']}")->fetchColumn();
@@ -173,10 +177,25 @@ try {
     $t->assertEquals('active', $prod1AfterCancel['status'] ?? null, 'RA-01 Cancel restores product status sold -> active');
     $t->assertEquals(0, $cp1AfterCancel, 'RA-01 Cancel releases coupon used_count 1 -> 0');
 
+    $wrongOwnerReorder = $lifecycleSvc->reorder((int) ($ord1Row['id'] ?? 0), (int) $seller['id']);
+    $t->assertTrue(($wrongOwnerReorder['success'] ?? true) === false, 'RA-01 A different buyer cannot reorder the order');
+    if (session_status() === PHP_SESSION_NONE) session_start();
+    $previousSessionUserId = $_SESSION['user_id'] ?? null;
+    $_SESSION['user_id'] = (int) $buyer1['id'];
+    try {
+        $reorderResult = $lifecycleSvc->reorder((int) ($ord1Row['id'] ?? 0), (int) $buyer1['id']);
+    } finally {
+        if ($previousSessionUserId === null) unset($_SESSION['user_id']);
+        else $_SESSION['user_id'] = $previousSessionUserId;
+    }
+    $t->assertTrue(($reorderResult['success'] ?? false) === true, 'RA-01 OrderLifecycleService reorders available stock to buyer cart');
+    $retiredReorderApi = $t->httpRequest('POST', 'api/orders/reorder', ['order_id' => (int) ($ord1Row['id'] ?? 0)], $jar1);
+    $t->assertEquals(404, $retiredReorderApi['status'], 'RA-01 Retired /api/orders/reorder returns 404 to logged-in buyer');
+
     // Duplicate cancel rejected & stock remains 1
-    $c1Dup = $t->postWithCsrf('api/orders/cancel', ['order_id' => (int) ($ord1Row['id'] ?? 0)], $jar1);
+    $c1Dup = $lifecycleSvc->cancelOrder((int) ($ord1Row['id'] ?? 0), (int) $buyer1['id']);
     $stock1AfterDup = (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prod1}")->fetchColumn();
-    $t->assertEquals(400, $c1Dup['status'], 'Duplicate cancel returns 400');
+    $t->assertTrue(($c1Dup['success'] ?? true) === false, 'Duplicate cancel is rejected by OrderLifecycleService');
     $t->assertEquals(1, $stock1AfterDup, 'Duplicate cancel does not double-restore stock');
 
     // 2. RA-02 Client order_id injection rejected & hard 15-min VNPay reservation blocks second buyer on last unit

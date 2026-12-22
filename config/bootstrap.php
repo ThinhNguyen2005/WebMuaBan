@@ -84,16 +84,6 @@ function getRelativePath() {
     }
 }
 
-/**
- * Helper function để debug nhanh
- */
-function dd($var) {
-    echo '<pre>';
-    var_dump($var);
-    echo '</pre>';
-    die();
-}
-
 // Helper function hiển thị lỗi thân thiện
 function show_error($message, $code = 500) {
     http_response_code($code);

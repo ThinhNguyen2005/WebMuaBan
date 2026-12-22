@@ -1,24 +1,13 @@
 <?php
-require_once '../../../config/config.php';
-
-$slug = isset($_GET['slug']) ? $_GET['slug'] : '';
-
-if (!$slug) {
-    header('Location: ' . BASE_URL . 'public/index.php');
+require_once __DIR__ . '/../../../config/config.php';
+$id = filter_input(INPUT_GET, 'id', FILTER_VALIDATE_INT) ?: 0;
+$slug = trim((string)($_GET['slug'] ?? ''));
+$stmt = $pdo->prepare("SELECT id FROM categories WHERE status = 'active' AND (id = ? OR slug = ?) LIMIT 1");
+$stmt->execute([$id, $slug]);
+$categoryId = (int)($stmt->fetchColumn() ?: 0);
+if ($categoryId > 0) {
+    header('Location: ' . BASE_URL . 'products?category=' . $categoryId, true, 302);
     exit;
 }
-
-// Get category info
-$stmt = $pdo->prepare("SELECT * FROM categories WHERE slug = ?");
-$stmt->execute([$slug]);
-$category = $stmt->fetch(PDO::FETCH_ASSOC);
-
-if (!$category) {
-    header('Location: ' . BASE_URL . 'public/index.php');
-    exit;
-}
-
-// Redirect to products page with category filter
-header('Location: ' . BASE_URL . 'public/index.php?page=products&category=' . $category['id']);
-exit;
-?>
+http_response_code(404);
+require APP_PATH . '/View/errors/not-found.php';

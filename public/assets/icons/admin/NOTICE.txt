@@ -1,0 +1,1 @@
+Lucide icons from lucide-static v0.468.0 (ISC). Source: https://github.com/lucide-icons/lucide/tree/0.468.0/icons. Copyright (c) Lucide Contributors. See LICENSE.

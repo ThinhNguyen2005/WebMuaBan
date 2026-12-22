@@ -1,0 +1,30 @@
+.dash-intro h1 { margin:0; font:700 clamp(26px,2.2vw,32px)/1.2 AdminRoboto,Roboto,'Segoe UI',Arial,sans-serif; letter-spacing:-.02em; color:var(--admin-forest); }
+.dash-intro>div>p:last-child { margin:8px 0 0; color:#45584c; font-size:14px; line-height:1.5; }
+.dash-eyebrow,.dash-range,.dash-kpis article>span,.dash-kpis article small,.dash-stock-link>span,.dash-panel>header p,.dash-empty,.dash-order small { color:#45584c; }
+.dash-range { font-size:13px; }
+.dash-range select { min-height:42px; font-size:14px; }
+.dash-kpis article strong,.dash-stock-link b { font-family:AdminRoboto,Roboto,'Segoe UI',Arial,sans-serif!important; }
+.dash-stock-link { color:#173f32; }
+.dash-revenue,.dash-revenue :is(span,h2,.dash-live,.dash-revenue-foot) { color:#fff; }
+.dash-chart-wrap { position:relative; min-width:0; overflow:visible; }
+#dash-revenue-chart { position:absolute; inset:0; display:block; width:100%; height:100%; min-height:0; max-height:100%; touch-action:pan-y; }
+#dash-revenue-chart:focus-visible { outline:3px solid #c8ebcd; outline-offset:3px; border-radius:4px; }
+.dash-chart-tooltip { position:absolute; z-index:3; transform:translate(-50%,-100%); width:max-content; max-width:none; padding:8px 11px; border:1px solid #b7d7bd; border-radius:6px; background:#fff; color:#173f32; font:600 14px/1.25 AdminRoboto,Roboto,'Segoe UI',Arial,sans-serif; white-space:nowrap; box-shadow:0 3px 12px rgba(0,0,0,.22); pointer-events:none; }
+.dash-chart-tooltip[hidden] { display:none; }
+.dash-chart-summary { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+.dash-chart-zero { position:absolute; z-index:1; top:50%; left:50%; width:max-content; max-width:calc(100% - 24px); margin:0; padding:10px 14px; transform:translate(-50%,-50%); border:1px solid #9bb9a3; border-radius:4px; background:#204d3b; color:#f4f7f3; font-size:14px; font-weight:600; line-height:1.4; text-align:center; }
+.dash-chart-zero[hidden] { display:none; }
+#dash-chart-live { position:absolute!important; width:1px!important; height:1px!important; padding:0!important; margin:-1px!important; overflow:hidden!important; clip:rect(0,0,0,0)!important; white-space:nowrap!important; border:0!important; }
+.dash-product>span:nth-last-child(2) { color:#45584c; }
+.dash-revenue.is-zero { min-height:220px; }
+.dash-revenue.is-zero .dash-chart-wrap { flex:0 0 90px; height:90px; min-height:90px; }
+@media(max-width:800px) {
+  .dash-range { font-size:13px; }
+  .dash-revenue.is-zero { min-height:210px; }
+  .dash-revenue.is-zero .dash-chart-wrap { flex-basis:76px; height:76px; min-height:76px; }
+}
+@media(max-width:650px) {
+  .dash-chart-tooltip { font-size:13px; }
+  .dash-chart-zero { font-size:13px; }
+  .dash-intro h1 { font-size:26px; }
+}

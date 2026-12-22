@@ -44,7 +44,6 @@ class Autoloader
             'CartController' => __DIR__ . '/../Controllers/cart/CartController.php',
             'ProductController' => __DIR__ . '/../Controllers/product/ProductController.php',
             'ProductUserController' => __DIR__ . '/../Controllers/product/ProductUserController.php',
-            'OrderController' => __DIR__ . '/../Controllers/order/OrderController.php',
             'AdminController' => __DIR__ . '/../Controllers/admin/AdminController.php',
             'SellController' => __DIR__ . '/../Controllers/sell/SellController.php',
             'ExtraController' => __DIR__ . '/../Controllers/extra/ExtraController.php',
@@ -158,4 +157,4 @@ class Autoloader
             }
         }
     }
-} 
+}

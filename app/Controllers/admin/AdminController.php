@@ -73,10 +73,18 @@ if (!function_exists('getAllProducts')) {
         }
 
         if (!empty($filters['keyword'])) {
-            $sql .= " AND (p.title LIKE :kw1 OR u.username LIKE :kw2)";
+            $sql .= " AND p.title LIKE :kw1";
             $keyword = '%' . $filters['keyword'] . '%';
             $params[':kw1'] = $keyword;
-            $params[':kw2'] = $keyword;
+        }
+
+        if (isset($filters['min_price']) && $filters['min_price'] !== '' && is_numeric($filters['min_price'])) {
+            $sql .= " AND p.price >= :min_price";
+            $params[':min_price'] = (float) $filters['min_price'];
+        }
+        if (isset($filters['max_price']) && $filters['max_price'] !== '' && is_numeric($filters['max_price'])) {
+            $sql .= " AND p.price <= :max_price";
+            $params[':max_price'] = (float) $filters['max_price'];
         }
 
         $sql .= " ORDER BY p.featured DESC, p.created_at DESC";

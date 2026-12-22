@@ -1,6 +1,6 @@
-# WebMuaBan — Nền tảng Mua Bán Đồ Cũ C2C (PHP 8.3 / MySQL 8.4)
+# WebMuaBan — Đồ gia dụng và phong cách sống xanh (PHP 8.3 / MySQL 8.4)
 
-Ứng dụng thương mại điện tử C2C xây dựng theo kiến trúc **Modular Monolith** trên **PHP 8.3**, **MySQL 8.4 / 9.1 (`InnoDB`)**, **Apache 2.4 (`DocumentRoot = public/`)** và **Bootstrap 5.3**. Hệ thống tích hợp thanh toán **VNPay Gateway (HMAC-SHA512 + IPN idempotent)**, đăng nhập Google qua **Firebase Authentication (`kreait/firebase-php ^8.0`)**, hệ thống giữ chỗ tồn kho có thời hạn, và bộ kiểm thử tự động **`10` suites (`433` assertions)** chạy trên GitHub Actions (`ubuntu-24.04`).
+WebMuaBan là cửa hàng thương hiệu duy nhất về đồ gia dụng và phong cách sống xanh. Ứng dụng thương mại điện tử xây dựng theo kiến trúc **Modular Monolith** trên **PHP 8.3**, **MySQL 8.4 / 9.1 (`InnoDB`)**, **Apache 2.4 (`DocumentRoot = public/`)** và **Bootstrap 5.3**. Hệ thống tích hợp thanh toán **VNPay Gateway (HMAC-SHA512 + IPN idempotent)**, đăng nhập Google qua **Firebase Authentication (`kreait/firebase-php ^8.0`)**, hệ thống giữ chỗ tồn kho có thời hạn, và bộ kiểm thử tự động **`10` suites (`433` assertions)** chạy trên GitHub Actions (`ubuntu-24.04`).
 
 > [!IMPORTANT]
 > **Trạng thái phát hành hiện tại:** `Staging: GO` | `Public Production: NO-GO` (chờ cấu hình hạ tầng production thật và nghiệm thu các mục bên ngoài mã nguồn tại [.agents/remediation/EXT-01-OWNER-RUNBOOK.md](.agents/remediation/EXT-01-OWNER-RUNBOOK.md)). Xem hướng dẫn bàn giao & vận hành chi tiết tại [.agents/remediation/RELEASE_CANDIDATE_HANDOFF.md](.agents/remediation/RELEASE_CANDIDATE_HANDOFF.md).
@@ -12,7 +12,7 @@
 - **Cô lập Webroot (`DocumentRoot = public/`):** Chỉ thư mục `public/` được phép truy cập qua HTTP. Toàn bộ `app/`, `config/`, `data/`, `tests/`, `vendor/` và tệp nhạy cảm (`.env`, `composer.*`, `firebase_admin_sdk.json`, `*.sql`, `*.log`) đều bị chặn ở tầng Apache & Front Controller.
 - **Định tuyến & Chính sách Truy cập Tập trung (`Router` + `PolicyMiddleware`):**
   - `POLICY_PUBLIC`: Trang chủ, danh mục, tìm kiếm, chi tiết sản phẩm, SEO (`robots.txt`, `sitemap.xml`).
-  - `POLICY_AUTH_USER` / `POLICY_AUTH_USER_CSRF`: Giỏ hàng, thanh toán, đơn hàng, đăng bán, hồ sơ, chat, đánh giá, thông báo.
+  - `POLICY_AUTH_USER` / `POLICY_AUTH_USER_CSRF`: Giỏ hàng, thanh toán, đơn hàng, hồ sơ, chat, đánh giá, thông báo.
   - `POLICY_ADMIN_VIEW` / `POLICY_ADMIN_CSRF`: Quản trị viên được xác minh trực tiếp từ CSDL (`role = 'admin' AND status = 'active'`) trên từng request; hạ quyền có hiệu lực tức thì.
   - `POLICY_WEBHOOK_VNPAY`: Xác thực chữ ký `HMAC-SHA512` độc lập cho IPN callback (`/webhooks/vnpay/ipn`), tách biệt khỏi session/CSRF trình duyệt.
   - `POLICY_CRON_SECRET`: Bảo vệ tác vụ nền bằng `CRON_SECRET_KEY` (hoặc chạy trực tiếp qua PHP CLI).
@@ -22,6 +22,7 @@
 - **An toàn Tải tệp & Phiên đăng nhập:**
   - Ảnh tải lên được kiểm tra MIME thực tế, re-encode qua thư viện `GD` với tên file ngẫu nhiên và chặn thực thi script bằng `.htaccess` tại `public/uploads/` và `public/assets/uploads/`.
   - Chống Session Fixation (`session_regenerate_id(true)`), chống Open Redirect, chống Host Header Poisoning trên `robots.txt` / `sitemap.xml`, và khóa giới hạn tần suất (`rate_limits`) trên các luồng nhạy cảm.
+  - Log user/admin lấy IP từ `REMOTE_ADDR` theo mặc định. Chỉ khi hạ tầng đặt `TRUSTED_PROXY_IPS` thành danh sách IP chính xác, phân tách bằng dấu phẩy, mới đọc `X-Forwarded-For`; mọi hop phải là IPv4/IPv6 hợp lệ và chỉ các proxy trong allowlist được bỏ qua khi duyệt từ phải sang trái. Không dùng wildcard hoặc cấu hình IP proxy nếu chưa xác minh proxy thực tế.
 
 ---
 
@@ -120,7 +121,7 @@ Nạp cơ sở dữ liệu theo **đúng thứ tự** (hai bản migration `002`
 3. `data/migrations/003_release_blocker_remediation.sql`
 
 > **Tài khoản mẫu trong `data/muabandocu.sql` (chỉ phục vụ dev/QA):**
-> `admin@example.test` (`demo_admin`), `seller@example.test` (`demo_seller`), `buyer@example.test` (`demo_buyer`). Bắt buộc xóa hoặc đổi mật khẩu toàn bộ tài khoản mẫu trước khi triển khai công khai.
+> `admin@example.test` (`demo_admin`), `buyer@example.test` (`demo_buyer`). Bắt buộc xóa hoặc đổi mật khẩu toàn bộ tài khoản mẫu trước khi triển khai công khai.
 
 ---
 
@@ -173,3 +174,6 @@ Khi vận hành thực tế, cấu hình scheduler / crontab chạy định kỳ
 - **Hướng dẫn deploy, backup, rollback & tiếp quản:** [.agents/remediation/RELEASE_CANDIDATE_HANDOFF.md](.agents/remediation/RELEASE_CANDIDATE_HANDOFF.md)
 - **Checklist bảo mật bên ngoài trước Go-Live (`EXT-01`):** [.agents/remediation/EXT-01-OWNER-RUNBOOK.md](.agents/remediation/EXT-01-OWNER-RUNBOOK.md)
 - **Triển khai PaaS & Quy ước mã nguồn:** [docs/DEPLOY_PAAS.md](docs/DEPLOY_PAAS.md), [docs/CODE_CONVENTIONS.md](docs/CODE_CONVENTIONS.md)
+# Admin log access
+
+Admin log pages require `user_role=admin`. To limit viewing to specific admin user IDs, set `ADMIN_LOG_VIEW_IDS` to a comma-separated list (for example `ADMIN_LOG_VIEW_IDS=992,1004`); when unset, all authenticated admins can view logs. CSV export is off by default and is granted only to IDs listed in `ADMIN_LOG_EXPORT_IDS` (for example `ADMIN_LOG_EXPORT_IDS=992`). Restart the app after changing these environment variables. Exports include the currently selected page (up to 50 rows) and are recorded in the admin action log.

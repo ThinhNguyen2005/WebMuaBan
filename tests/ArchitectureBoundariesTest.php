@@ -59,7 +59,7 @@ $t->assertEquals(200, $cleanProducts['status'], 'Phase1 Clean /products returns 
 $anonCheckoutClean = $t->httpRequest('GET', 'checkout', null, $anonJar);
 $anonCheckoutLegacy = $t->httpRequest('GET', 'app/View/checkout/index.php', null, $anonJar);
 $t->assertEquals(302, $anonCheckoutClean['status'], 'F-09.2 Clean /checkout redirects unauthenticated visitor (302)');
-$t->assertEquals(302, $anonCheckoutLegacy['status'], 'F-09.2 Legacy checkout URL redirects unauthenticated visitor (302)');
+$t->assertEquals(404, $anonCheckoutLegacy['status'], 'F-09.2 Retired legacy checkout URL returns 404');
 
 // 5. Admin views enforce DB-verified admin role
 $userAdminHit = $t->httpRequest('GET', 'admin/index.php', null, $userJar);
@@ -67,6 +67,28 @@ $t->assertEquals(403, $userAdminHit['status'], 'Phase1 Regular user denied acces
 
 $adminOk = $t->httpRequest('GET', 'admin/index.php', null, $adminJar);
 $t->assertEquals(200, $adminOk['status'], 'Phase1 Verified admin accesses /admin/index.php (200)');
+
+$removedThemeRoute = $t->httpRequest('GET', 'admin/index.php?page=theme_customization', null, $adminJar);
+$removedThemeDirect = $t->httpRequest('GET', 'app/View/admin/ThemeCustomizationView.php', null, $adminJar);
+$themeControllerIndex = $t->httpRequest('GET', 'app/Controllers/admin/ThemeController.php?action=index', null, $adminJar);
+$t->assertEquals(200, $removedThemeRoute['status'], 'Removed theme page falls back to the dashboard');
+$t->assertNotContains('page=theme_customization', $removedThemeRoute['body'], 'Removed theme page link is absent from admin navigation');
+$t->assertTrue(in_array($removedThemeDirect['status'], [403, 404], true), 'Removed direct theme view path is denied');
+$t->assertEquals(302, $themeControllerIndex['status'], 'Theme controller index redirects to admin dashboard');
+$t->assertContains('Location:', $themeControllerIndex['headers'], 'Theme controller index sends a redirect location');
+$t->assertContains('page=dashboard', $themeControllerIndex['headers'], 'Theme controller index redirects to the dashboard');
+
+foreach (['notifications', 'user_behavior', 'user_logs'] as $removedPage) {
+    $response = $t->httpRequest('GET', 'admin/index.php?page=' . $removedPage, null, $adminJar);
+    $t->assertEquals(200, $response['status'], "Removed admin page {$removedPage} falls back to dashboard");
+    $t->assertNotContains('page=' . $removedPage, $response['body'], "Removed admin page {$removedPage} link is absent");
+}
+
+foreach (['messages', 'products_pending'] as $removedPage) {
+    $response = $t->httpRequest('GET', 'admin/index.php?page=' . $removedPage, null, $adminJar);
+    $t->assertEquals(200, $response['status'], "Removed admin page {$removedPage} falls back to dashboard");
+    $t->assertNotContains('Tin nhắn từ người dùng', $response['body'], "Removed admin page {$removedPage} does not render removed content");
+}
 
 // Demote admin in DB and ensure immediate revocation on next request
 $t->pdo->prepare("UPDATE users SET role = 'user' WHERE id = ?")->execute([$admin['id']]);
@@ -126,7 +148,7 @@ $sellNoCsrf = $t->httpRequest('POST', 'api/sell/create', [
     'description' => 'Testing CSRF',
     'price' => '150000',
     'condition_status' => 'good',
-], $userJar);
+], $adminJar);
 $t->assertEquals(403, $sellNoCsrf['status'], 'F-13.1 POST /api/sell/create rejects missing CSRF token (403)');
 
 $sellOk = $t->postWithCsrf('api/sell/create', [
@@ -136,21 +158,21 @@ $sellOk = $t->postWithCsrf('api/sell/create', [
     'price' => '250000',
     'condition_status' => 'like_new',
     'location' => 'Ha Noi',
-], $userJar);
+], $adminJar);
 $sellJson = json_decode($sellOk['body'], true);
 $createdProductId = (int) ($sellJson['product_id'] ?? 0);
 $t->assertTrue(
     $sellOk['status'] === 200 && !empty($sellJson['success']) && $createdProductId > 0,
-    'F-13.1 POST /api/sell/create succeeds via controller route',
+    'F-13.1 Admin POST /api/sell/create succeeds via controller route',
     'status=' . $sellOk['status'] . ' body=' . substr($sellOk['body'], 0, 150)
 );
 
 if ($createdProductId > 0) {
-    $myDetail = $t->httpRequest('GET', 'api/my-products?action=get_details_ajax&id=' . $createdProductId, null, $userJar);
+    $myDetail = $t->httpRequest('GET', 'api/my-products?action=get_details_ajax&id=' . $createdProductId, null, $adminJar);
     $myDetailJson = json_decode($myDetail['body'], true);
     $t->assertTrue(
         $myDetail['status'] === 200 && !empty($myDetailJson['success']) && (int) ($myDetailJson['data']['id'] ?? 0) === $createdProductId,
-        'F-13.1 GET /api/my-products?action=get_details_ajax returns owner product'
+        'F-13.1 GET /api/my-products?action=get_details_ajax returns admin catalog product'
     );
 
     $myEdit = $t->postWithCsrf('api/my-products', [
@@ -162,11 +184,12 @@ if ($createdProductId > 0) {
         'price' => '260000',
         'condition_status' => 'good',
         'location' => 'TP HCM',
-    ], $userJar);
+        'stock_quantity' => 4,
+    ], $adminJar);
     $myEditJson = json_decode($myEdit['body'], true);
     $t->assertTrue(
         $myEdit['status'] === 200 && !empty($myEditJson['success']),
-        'F-13.1 POST /api/my-products edit_ajax succeeds with CSRF'
+        'F-13.1 Admin POST /api/my-products edit_ajax succeeds with CSRF'
     );
 
     $adminDetail = $t->httpRequest('GET', 'api/admin/products/detail?id=' . $createdProductId, null, $adminJar);
@@ -196,11 +219,11 @@ if ($createdProductId > 0) {
     $myDelete = $t->postWithCsrf('api/my-products', [
         'action' => 'delete_ajax',
         'id' => $createdProductId,
-    ], $userJar);
+    ], $adminJar);
     $myDeleteJson = json_decode($myDelete['body'], true);
     $t->assertTrue(
         $myDelete['status'] === 200 && !empty($myDeleteJson['success']),
-        'F-13.1 POST /api/my-products delete_ajax deletes owner product cleanly'
+        'F-13.1 Admin POST /api/my-products delete_ajax deletes catalog product cleanly'
     );
 
     $t->pdo->prepare('DELETE FROM notifications WHERE user_id = ?')->execute([$user['id']]);

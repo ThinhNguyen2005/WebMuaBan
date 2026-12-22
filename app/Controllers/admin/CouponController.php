@@ -46,6 +46,32 @@ if (isset($_GET['action'])) {
         exit;
     }
 
+    if ($action === 'update' && $_SERVER['REQUEST_METHOD'] === 'POST') {
+        $data = [
+            'code' => strtoupper(trim($_POST['code'] ?? '')),
+            'discount_type' => $_POST['discount_type'] ?? 'percent',
+            'discount_value' => $_POST['discount_value'] ?? 0,
+            'max_discount_amount' => $_POST['max_discount_amount'] ?? null,
+            'min_order_value' => $_POST['min_order_value'] ?? 0,
+            'start_date' => !empty($_POST['start_date']) ? $_POST['start_date'] : null,
+            'end_date' => !empty($_POST['end_date']) ? $_POST['end_date'] : null,
+            'usage_limit' => $_POST['usage_limit'] ?? 0,
+            'status' => isset($_POST['status']) ? 1 : 0,
+        ];
+        try {
+            if (updateCoupon($pdo, filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT), $data)) {
+                echo json_encode(['success' => true, 'message' => 'Cập nhật mã giảm giá thành công!']);
+            } else {
+                throw new RuntimeException('Coupon not found');
+            }
+        } catch (\Throwable $e) {
+            error_log('CouponController update error: ' . $e->getMessage());
+            http_response_code(400);
+            echo json_encode(['success' => false, 'message' => 'Không thể cập nhật mã giảm giá. Vui lòng kiểm tra dữ liệu hoặc mã đã tồn tại.'], JSON_UNESCAPED_UNICODE);
+        }
+        exit;
+    }
+
     if ($action === 'delete' && isset($_POST['id'])) {
         if (deleteCoupon($pdo, $_POST['id'])) {
             echo json_encode(['success' => true]);

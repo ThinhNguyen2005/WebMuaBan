@@ -1,14 +1,6 @@
-<?php
-// Footer cho layout admin TailAdmin
-if (isset($themeRenderer) && $themeRenderer instanceof AdminThemeRenderer) {
-    echo $themeRenderer->renderThemeScript();
-}
-?>
-        </main>
-        <!-- End main content wrapper -->
-      </div> <!-- end content area -->
-    </div> <!-- end page wrapper -->
-  </body>
+    </main>
+  </div>
+</div>
+<script src="<?= htmlspecialchars(assetUrl('assets/js/admin-shell.js'), ENT_QUOTES, 'UTF-8') ?>" defer></script>
+</body>
 </html>
-
-

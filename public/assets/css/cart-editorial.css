@@ -1,0 +1,15 @@
+body.green-shop { background: #faf8f2; color: #173c30; }
+.shopping-cart-container { max-width: 1240px !important; padding-inline: clamp(16px, 4vw, 52px); }
+.shopping-cart-container .bg-white { border: 1px solid #e4e7df; border-radius: 2px !important; box-shadow: none !important; }
+.shopping-cart-container h1 { color: #173c30; font-family: 'Playfair Display', Georgia, serif; font-size: clamp(1.8rem, 4vw, 2.6rem); }
+.shopping-cart-container h2, .shopping-cart-container h3, .shopping-cart-container h4 { color: #173c30; }
+.shopping-cart-container :is(button, input, a):focus-visible { outline: 3px solid #527c57; outline-offset: 3px; }
+.shopping-cart-container .btn-primary, .shopping-cart-container .btn-success { background: #173c30; border-color: #173c30; color: #fff; }
+.shopping-cart-container .btn-primary:hover, .shopping-cart-container .btn-success:hover { background: #24513e; border-color: #24513e; }
+.shopping-cart-container .text-danger { color: #8b352d !important; }
+.cart-item { min-width: 0; }
+@media (max-width: 575px) {
+  .shopping-cart-container { padding-top: 18px !important; }
+  .shopping-cart-container .cart-items-section > .bg-white { padding: 18px !important; }
+  .shopping-cart-container .row { --bs-gutter-x: 12px; }
+}

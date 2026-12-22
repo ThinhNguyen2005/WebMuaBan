@@ -78,19 +78,7 @@ function renderHeader($pdo, $categories = null, $cart_count = null, $unread_noti
         }
     }
 
-    // Tự động load thông báo nếu chưa có và user đã đăng nhập (bao gồm broadcast qua notification_reads)
-    if ($unread_notifications === null) {
-        if (isset($_SESSION['user_id'])) {
-            try {
-                require_once __DIR__ . '/../../Services/NotificationService.php';
-                $unread_notifications = (new NotificationService($pdo))->countUnread((int) $_SESSION['user_id']);
-            } catch (Exception $e) {
-                $unread_notifications = 0;
-            }
-        } else {
-            $unread_notifications = 0;
-        }
-    }
+    $unread_notifications = 0;
 
     // Render bản Desktop (CSS trong HeaderFull sẽ ẩn/hiện theo breakpoint)
     renderHeaderFull($pdo, $categories, $cart_count, $unread_notifications);

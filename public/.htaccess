@@ -14,7 +14,6 @@ Options -Indexes -MultiViews
     # Backward compatibility: map legacy /public/admin/index.php and /public/index.php
     RewriteRule ^public/admin(?:/index\.php)?$ admin/index.php [L,QSA]
     RewriteRule ^public/index\.php$ index.php [L,QSA]
-    RewriteRule ^public/TrangChu\.php$ index.php [L,QSA]
 
     # Serve real existing static files and allowed public entrypoints directly
     RewriteCond %{REQUEST_FILENAME} -f [OR]

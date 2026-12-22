@@ -10,7 +10,7 @@ Thư mục `.agents/strategy/` chứa các tài liệu quyết định kiến tr
 | [`DOMAIN_KNOWLEDGE.md`](DOMAIN_KNOWLEDGE.md) | 12 Business Rules, 6 User Flows, Design Patterns giá trị và ER Data Model (22 `InnoDB` + 5 `MyISAM`) | Trước khi thiết kế Service, Migration hoặc cổng sang framework mới |
 | [`OPTIONS_EVALUATION.md`](OPTIONS_EVALUATION.md) | Phân tích chi tiết 3 phương án (`REPAIR`, `CORE REBUILD`, `FULL REBUILD Laravel`) + Bảng so sánh 7 trục | Để cân nhắc chi phí, rủi ro, bảo mật và tốc độ phát triển cùng AI |
 | [`RECOMMENDATION.md`](RECOMMENDATION.md) | Khuyến nghị tối ưu (**Phương án 2: Core Rebuild**), đánh đổi chi tiết, kiến trúc mục tiêu & lộ trình Strangler | Trước khi bắt đầu triển khai giai đoạn kế tiếp |
-| [`../FEATURE_MAP.md`](../FEATURE_MAP.md) & [`../features/FT-01.md`](../features/FT-01.md)..`FT-14` | Bản đồ đường đi End-to-End (`UI/JS -> Backend -> DB -> External`) cho từng tính năng | Khi tra cứu chính xác file, SQL và lỗi của 1 tính năng cụ thể |
+| [`../FEATURE_MAP.md`](../FEATURE_MAP.md), [`../features/storefront.md`](../features/storefront.md), [`../features/operations.md`](../features/operations.md), [`../features/architecture.md`](../features/architecture.md) | Bản đồ sản phẩm, hành trình storefront, vận hành admin và ranh giới module runtime | Khi tra cứu luồng mua guest, dashboard hoặc module PHP cần tái sử dụng |
 | [`../remediation/findings.jsonl`](../remediation/findings.jsonl) | Sổ cái 51 findings chi tiết (`F-01`..`F-20`, hiện `19 verified`, `31 open`, `1 blocked_external`) | Để đối chiếu từng lỗ hổng/khiếm khuyết cụ thể |
 
 ## 2. Trạng thái đóng băng Working Tree (tính đến khi tạm dừng)
