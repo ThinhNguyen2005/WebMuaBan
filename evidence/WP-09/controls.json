@@ -1,0 +1,50 @@
+[
+  [
+    "dashboard",
+    "rgb(92, 112, 98)",
+    "3px solid rgb(36, 88, 62)",
+    42
+  ],
+  [
+    "products",
+    "rgb(92, 112, 98)",
+    "3px solid rgb(36, 88, 62)",
+    42
+  ],
+  [
+    "stock",
+    "rgb(92, 112, 98)",
+    "3px solid rgb(36, 88, 62)",
+    42
+  ],
+  [
+    "orders",
+    "rgb(100, 120, 106)",
+    "3px solid rgb(36, 88, 62)",
+    42
+  ],
+  [
+    "payments",
+    "rgb(100, 120, 106)",
+    "3px solid rgb(36, 88, 62)",
+    42
+  ],
+  [
+    "coupons",
+    "rgb(130, 147, 135)",
+    "3px solid rgb(36, 88, 62)",
+    42
+  ],
+  [
+    "admin_logs",
+    "rgb(104, 125, 111)",
+    "3px solid rgb(23, 107, 67)",
+    40
+  ],
+  [
+    "sell",
+    "rgb(92, 112, 98)",
+    "3px solid rgb(36, 88, 62)",
+    42
+  ]
+]

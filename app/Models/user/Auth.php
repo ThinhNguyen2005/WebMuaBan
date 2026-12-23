@@ -72,6 +72,25 @@ class Auth {
             $identifier = strtolower(trim((string) $email));
             $ipStr = (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown');
 
+            if ($ipStr !== '' && $ipStr !== 'unknown') {
+                try {
+                    $ipRlStmt = $this->pdo->prepare("
+                        SELECT COUNT(*)
+                        FROM rate_limits
+                        WHERE action = 'login_failed'
+                          AND ip_address = ?
+                          AND created_at > DATE_SUB(NOW(), INTERVAL 15 MINUTE)
+                    ");
+                    $ipRlStmt->execute([$ipStr]);
+                    if ((int) $ipRlStmt->fetchColumn() >= 20) {
+                        return ['success' => false, 'message' => 'Quá nhiều lần đăng nhập thất bại. Vui lòng thử lại sau.'];
+                    }
+                } catch (PDOException $rlEx) {
+                    error_log("Login IP rate limit check error: " . $rlEx->getMessage());
+                    return ['success' => false, 'message' => 'Hệ thống xác thực tạm thời gián đoạn. Vui lòng thử lại sau.'];
+                }
+            }
+
             if ($identifier !== '') {
                 try {
                     $rlStmt = $this->pdo->prepare("
@@ -115,7 +134,7 @@ class Auth {
 
             if (!$user) {
                 $recordFailedAttempt();
-                $this->logActivity(null, 'login_failed', "Failed login attempt for email: $email");
+                $this->logActivity(null, 'login_failed', 'Failed login attempt');
                 return ['success' => false, 'message' => 'Email hoặc mật khẩu không đúng.'];
             }
 

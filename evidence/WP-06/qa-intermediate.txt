@@ -1,0 +1,24 @@
+WP-06 intermediate QA pairs
+Revision: 041e65796adf7bdb167d956c927fcb25f83d7a6e
+Method: same fresh QA DB/process pair procedure as WP-05; target AdminOperationsTest runs before full run_all. Startup excluded by the recorded test timing. Source logs in TEMP were reduced here to their timing records and SUMMARY lines.
+
+Pair a
+AdminOperationsTest: 3962 ms exit=0
+=== AdminOperationsTest SUMMARY: 69/69 passed, 0 failed ===
+run_all: 33698 ms exit=0
+RUN_ALL_PASSED suites=18/18
+
+Pair b
+AdminOperationsTest: 3051 ms exit=0
+=== AdminOperationsTest SUMMARY: 69/69 passed, 0 failed ===
+run_all: 34484 ms exit=0
+RUN_ALL_PASSED suites=18/18
+
+Pair c
+AdminOperationsTest: 4025 ms exit=0
+=== AdminOperationsTest SUMMARY: 69/69 passed, 0 failed ===
+run_all: 31959 ms exit=0
+RUN_ALL_PASSED suites=18/18
+
+Median: AdminOperationsTest 3962 ms; run_all 33698 ms.
+All pairs passed. This records an intermediate repeatability sample; it does not establish a speedup. Hosted clean-checkout CI was not verified.

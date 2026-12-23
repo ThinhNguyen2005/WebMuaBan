@@ -17,11 +17,24 @@
   const hidePanel = (restore = true) => {
     if (!panel || panel.hidden) return;
     window.clearTimeout(closeTimer);
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (reducedMotion) {
+      panel.hidden = true;
+      panel.inert = false;
+      backdrop.hidden = true;
+      panel.classList.remove('is-closing');
+      backdrop.classList.remove('is-closing');
+      document.body.classList.remove('green-header-panel-open');
+      triggers.forEach(button => button.setAttribute('aria-expanded', 'false'));
+      if (restore) opener?.focus();
+      return;
+    }
     panel.classList.add('is-closing');
+    panel.inert = true;
     backdrop.classList.add('is-closing');
     document.body.classList.remove('green-header-panel-open');
     triggers.forEach(button => button.setAttribute('aria-expanded', 'false'));
-    closeTimer = window.setTimeout(() => { panel.hidden = true; backdrop.hidden = true; panel.classList.remove('is-closing'); backdrop.classList.remove('is-closing'); }, 240);
+    closeTimer = window.setTimeout(() => { panel.hidden = true; panel.inert = false; backdrop.hidden = true; panel.classList.remove('is-closing'); backdrop.classList.remove('is-closing'); }, 240);
     if (restore) opener?.focus();
   };
   const showPanel = (kind, button) => {
@@ -32,6 +45,7 @@
     panel.dataset.panel = kind;
     panel.scrollTop = 0;
     panel.hidden = false;
+    panel.inert = false;
     backdrop.hidden = false;
     document.body.classList.add('green-header-panel-open');
     triggers.forEach(trigger => trigger.setAttribute('aria-expanded', String(trigger === button)));
@@ -49,7 +63,7 @@
     link.addEventListener('focus', () => showCategory(link.dataset.megaCategory));
   });
   triggers.forEach(button => button.addEventListener('click', () => {
-    if (panel && !panel.hidden && panel.dataset.panel === button.dataset.greenOpen) hidePanel(false);
+    if (panel && !panel.hidden && !panel.classList.contains('is-closing') && panel.dataset.panel === button.dataset.greenOpen) hidePanel(false);
     else showPanel(button.dataset.greenOpen, button);
   }));
   close?.addEventListener('click', () => hidePanel());

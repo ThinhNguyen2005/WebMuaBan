@@ -1,0 +1,9 @@
+END=2026-12-23T08:01:09.8120882Z
+ELAPSED_SECONDS=16.784173
+CHECK_OUTPUT_BYTES=300
+filter name: True
+keyword retained: True
+stock name escaped+product-specific: True
+product id retained: True
+No syntax errors detected in C:\Users\Abc\AppData\Local\Temp\wp09-locked-trial-3\manage_products.php
+No syntax errors detected in C:\Users\Abc\AppData\Local\Temp\wp09-locked-trial-3\stock.php

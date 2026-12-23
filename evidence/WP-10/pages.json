@@ -1,0 +1,226 @@
+[
+ {
+  "route": "/products",
+  "w": 320,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/product?id=108",
+  "w": 320,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/articles",
+  "w": 320,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/promotions",
+  "w": 320,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/products",
+  "w": 360,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/product?id=108",
+  "w": 360,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/articles",
+  "w": 360,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/promotions",
+  "w": 360,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/products",
+  "w": 390,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/product?id=108",
+  "w": 390,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/articles",
+  "w": 390,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/promotions",
+  "w": 390,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/products",
+  "w": 768,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/product?id=108",
+  "w": 768,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/articles",
+  "w": 768,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/promotions",
+  "w": 768,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/products",
+  "w": 1024,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/product?id=108",
+  "w": 1024,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/articles",
+  "w": 1024,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/promotions",
+  "w": 1024,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/products",
+  "w": 1440,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/product?id=108",
+  "w": 1440,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/articles",
+  "w": 1440,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/promotions",
+  "w": 1440,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/products",
+  "w": 1920,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/product?id=108",
+  "w": 1920,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/articles",
+  "w": 1920,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ },
+ {
+  "route": "/promotions",
+  "w": 1920,
+  "http": 200,
+  "overflow": 0,
+  "focus": "BUTTON",
+  "hidden": 0
+ }
+]

@@ -10,15 +10,23 @@ $url = static fn(string $path) => BASE_URL . ltrim($path, '/');
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>WebMuaBan — Ưu đãi đang có</title>
+    <meta name="description" content="Tổng hợp mã giảm giá và ưu đãi đang có hiệu lực tại WebMuaBan.">
+    <?php
+    $promoBasePrefix = rtrim((string) BASE_URL, '/');
+    $promoCanonical = getCanonicalOrigin() . ($promoBasePrefix === '' ? '' : $promoBasePrefix) . '/promotions';
+    ?>
+    <link rel="canonical" href="<?= $e($promoCanonical) ?>">
+    <link rel="icon" type="image/svg+xml" href="<?= $e(assetUrl('assets/images/favicon.svg')) ?>">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
     <link rel="stylesheet" href="<?= $e(assetUrl('assets/css/green-content.css')) ?>">
 </head>
 <body class="green-home">
+    <a class="gh-skip-link" href="#main-content">Bỏ qua điều hướng</a>
     <?php renderGreenHeader($categories, $cart_count, $unread_notifications); ?>
 
-    <main class="gc-wrap">
+    <main id="main-content" class="gc-wrap">
         <header class="gc-intro">
             <p class="gc-eyebrow">ƯU ĐÃI ĐANG CÓ</p>
             <h1>Mua vừa đủ, nhận niềm vui.</h1>
@@ -50,7 +58,7 @@ $url = static fn(string $path) => BASE_URL . ltrim($path, '/');
                                 : '' ?>
                         </small>
                     </div>
-                    <button type="button" class="gc-copy" data-code="<?= $e($promo['code']) ?>">Sao chép mã</button>
+                    <button type="button" class="gc-copy" data-code="<?= $e($promo['code']) ?>" aria-live="polite">Sao chép mã</button>
                 </article>
             <?php endforeach; ?>
 

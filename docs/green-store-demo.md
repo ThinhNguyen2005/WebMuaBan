@@ -1,43 +1,32 @@
 # Local green-store demo
 
-The staging database reset is an explicit manual operation. It is never wired into Docker initialization or normal migrations. It replaces demo business rows in the selected database, including users, catalog, carts, reviews, orders, notifications, promotions, and editorial content. It preserves database settings and geography tables. Product uploads are not deleted.
+`data/seeds/green_storefront_demo.sql` is a guarded, explicit reset for the disposable `muabandocu_staging` database. It is not part of Docker initialization or normal migrations. The seed removes existing marketplace and demo business rows, then installs one admin, a curated green-store catalog, editorial content, promotions, newsletter state, and synthetic guest COD orders. It preserves schema/settings and geography tables; uploaded product files are not deleted. The seed uses a transaction and rolls back on SQL errors.
+
+The target must already have the current schema, including `data/migrations/004_green_storefront.sql` for editorial content and `data/migrations/006_newsletter_subscriptions.sql` for newsletter subscribers. Review the SQL before running it. Do not point it at production.
 
 ## Install or reset
 
-Make a full `mysqldump` backup first. From the repository root, run the reviewed seed only after selecting the intended disposable database:
+Take a full `mysqldump` backup first. From the repository root, copy the UTF-8 seed into the local database container and run it against the explicitly named staging database:
 
 ```powershell
 docker cp data/seeds/green_storefront_demo.sql wmb_green-db-1:/tmp/green_storefront_demo.sql
-docker exec wmb_green-db-1 sh -lc 'mysql --default-character-set=utf8mb4 -uroot -p"$MYSQL_ROOT_PASSWORD" muabandocu_staging < /tmp/green_storefront_demo.sql && rm /tmp/green_storefront_demo.sql'
+docker exec wmb_green-db-1 sh -lc 'mysql --default-character-set=utf8mb4 -uroot -p"$MYSQL_ROOT_PASSWORD" muabandocu_staging < /tmp/green_storefront_demo.sql; result=$?; rm -f /tmp/green_storefront_demo.sql; exit $result'
 ```
 
-The SQL includes a database-name guard for `muabandocu_staging` and aborts on any other database. Never remove that guard for a live reset. Copying the UTF-8 SQL file into the database container avoids PowerShell native-pipe transcoding. Rebuild the local app image after pulling the product image files so the web container serves them.
+The stored procedure refuses any database other than `muabandocu_staging`. The container-copy workflow avoids PowerShell native-pipe transcoding. Rebuild the local app image after pulling the product image files so the web container serves them. Invalidate PHP sessions in the local app container after reset because account and cart data has been replaced.
 
-If an earlier PowerShell pipe left mojibake in the existing demo, use the targeted text-only repair (keeps testers, carts, and orders intact):
+## Local demo account
 
-```powershell
-docker cp data/seeds/repair_green_store_demo_utf8.sql wmb_green-db-1:/tmp/repair_green_store_demo_utf8.sql
-docker exec wmb_green-db-1 sh -lc 'mysql --default-character-set=utf8mb4 -uroot -p"$MYSQL_ROOT_PASSWORD" muabandocu_staging < /tmp/repair_green_store_demo_utf8.sql && rm /tmp/repair_green_store_demo_utf8.sql'
-```
+The existing admin login remains `admin@webmuaban.local`; its password and recovery details remain in `D:\website\backups\wmb-green-demo-credentials.txt`. The seed recreates the admin as user ID `9001` with the same password hash. There is no seeded marketplace customer account; all sample orders are synthetic guest orders.
 
-After a reset, invalidate the PHP session files inside the local app container so old cookies cannot be applied to new accounts. The reset assigns new account IDs (9001 and 9002), separate from prior demo IDs.
+## Catalog, content, and dashboard data
 
-## Local demo accounts
+Ten nature-inspired Vietnamese home and lifestyle products use stable IDs `101`–`110`, which match the homepage preview links. Product names and descriptions are written for their corresponding local photos in `public/assets/images/green-home/products/`; the canvas tote remains paired with `canvas-bag.jpg`. Product `106` is active with two units for low-stock QA. Product `110` is sold with zero stock and is not featured. Photo source and attribution details remain in [green-store-photo-sources.md](green-store-photo-sources.md). The home hero assets are `public/assets/images/green-home/hero.webp` and `hero-lifestyle.jpg`.
 
-The login details are stored outside the repository in `D:\website\backups\wmb-green-demo-credentials.txt`.
+Three published articles cover woven storage, care for handmade ceramics, and choosing a potted plant. The active promotion codes are `MOCNHA12` (12%, max 50,000 VND, minimum 250,000 VND) and `GOCXANH15` (15%, max 75,000 VND, minimum 350,000 VND).
 
-## Catalog and photos
+Four synthetic guest COD orders provide two paid/successful and two pending states for dashboard QA. Their order items match each subtotal. No VNPay orders or transactions are seeded. Products, categories, newsletter subscribers, prior orders, and dependent demo rows are reset together; product upload files are kept.
 
-Ten single-brand home and lifestyle products are seeded with one distinct local photo each in `public/assets/images/green-home/products/`. Photo attribution and source URLs are in `docs/green-store-photo-sources.md`. The home hero is `public/assets/images/green-home/hero-lifestyle.jpg`.
+## Homepage QA
 
-The demo includes one paid, one pending, and one cancelled order. Paid order value is 667,000 VND; the cancelled order is excluded from revenue. Coupon `XANHMOI10` is active for 90 days from install.
-
-## Motion design và QA trang chủ
-
-Trang chủ dùng bố cục cửa hàng xanh với hero, dải sản phẩm ngang có snap, ảnh sản phẩm đổi khi rê chuột hoặc focus bàn phím, cùng các chuyển động giảm theo `prefers-reduced-motion`. Khi sản phẩm không có ảnh phụ, ảnh chính được phóng nhẹ để tạo góc nhìn chi tiết. Phần preview sản phẩm dùng đường dẫn `/product?id=101`.
-
-Các selector chính để kiểm tra: `.gh-hero` và `[data-hero-slide]` cho hero; `.gh-products`, `#products-rail`, `.gh-product`, `.gh-product-image-front`, `.gh-product-image-back` cho dải sản phẩm; `.gh-cart-add` cho thao tác thêm giỏ. Rail có nhãn truy cập và nhận focus bằng bàn phím.
-
-Đã kiểm tra trên Chrome ở viewport 1440px và 390px: header sticky giữ `rect.top = 0` tại `scrollY = 2300`; khi hover/focus, opacity hai ảnh đổi từ `[1, 0]` sang `[0, 1]`; nút tiếp theo cuộn đúng một bước 265px. Quick-add đã lưu một sản phẩm QA vào cơ sở dữ liệu rồi dọn dữ liệu thử sau kiểm tra.
-
-Giữ nội dung demo trung thực: không tự thêm cam kết giao hàng hoặc chứng nhận. Tài nguyên giao diện có CDN fallback; cần kiểm tra trang khi CDN không khả dụng.
+Check the storefront at desktop and mobile widths, including hero, product rail, category links, promotions, articles, image fallbacks, and keyboard focus. The product preview route is `/product?id=101`. Keep copy factual and do not add delivery, sustainability certification, or product guarantees beyond the seeded product descriptions.

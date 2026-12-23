@@ -18,10 +18,12 @@ if (!function_exists('renderGreenHeader')) {
         }
         if (!$loggedIn) {
             $cart_count = 0;
-            if (!empty($_SESSION['guest_token']) && isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
+            require_once __DIR__ . '/../../Services/GuestCartTokenService.php';
+            $guestTokenHash = GuestCartTokenService::readHashedToken();
+            if ($guestTokenHash !== null && isset($GLOBALS['pdo']) && $GLOBALS['pdo'] instanceof PDO) {
                 try {
                     require_once __DIR__ . '/../../Models/cart/CartModel.php';
-                    $guestItems = (new CartModel($GLOBALS['pdo']))->getGuestItems((string) $_SESSION['guest_token']);
+                    $guestItems = (new CartModel($GLOBALS['pdo']))->getGuestItems($guestTokenHash);
                     $cart_count = array_sum(array_map(static fn ($item) => (int) ($item['quantity'] ?? 0), $guestItems));
                 } catch (Throwable $e) { error_log('Green header guest cart unavailable: ' . $e->getMessage()); }
             }
@@ -49,7 +51,7 @@ if (!function_exists('renderGreenHeader')) {
         <link rel="stylesheet" href="<?= $esc(function_exists('assetUrl') ? assetUrl('assets/css/green-shell.css') : $url('public/assets/css/green-shell.css')) ?>">
         <link rel="stylesheet" href="<?= $esc(function_exists('assetUrl') ? assetUrl('assets/css/footer.css') : $url('public/assets/css/footer.css')) ?>">
         <header class="green-header" id="greenHeader" data-suggestions-url="<?= $esc($url('api/search?action=search_suggestions&limit=8')) ?>" data-product-url="<?= $esc($url('product')) ?>">
-            <div class="green-header__announcement">Khám phá sản phẩm phù hợp cho mỗi ngày</div>
+            <div class="green-header__announcement">Giao hàng miễn phí toàn quốc · Thanh toán khi nhận hàng · Mua sắm không cần tài khoản</div>
             <div class="green-header__bar">
                 <button class="green-header__mobile-toggle" type="button" data-green-open="products" aria-controls="greenHeaderPanel" aria-expanded="false" aria-label="Mở danh mục"><i class="fas fa-bars" aria-hidden="true"></i><span class="green-header__mobile-toggle-label">Menu</span></button>
                 <nav class="green-header__primary" aria-label="Khám phá">
@@ -71,7 +73,7 @@ if (!function_exists('renderGreenHeader')) {
                 </div>
             </div>
             <div class="green-header__backdrop" data-green-backdrop hidden></div>
-            <section class="green-header__panel" id="greenHeaderPanel" data-green-panel hidden aria-label="Điều hướng và tìm kiếm" aria-live="polite">
+            <section class="green-header__panel" id="greenHeaderPanel" data-green-panel hidden aria-label="Điều hướng và tìm kiếm" role="dialog" aria-modal="true" inert>
                 <button class="green-header__panel-close" type="button" data-green-close>Đóng</button>
                 <nav class="green-header__mobile-nav" aria-label="Điều hướng">
                     <a href="<?= $esc($url('products')) ?>">Sản phẩm</a><a href="<?= $esc($url('promotions')) ?>">Khuyến mãi</a><a href="<?= $esc($url('articles')) ?>">Bài viết</a>

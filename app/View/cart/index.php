@@ -44,13 +44,15 @@ $discountAmount = 0;
     <meta charset="UTF-8">
     <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Giỏ hàng</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
-    <link href="<?php echo BASE_URL; ?>public/assets/css/cart.css" rel="stylesheet">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/svg+xml" href="<?php echo htmlspecialchars(assetUrl('assets/images/favicon.svg'), ENT_QUOTES, 'UTF-8'); ?>">
+    <title>Giỏ hàng - WebMuaBan</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
+    <link href="<?php echo htmlspecialchars(assetUrl('assets/css/cart.css'), ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
     <link href="<?php echo htmlspecialchars(assetUrl('assets/css/green-shop.css'), ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
-    <link href="<?php echo BASE_URL; ?>public/assets/css/mobile-cart-checkout.css" rel="stylesheet">
-    <link href="<?php echo BASE_URL; ?>public/assets/css/legacy-customer-green.css" rel="stylesheet">
+    <link href="<?php echo htmlspecialchars(assetUrl('assets/css/mobile-cart-checkout.css'), ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
+    <link href="<?php echo htmlspecialchars(assetUrl('assets/css/legacy-customer-green.css'), ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
     <link href="<?php echo htmlspecialchars(assetUrl('assets/css/storefront-type.css'), ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
     <link href="<?php echo htmlspecialchars(assetUrl('assets/css/cart-editorial.css'), ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
 
@@ -80,9 +82,10 @@ $discountAmount = 0;
 </head>
 
 <body class="green-shop">
+    <a class="visually-hidden-focusable position-fixed top-0 start-0 m-2 px-3 py-2 bg-dark text-white text-decoration-none rounded" style="z-index:2000;" href="#main-content">Bỏ qua điều hướng</a>
     <?php renderGreenHeader(); ?>
 
-    <div class="container-fluid py-4 shopping-cart-container" style="max-width: 1500px;">
+    <main id="main-content" class="container-fluid py-4 shopping-cart-container" style="max-width: 1500px;">
 
         <?php if (empty($cartItems)): ?>
             <div class="cart-container bg-white p-5 rounded text-center shadow-sm">
@@ -126,7 +129,7 @@ $discountAmount = 0;
                                         <?php else: ?>
                                             <div class="bg-light d-flex align-items-center justify-content-center rounded"
                                                 style="height: 100px;">
-                                                <i class="fas fa-image text-muted"></i>
+                                                <i class="fas fa-image text-muted" aria-hidden="true"></i>
                                             </div>
                                         <?php endif; ?>
                                     </div>
@@ -134,11 +137,11 @@ $discountAmount = 0;
                                     <div class="col-md-8 col-9">
                                         <div class="d-flex justify-content-between">
                                             <div>
-                                                <h5 class="fs-5 mb-1">
+                                                <h2 class="fs-5 mb-1">
                                                     <a href="<?= BASE_URL ?>product?id=<?= (int) $item['product_id'] ?>" class="amazon-link-dark text-decoration-none fw-bold">
                                                         <?= htmlspecialchars($item['product_title']) ?>
                                                     </a>
-                                                </h5>
+                                                </h2>
 
 
                                                 <?php if ($item['stock_quantity'] > 0): ?>
@@ -171,8 +174,8 @@ $discountAmount = 0;
 
                                                     <button
                                                         class="btn btn-link amazon-link p-0 text-decoration-none small btn-remove remove-item"
-                                                        data-product-id="<?= $item['product_id'] ?>" title="Xóa sản phẩm" aria-label="Xóa sản phẩm">
-                                                        <i class="fas fa-trash-alt"></i>
+                                                        data-product-id="<?= $item['product_id'] ?>" title="Xóa <?= htmlspecialchars($item['product_title'], ENT_QUOTES, 'UTF-8') ?> khỏi giỏ hàng" aria-label="Xóa <?= htmlspecialchars($item['product_title'], ENT_QUOTES, 'UTF-8') ?> khỏi giỏ hàng">
+                                                        <i class="fas fa-trash-alt" aria-hidden="true"></i>
                                                     </button>
 
                                                     <div class="vr mx-2 text-secondary"></div>
@@ -198,11 +201,9 @@ $discountAmount = 0;
                 <div class="col-lg-3 col-md-12 cart-summary-section">
 
                     <div class="bg-white p-3 rounded shadow-sm mb-3 order-summary-container border">
-                        <?php if ($cartTotal >= 5000000): ?>
-                            <div class="mb-3 small" style="color:#245b3a">
-                                <i class="fas fa-check-circle"></i> Đơn hàng đủ điều kiện <strong>Miễn phí vận chuyển</strong>.
-                            </div>
-                        <?php endif; ?>
+                        <div class="mb-3 small" style="color:#245b3a">
+                            <i class="fas fa-check-circle" aria-hidden="true"></i> <strong>Miễn phí vận chuyển</strong> cho mọi đơn hàng.
+                        </div>
 
                         <div class="fs-5 mb-3 d-flex align-items-center gap-2 border-top pt-2">
                             <span>Tổng cộng:</span>
@@ -220,8 +221,9 @@ $discountAmount = 0;
 
 
                     <div class="bg-white p-3 rounded shadow-sm border">
-                        <h6 class="fw-bold mb-3" style="font-size: 16px;">Có thể bạn thích</h6>
+                        <h2 class="fw-bold mb-3" style="font-size: 16px;">Có thể bạn thích</h2>
 
+                        <?php $noImageUrl = htmlspecialchars(assetUrl('assets/images/no-image.svg'), ENT_QUOTES, 'UTF-8'); ?>
                         <?php if (!empty($suggestions)): ?>
                             <?php foreach ($suggestions as $suggestion): ?>
                                 <div class="d-flex gap-2 mb-3 border-bottom pb-3">
@@ -231,9 +233,9 @@ $discountAmount = 0;
                                             <img src="<?php echo BASE_URL; ?>public/<?= htmlspecialchars($suggestion['image_path']) ?>"
                                                 alt="<?= htmlspecialchars($suggestion['title'], ENT_QUOTES, 'UTF-8') ?>"
                                                 class="img-fluid" style="width: 100%; height: 100%; object-fit: cover;"
-                                                onerror="this.src='https://placehold.co/100x100?text=No+Image'">
+                                                onerror="this.onerror=null;this.src='<?php echo $noImageUrl; ?>'">
                                         <?php else: ?>
-                                            <i class="fas fa-image text-muted"></i>
+                                            <i class="fas fa-image text-muted" aria-hidden="true"></i>
                                         <?php endif; ?>
                                     </div>
 
@@ -249,8 +251,8 @@ $discountAmount = 0;
                                             <button
                                                 class="btn btn-primary text-white rounded-circle p-0 d-flex align-items-center justify-content-center shadow-sm"
                                                 style="width: 36px; height: 36px; min-width: 36px; min-height: 36px; border-radius: 50% !important;"
-                                                onclick="addToCart(<?= $suggestion['id'] ?>)" title="Thêm vào giỏ" aria-label="Thêm vào giỏ hàng">
-                                                <i class="fas fa-cart-plus" style="font-size: 14px;"></i>
+                                                onclick="addToCart(<?= $suggestion['id'] ?>)" title="Thêm <?= htmlspecialchars($suggestion['title'], ENT_QUOTES, 'UTF-8') ?> vào giỏ hàng" aria-label="Thêm <?= htmlspecialchars($suggestion['title'], ENT_QUOTES, 'UTF-8') ?> vào giỏ hàng">
+                                                <i class="fas fa-cart-plus" style="font-size: 14px;" aria-hidden="true"></i>
                                             </button>
                                         </div>
                                     </div>
@@ -262,7 +264,7 @@ $discountAmount = 0;
 
                         <div class="text-end">
                             <a href="<?php echo BASE_URL; ?>products" class="amazon-link small">Xem thêm
-                                gợi ý <i class="fas fa-angle-double-right"></i></a>
+                                gợi ý <i class="fas fa-angle-double-right" aria-hidden="true"></i></a>
                         </div>
 
                         <script>
@@ -311,13 +313,13 @@ $discountAmount = 0;
                 <div class="d-md-none" style="height: 120px;"></div>
 
         <?php endif; ?>
-    </div>
+    </main>
 
     <?php include_once __DIR__ . '/../../Components/dialog/DeleteConfirmModal.php'; ?>
 
     <?php footer(); ?>
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha384-vtXRMe3mGCbOeY7l30aIg8H9p3GdeSe4IFlP6G8JMa7o7lXvnz3GFKzPxzJdPfGK" crossorigin="anonymous"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
     <script src="<?php echo htmlspecialchars(assetUrl('assets/js/main.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <script src="<?php echo htmlspecialchars(assetUrl('assets/js/cart.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
 </body>

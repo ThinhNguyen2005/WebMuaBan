@@ -1,0 +1,31 @@
+# Fresh isolated QA Full run — 2026-12-23 (WP-09 closure)
+# Command: powershell -NoProfile -ExecutionPolicy Bypass -File .agents\skills\project-qa\scripts\invoke-qa-session.ps1 -ResetDb -Mode Full -LedgerTarget LocalQA
+# Session: sessionId=432f107df2cd48dbb9b42f75f1c2fccd exit=0
+PHP_LINT_OK files=136
+JS_CHECK_OK files=18
+LEDGER_OK target=LocalQA total=83 parents=20 blocked_external=1 verified=41 verified_staging=41
+SMOKE_OK http=200 tables=30
+MIGRATIONS_IDEMPOTENT_AND_VERIFIED=OK
+COMPOSER_AUDIT_OK advisories=0
+=== SecurityBoundariesTest SUMMARY: 55/55 passed, 0 failed ===
+=== AuthAndAdminXssSecurityTest SUMMARY: 42/42 passed, 0 failed ===
+=== CsrfAndXssTest SUMMARY: 17/17 passed, 0 failed ===
+=== ArchitectureBoundariesTest SUMMARY: 72/72 passed, 0 failed ===
+=== PaymentAndInventoryTest SUMMARY: 42/42 passed, 0 failed ===
+=== OrderPaymentInvariantsTest SUMMARY: 62/62 passed, 0 failed ===
+=== UserJourneysControllerTest SUMMARY: 71/71 passed, 0 failed ===
+=== FunctionalFlowsTest SUMMARY: 46/46 passed, 0 failed ===
+=== DeployConfigAndHealthTest SUMMARY: 32/32 passed, 0 failed ===
+=== ProductionQualityTest SUMMARY: 62/62 passed, 0 failed ===
+=== AdminCouponDefaultsTest SUMMARY: 2/2 passed, 0 failed ===
+=== AdminOperationsTest SUMMARY: 155/155 passed, 0 failed ===
+=== AdminRevenueQueryTest SUMMARY: 21/21 passed, 0 failed ===
+=== AdminThemeLogsTest SUMMARY: 17/17 passed, 0 failed ===
+=== ClientIpResolverTest SUMMARY: 6/6 passed, 0 failed ===
+=== GuestCheckoutTest SUMMARY: 53/53 passed, 0 failed ===
+=== NewsletterSubscriptionTest SUMMARY: 7/7 passed, 0 failed ===
+=== RetiredRoutesTest SUMMARY: 96/96 passed, 0 failed ===
+RUN_ALL_PASSED suites=18/18
+QA_PASSED mode=Full
+QA_SESSION_EVIDENCE mode=Full ledger=LocalQA exit=0 sessionId=432f107df2cd48dbb9b42f75f1c2fccd
+ENV_STOPPED clean=True

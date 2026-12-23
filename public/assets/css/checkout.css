@@ -266,6 +266,11 @@
   border-left-color: var(--danger);
 }
 
+@media (prefers-reduced-motion: reduce) {
+  .toast, .toast * { animation: none !important; transition: none !important; }
+  .btn-checkout-action .fa-spin { animation: none !important; }
+}
+
 .toast-icon {
   width: 50px;
   display: flex;

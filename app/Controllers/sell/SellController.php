@@ -95,14 +95,17 @@ function handleCreateProduct(PDO $pdo): void {
 
     $main_image_path = '';
     $image_paths = [];
+    $savedImageFiles = [];
     try {
         if (isset($_FILES['main_image']) && ($_FILES['main_image']['error'] ?? UPLOAD_ERR_NO_FILE) === UPLOAD_ERR_OK) {
             $storedMain = saveUploadedImage($_FILES['main_image'], 'public/uploads/products', ['prefix' => 'prod_']);
             $main_image_path = 'uploads/products/' . $storedMain['filename'];
+            $savedImageFiles[] = $storedMain['full_path'];
         }
         if (!empty($_FILES['images']['name'][0])) {
             $count = count($_FILES['images']['name']);
             if ($count > 3) {
+                foreach ($savedImageFiles as $savedFile) if (is_file($savedFile)) @unlink($savedFile);
                 http_response_code(400);
                 echo json_encode(['success' => false, 'message' => 'Chỉ được phép tải lên tối đa 3 ảnh mô tả!'], JSON_UNESCAPED_UNICODE);
                 return;
@@ -118,15 +121,19 @@ function handleCreateProduct(PDO $pdo): void {
                     ];
                     $storedExtra = saveUploadedImage($singleFile, 'public/uploads/products', ['prefix' => 'prod_']);
                     $image_paths[] = 'uploads/products/' . $storedExtra['filename'];
+                    $savedImageFiles[] = $storedExtra['full_path'];
                 }
             }
         }
     } catch (Exception $e) {
+        foreach ($savedImageFiles as $savedFile) if (is_file($savedFile)) @unlink($savedFile);
         http_response_code(400);
         echo json_encode(['success' => false, 'message' => $e->getMessage()], JSON_UNESCAPED_UNICODE);
         return;
     }
 
+    try {
+    $pdo->beginTransaction();
     if (addProduct($pdo, $user_id, $data, $slug)) {
         $product_id = (int) $pdo->lastInsertId();
         if ($main_image_path !== '') {
@@ -137,6 +144,9 @@ function handleCreateProduct(PDO $pdo): void {
             $stmt = $pdo->prepare("INSERT INTO product_images (product_id, image_path, is_primary, created_at) VALUES (?, ?, 0, NOW())");
             $stmt->execute([$product_id, $path]);
         }
+
+        log_admin_action($pdo, $user_id, 'sell_product_create', $product_id, ['price' => $data['price'], 'category_id' => $data['category_id']], true);
+        $pdo->commit();
 
         if (class_exists('Database')) {
             try {
@@ -160,6 +170,12 @@ function handleCreateProduct(PDO $pdo): void {
             'product_id' => $product_id,
         ], JSON_UNESCAPED_UNICODE);
         return;
+    }
+    $pdo->rollBack();
+    } catch (Throwable $e) {
+        if ($pdo->inTransaction()) $pdo->rollBack();
+        foreach ($savedImageFiles as $savedFile) if (is_file($savedFile)) @unlink($savedFile);
+        error_log('Admin sell create failed: ' . $e->getMessage());
     }
 
     http_response_code(500);

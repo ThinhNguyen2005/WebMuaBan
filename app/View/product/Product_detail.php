@@ -37,6 +37,7 @@ $detailImageUrl = $useDetailCutout
 
 // Lấy sản phẩm liên quan (cùng danh mục)
 $related_products = $productModel->getRelatedProducts($product['category_id'], $product_id);
+$productAvailable = ($product['status'] ?? '') === 'active' && (int) ($product['stock_quantity'] ?? 0) > 0;
 
 // Log user action: view product
 if (function_exists('log_user_action')) {
@@ -82,13 +83,12 @@ if (isset($_SESSION['user_id'])) {
     if (function_exists('mb_substr') && mb_strlen($productDescText, 'UTF-8') > 160) {
         $productDescText = mb_substr($productDescText, 0, 157, 'UTF-8') . '...';
     }
-    $scheme = (!empty($_SERVER['HTTPS']) && $_SERVER['HTTPS'] !== 'off') ? 'https' : 'http';
-    $host = $_SERVER['HTTP_HOST'] ?? 'localhost';
-    $basePrefix = rtrim(BASE_URL, '/');
-    $canonicalUrl = $scheme . '://' . $host . ($basePrefix === '/' ? '' : $basePrefix) . '/product?id=' . (int) $product['id'];
+    $canonicalOrigin = getCanonicalOrigin();
+    $basePrefix = rtrim((string) BASE_URL, '/');
+    $canonicalUrl = $canonicalOrigin . ($basePrefix === '' ? '' : $basePrefix) . '/product?id=' . (int) $product['id'];
     $firstImageRel = !empty($product_images[0]['image_path']) ? ltrim((string) $product_images[0]['image_path'], '/') : '';
-    $ogImageUrl = $firstImageRel !== '' ? ($scheme . '://' . $host . ($basePrefix === '/' ? '' : $basePrefix) . '/public/' . $firstImageRel) : '';
-    $isProductActive = (($product['status'] ?? '') === 'active') && ((int) ($product['stock_quantity'] ?? 1) > 0);
+    $ogImageUrl = $firstImageRel !== '' ? ($canonicalOrigin . ($basePrefix === '' ? '' : $basePrefix) . '/public/' . $firstImageRel) : '';
+    $isProductActive = ($product['status'] ?? '') === 'active' && (int) ($product['stock_quantity'] ?? 0) > 0;
     $productJsonLd = [
         '@context' => 'https://schema.org',
         '@type' => 'Product',
@@ -123,12 +123,14 @@ if (isset($_SESSION['user_id'])) {
     <?php endif; ?>
     <script type="application/ld+json"><?php echo json_encode($productJsonLd, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES); ?></script>
 
+    <link rel="icon" type="image/svg+xml" href="<?php echo htmlspecialchars(assetUrl('assets/images/favicon.svg'), ENT_QUOTES, 'UTF-8'); ?>">
     <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap" rel="stylesheet">
     <link href="<?php echo htmlspecialchars(assetUrl('assets/css/footer.css'), ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/green-shop.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/product-detail-green.css'), ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/unified-product-cards.css'), ENT_QUOTES, 'UTF-8'); ?>">
 </head>
 
 <body class="green-shop green-shop-detail">
@@ -158,10 +160,11 @@ if (isset($_SESSION['user_id'])) {
                 <div class="col-md-6">
                     <div class="product-images">
                         <?php if (!empty($product_images)): ?>
-                            <div class="main-image-wrapper" id="mainImageWrapper">
+                            <div class="main-image-wrapper" id="mainImageWrapper" tabindex="0" role="group" aria-label="Ảnh sản phẩm; dùng phím mũi tên trái hoặc phải để đổi ảnh">
                                 <img src="<?php echo htmlspecialchars($detailImageUrl, ENT_QUOTES, 'UTF-8'); ?>"
                                     alt="<?php echo htmlspecialchars($useDetailCutout ? 'Túi tote canvas màu be, thân vải mềm và hai quai xanh đậm' : trim($product['title']), ENT_QUOTES, 'UTF-8'); ?>" class="main-image<?php echo $useDetailCutout ? ' main-image-cutout' : ''; ?>"
-                                    id="mainImage">
+                                    id="mainImage" data-image-fallback>
+                                <span class="product-image-fallback" hidden aria-hidden="true">Ảnh đang cập nhật</span>
 
                                 <!-- Navigation Arrows -->
                                 <?php if (count($product_images) > 1): ?>
@@ -190,12 +193,14 @@ if (isset($_SESSION['user_id'])) {
                                     <div class="variations-label"><?php echo count($product_images); ?> ảnh sản phẩm</div>
                                     <div class="image-thumbnails" id="imageThumbnails">
                                         <?php foreach ($product_images as $index => $image): ?>
-                                            <img src="<?php echo BASE_URL . 'public/' . htmlspecialchars($image['image_path']); ?>"
+                                            <img src="<?php echo BASE_URL . 'public/' . htmlspecialchars($image['image_path']); ?>" data-image-fallback
                                                 alt="<?php echo htmlspecialchars($product['title'] . ', ảnh ' . ($index + 1), ENT_QUOTES, 'UTF-8'); ?>"
                                                 class="thumbnail <?php echo $index === 0 ? 'active' : ''; ?>"
                                                 data-index="<?php echo $index; ?>"
                                                 data-image-path="<?php echo htmlspecialchars($index === 0 && $useDetailCutout ? $detailImageUrl : BASE_URL . 'public/' . $image['image_path'], ENT_QUOTES, 'UTF-8'); ?>"
+                                                role="button" tabindex="0" aria-label="Ảnh sản phẩm <?php echo $index + 1; ?>" aria-pressed="<?php echo $index === 0 ? 'true' : 'false'; ?>"
                                                 onclick="selectImage(this, <?php echo $index; ?>)">
+                                            <span class="product-image-fallback" hidden aria-hidden="true">Ảnh đang cập nhật</span>
                                         <?php endforeach; ?>
                                     </div>
                                 </div>
@@ -219,21 +224,12 @@ if (isset($_SESSION['user_id'])) {
                                         <span class="price"><?php echo formatPrice($product['price']); ?></span>
                                     </div>
                                 </div>
-                                <button type="button" class="wishlist-btn" id="wishlistBtn"
-                                    onclick="toggleWishlist(<?php echo $product['id']; ?>)" title="Yêu thích sản phẩm" aria-label="Thêm <?php echo htmlspecialchars($product['title'], ENT_QUOTES, 'UTF-8'); ?> vào yêu thích" aria-pressed="false">
-                                    <i class="far fa-heart" aria-hidden="true"></i>
-                                </button>
                             </div>
 
                             <div class="product-meta">
                                 <div class="meta-item">
-                                    <i class="fas fa-info-circle" aria-hidden="true"></i>
-                                    <span><?php echo getConditionText($product['condition_status']); ?></span>
-                                </div>
-
-                                <div class="meta-item">
                                     <i class="fas fa-boxes" aria-hidden="true"></i>
-                                    <span><?php echo $product['stock_quantity']; ?> sản phẩm còn lại</span>
+                                    <span><?php echo $productAvailable ? (int) $product['stock_quantity'] . ' sản phẩm có sẵn' : 'Hết hàng'; ?></span>
                                 </div>
                             </div>
 
@@ -255,7 +251,7 @@ if (isset($_SESSION['user_id'])) {
                                 </div>
                             </div> -->
 
-                            <?php if ($product['stock_quantity'] > 0): ?>
+                            <?php if ($productAvailable): ?>
                                 <fieldset class="quantity-selector" aria-label="Chọn số lượng">
                                     <legend>Số lượng</legend>
                                     <div class="qty-controls">
@@ -277,9 +273,7 @@ if (isset($_SESSION['user_id'])) {
                                 </div>
                             <?php else: ?>
                                 <div class="action-buttons">
-                                    <button type="button" class="btn-add-cart" disabled>
-                                        <i class="fas fa-ban" aria-hidden="true"></i> Hết hàng
-                                    </button>
+                                    <p class="product-unavailable" role="status">Sản phẩm hiện không có sẵn để đặt mua.</p>
                                 </div>
                             <?php endif; ?>
                         </div>
@@ -312,25 +306,14 @@ if (isset($_SESSION['user_id'])) {
                     <h2 id="relatedProductsTitle">Sản phẩm liên quan</h2>
                     <div class="related-grid">
                         <?php foreach ($related_products as $related): ?>
-                            <?php $relatedImagePath = ltrim((string) ($related['image_path'] ?? ''), '/'); $relatedCutout = strtolower(basename($relatedImagePath)) === 'canvas-bag.jpg' && is_file($detailCutoutPath); ?>
-                            <a class="related-item" href="<?php echo htmlspecialchars(BASE_URL . 'product?id=' . (int) $related['id'], ENT_QUOTES, 'UTF-8'); ?>">
-                                <?php if ($related['image_path']): ?>
-                                    <img src="<?php echo htmlspecialchars($relatedCutout ? assetUrl('assets/images/green-home/products/canvas-bag-cutout.png') : BASE_URL . 'public/' . $relatedImagePath, ENT_QUOTES, 'UTF-8'); ?>"
-                                        alt="<?php echo htmlspecialchars($relatedCutout ? 'Túi tote canvas màu be, thân vải mềm và hai quai xanh đậm' : (str_contains(strtolower(basename($relatedImagePath)), 'bottle') ? 'Bình giữ nhiệt bằng thép không gỉ màu xanh lá' : trim($related['title'])), ENT_QUOTES, 'UTF-8'); ?>" class="related-image<?php echo $relatedCutout ? ' related-image-cutout' : ''; ?>">
-                                <?php else: ?>
-                                    <div class="related-image d-flex align-items-center justify-content-center bg-light">
-                                        <i class="fas fa-image fa-2x text-muted" aria-hidden="true"></i>
-                                    </div>
-                                <?php endif; ?>
-                                <div class="related-content">
-                                    <h6><?php echo htmlspecialchars($related['title']); ?></h6>
-
-                                    <div class="related-price"><?php echo formatPrice($related['price']); ?></div>
-                                    <div class="text-muted small">Tình trạng:
-                                        <?php echo getConditionText($related['condition_status']); ?>
-                                    </div>
-                                </div>
-                            </a>
+                            <?php
+                            $renderRelatedCard = static function (array $cardProduct): void {
+                                $product = $cardProduct;
+                                $productCardReadOnly = true;
+                                require __DIR__ . '/partials/card.php';
+                            };
+                            $renderRelatedCard($related);
+                            ?>
                         <?php endforeach; ?>
                     </div>
                 </section>
@@ -340,8 +323,8 @@ if (isset($_SESSION['user_id'])) {
 
         <div id="productActionStatus" class="visually-hidden" role="status" aria-live="polite" aria-atomic="true"></div>
         <script>window.baseUrl = <?php echo json_encode(BASE_URL, JSON_UNESCAPED_SLASHES); ?>; let product_id = <?php echo $product_id; ?>;</script>
-        <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+        <script src="https://code.jquery.com/jquery-3.6.0.min.js" integrity="sha384-vtXRMe3mGCbOeY7l30aIg8H9p3GdeSe4IFlP6G8JMa7o7lXvnz3GFKzPxzJdPfGK" crossorigin="anonymous"></script>
+        <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
         <script>
             // Image Gallery Management
             let currentImageIndex = 0;
@@ -366,8 +349,9 @@ if (isset($_SESSION['user_id'])) {
                 mainImage.classList.toggle('main-image-cutout', hasDetailCutout && index === 0);
 
                 // Update active thumbnail
-                document.querySelectorAll('.thumbnail').forEach(t => t.classList.remove('active'));
+                document.querySelectorAll('.thumbnail').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-pressed', 'false'); });
                 thumbnails[index].classList.add('active');
+                thumbnails[index].setAttribute('aria-pressed', 'true');
 
                 // Update pagination
                 const pageIndex = document.getElementById('currentImageIndex');
@@ -390,6 +374,14 @@ if (isset($_SESSION['user_id'])) {
 
             // Keyboard navigation for gallery
             document.addEventListener('keydown', (e) => {
+                const galleryTarget = e.target.closest?.('.product-images');
+                if (!galleryTarget || e.target.matches('input, textarea, select, [contenteditable="true"]')) return;
+                const thumbnail = e.target.closest('.thumbnail');
+                if (thumbnail && (e.key === 'Enter' || e.key === ' ')) {
+                    e.preventDefault();
+                    selectImage(thumbnail, Number(thumbnail.dataset.index));
+                    return;
+                }
                 if (e.key === 'ArrowRight') nextImage();
                 if (e.key === 'ArrowLeft') previousImage();
             });
@@ -425,46 +417,10 @@ if (isset($_SESSION['user_id'])) {
                 }
             }
 
-            // Wishlist functionality
-            function toggleWishlist(productId) {
-                const btn = document.getElementById('wishlistBtn');
-                const isActive = btn.classList.contains('active');
-
-                if (isActive) {
-                    btn.classList.remove('active');
-                    btn.innerHTML = '<i class="far fa-heart" aria-hidden="true"></i>';
-                    btn.setAttribute('aria-pressed', 'false');
-                    btn.setAttribute('aria-label', 'Thêm sản phẩm vào yêu thích');
-                    localStorage.removeItem(`wishlist_${productId}`);
-                    showToast('info', 'Đã xóa', 'Sản phẩm đã được xóa khỏi yêu thích');
-                    announceProductStatus('Đã xóa sản phẩm khỏi yêu thích');
-                } else {
-                    btn.classList.add('active');
-                    btn.innerHTML = '<i class="fas fa-heart" aria-hidden="true"></i>';
-                    btn.setAttribute('aria-pressed', 'true');
-                    btn.setAttribute('aria-label', 'Xóa sản phẩm khỏi yêu thích');
-                    localStorage.setItem(`wishlist_${productId}`, 'true');
-                    showToast('success', 'Thành công', 'Đã thêm vào yêu thích');
-                    announceProductStatus('Đã thêm sản phẩm vào yêu thích');
-                }
-            }
-
             function announceProductStatus(message) {
                 const status = document.getElementById('productActionStatus');
                 if (status) status.textContent = message;
             }
-
-            document.addEventListener('DOMContentLoaded', () => {
-                const productId = <?php echo $product_id; ?>;
-                if (localStorage.getItem(`wishlist_${productId}`)) {
-                    const btn = document.getElementById('wishlistBtn');
-                    btn.classList.add('active');
-                    btn.innerHTML = '<i class="fas fa-heart" aria-hidden="true"></i>';
-                    btn.setAttribute('aria-pressed', 'true');
-                    btn.setAttribute('aria-label', 'Xóa sản phẩm khỏi yêu thích');
-                }
-
-            });
 
             function addToCart(productId) {
                 const quantity = parseInt(document.getElementById('quantity').value) || 1;
@@ -598,6 +554,7 @@ if (isset($_SESSION['user_id'])) {
 
         </script>
         <script src="<?php echo BASE_URL; ?>public/assets/js/product_detail.js"></script>
+        <script src="<?php echo htmlspecialchars(assetUrl('assets/js/green-image-fallback.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
         <script>userId = <?php echo isset($_SESSION['user_id']) ? (int) $_SESSION['user_id'] : 'null'; ?></script>
 
 

@@ -1,18 +1,12 @@
 document.addEventListener("DOMContentLoaded", function () {
-  const paymentOptions = document.querySelectorAll(".payment-option");
   const checkoutForm = document.getElementById("checkout-form");
   const submitBtn = document.querySelector(".btn-checkout-action");
   const paymentNote = document.querySelector("[data-payment-note]");
 
-  function syncPaymentButtonLabel(method) {
+  function syncPaymentButtonLabel() {
     if (!submitBtn) return;
-    if (method === 'cod') {
-      submitBtn.innerHTML = '<i class="fas fa-check-circle me-2"></i>Đặt hàng COD';
-      if (paymentNote) paymentNote.textContent = 'Thanh toán khi nhận hàng';
-    } else {
-      submitBtn.innerHTML = '<i class="fas fa-lock me-2"></i>Thanh toán qua VNPAY';
-      if (paymentNote) paymentNote.textContent = 'Thanh toán an toàn qua VNPay';
-    }
+    submitBtn.innerHTML = '<i class="fas fa-check-circle me-2" aria-hidden="true"></i>Đặt hàng COD';
+    if (paymentNote) paymentNote.textContent = 'Thanh toán khi nhận hàng';
   }
   const formatMoney = value => `${new Intl.NumberFormat('vi-VN').format(Number(value) || 0)} ₫`;
   function updateCouponTotals(cartTotal, finalTotal) {
@@ -39,8 +33,9 @@ document.addEventListener("DOMContentLoaded", function () {
   function showNoCoupon() {
     const area = document.querySelector('[data-coupon-area]');
     if (!area) return;
-    const node = document.createElement('div');
-    node.className = 'p-2 border rounded text-muted small cursor-pointer bg-white';
+    const node = document.createElement('button');
+    node.type = 'button';
+    node.className = 'w-100 text-start p-2 border rounded text-secondary small bg-white';
     node.dataset.couponEmpty = '';
     node.dataset.bsToggle = 'modal';
     node.dataset.bsTarget = '#voucherModal';
@@ -48,45 +43,71 @@ document.addEventListener("DOMContentLoaded", function () {
     area.replaceChildren(node);
   }
 
-  // Handle payment option selection styling
-  paymentOptions.forEach((option) => {
-    option.addEventListener("click", function () {
-      const radio = this.querySelector('input[type="radio"]');
-      if (radio && !radio.disabled) {
-        radio.checked = true;
-        paymentOptions.forEach(opt => opt.classList.remove('active'));
-        this.classList.add('active');
-        syncPaymentButtonLabel(radio.value);
-      }
-    });
-  });
-
   // Validation before submit
   if (checkoutForm) {
-    checkoutForm.addEventListener("submit", function (e) {
+    checkoutForm.addEventListener("submit", async function (e) {
       const fullnameEl = document.getElementById('txt_billing_fullname');
-      const provinceEl = document.getElementById('province');
-      const districtEl = document.getElementById('district');
-      const wardEl = document.getElementById('ward');
       const addressEl = document.getElementById('specific_address');
       const fullname = fullnameEl ? fullnameEl.value : '';
-      const province = provinceEl ? provinceEl.value : '';
-      const district = districtEl ? districtEl.value : '';
-      const ward = wardEl ? wardEl.value : '';
       const address = addressEl ? addressEl.value : '';
-
-      // Bỏ district vì dùng API v2 (2 cấp), đồng thời cho phép nhập địa chỉ cụ thể nếu API tỉnh/phường offline
-      const hasFallbackAddress = document.getElementById('txt_inv_addr1')?.value?.trim() !== '';
-      if (!fullname || (!hasFallbackAddress && (!province || !ward) && !address) || !address) {
+      const phone = document.getElementById('txt_billing_mobile')?.value?.trim() || '';
+      const key = checkoutForm.elements.checkout_key?.value || '';
+      const phoneDigits = phone.replace(/[\s().-]/g, '').replace(/^\+/, '');
+      const normalizedPhone = phoneDigits.startsWith('0084')
+        ? `0${phoneDigits.slice(4)}`
+        : phoneDigits.startsWith('84') ? `0${phoneDigits.slice(2)}` : phoneDigits;
+      if (!fullname.trim() || fullname.trim().length > 160 || !/^0\d{9,10}$/.test(normalizedPhone)
+        || phone.length > 25 || !address.trim() || !/^[a-f0-9]{64}$/i.test(key)) {
         e.preventDefault();
-        showToast("Vui lòng điền đầy đủ thông tin giao hàng", "error");
+        const target = !fullname.trim() || fullname.trim().length > 160 ? fullnameEl
+          : (!/^0\d{9,10}$/.test(normalizedPhone) || phone.length > 25) ? document.getElementById('txt_billing_mobile')
+          : addressEl;
+        showToast("Kiểm tra họ tên (tối đa 160 ký tự), số điện thoại Việt Nam và địa chỉ giao hàng.", "error");
+        target?.focus();
         return;
       }
 
-      const selectedMethod = document.querySelector('input[name="payment_method"]:checked')?.value || 'vnpay';
-      showToast(selectedMethod === 'cod' ? "Đang tạo đơn hàng COD..." : "Đang chuyển hướng đến cổng thanh toán...", "success");
+      e.preventDefault();
+      if (checkoutForm.dataset.submitting === 'true') {
+        return;
+      }
+      checkoutForm.dataset.submitting = 'true';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.setAttribute('aria-busy', 'true');
+        submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin me-2" aria-hidden="true"></i>Đang tạo đơn…';
+      }
+      try {
+        const formData = new FormData(checkoutForm);
+        formData.delete('redirect');
+        const response = await fetch(checkoutForm.action, {
+          method: 'POST',
+          body: formData,
+          headers: { 'Accept': 'application/json' },
+          credentials: 'same-origin'
+        });
+        const result = await response.json();
+        if (!response.ok || result.code !== '00' || !result.data) {
+          throw new Error(result.message || 'Không thể tạo đơn hàng. Vui lòng kiểm tra thông tin và thử lại.');
+        }
+        window.location.assign(result.data);
+      } catch (error) {
+        delete checkoutForm.dataset.submitting;
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.removeAttribute('aria-busy');
+          syncPaymentButtonLabel();
+        }
+        showToast(error instanceof TypeError
+          ? 'Kết nối bị gián đoạn. Thông tin vẫn được giữ; hãy thử đặt hàng lại.'
+          : (error.message || 'Không thể tạo đơn hàng. Thông tin vẫn được giữ; hãy thử lại.'), 'error');
+      }
     });
   }
+  window.addEventListener('pageshow', () => {
+    if (checkoutForm) delete checkoutForm.dataset.submitting;
+    if (submitBtn) { submitBtn.disabled = false; submitBtn.removeAttribute('aria-busy'); syncPaymentButtonLabel(); }
+  });
 
   // Show toast notification
   function showToast(message, type = "success") {
@@ -95,6 +116,9 @@ document.addEventListener("DOMContentLoaded", function () {
     if (!toastContainer) {
       toastContainer = document.createElement('div');
       toastContainer.className = 'toast-container';
+      toastContainer.setAttribute('role', 'status');
+      toastContainer.setAttribute('aria-live', 'polite');
+      toastContainer.setAttribute('aria-atomic', 'false');
       document.body.appendChild(toastContainer);
     }
 
@@ -112,13 +136,13 @@ document.addEventListener("DOMContentLoaded", function () {
       .replace(/'/g, '&#39;');
     toast.innerHTML = `
         <div class="toast-icon">
-            <i class="fas ${type === "error" ? "fa-exclamation-circle" : "fa-check-circle"}"></i>
+            <i class="fas ${type === "error" ? "fa-exclamation-circle" : "fa-check-circle"}" aria-hidden="true"></i>
         </div>
         <div class="toast-content">
             <div class="toast-header" style="background: none; border: none; padding: 0; display: flex; justify-content: space-between; align-items: center;">
                 <div class="toast-title" style="font-weight: 700;">${type === "error" ? "Lỗi" : "Thành công"}</div>
-                <button class="toast-close" type="button" style="background: none; border: none; cursor: pointer; color: #aaa;">
-                    <i class="fas fa-times"></i>
+                <button class="toast-close" type="button" aria-label="Đóng thông báo" style="background: none; border: none; cursor: pointer; color: #aaa;">
+                    <i class="fas fa-times" aria-hidden="true"></i>
                 </button>
             </div>
             <div class="toast-message">${escapedMsg}</div>
@@ -175,11 +199,6 @@ document.addEventListener("DOMContentLoaded", function () {
         document.querySelector('#voucherModal .btn-close')?.click();
       } else {
         showToast(data.message, "error");
-        if (document.querySelector('[data-applied-coupon]')) {
-          const currentTotal = Number((document.querySelector('[data-cart-total]')?.textContent || '').replace(/[^\d]/g, ''));
-          updateCouponTotals(currentTotal, currentTotal);
-          showNoCoupon();
-        }
         if (btnElement) {
           btnElement.disabled = false;
           btnElement.innerHTML = btnElement.dataset.originalText;

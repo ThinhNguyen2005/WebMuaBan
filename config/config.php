@@ -178,7 +178,7 @@ if ($isProduction) {
     if ($appUrlCheck === '' || filter_var($appUrlCheck, FILTER_VALIDATE_URL) === false) {
         $missingProd[] = 'APP_URL';
     }
-    foreach (['CRON_SECRET_KEY', 'VNPAY_TMN_CODE', 'VNPAY_HASH_SECRET'] as $reqEnv) {
+    foreach (['CRON_SECRET_KEY'] as $reqEnv) {
         if ((string) getConfig($reqEnv, '') === '') {
             $missingProd[] = $reqEnv;
         }
@@ -273,9 +273,9 @@ try {
     // Tạo PDO object với error mode và SSL (nếu bật)
     $pdo = new PDO($dsn, $db_user, $db_pass, buildDbPdoOptions($dbConfig, false));
 
-    // Tạo object Database nếu class tồn tại
+    // Tạo object Database nếu class tồn tại (tái sử dụng kết nối PDO duy nhất của request)
     if (class_exists('Database')) {
-        $db = Database::getInstance();
+        $db = Database::adoptConnection($pdo);
     }
 
 } catch (Throwable $e) {
@@ -321,7 +321,7 @@ define('UPLOAD_URL', BASE_URL . 'public/uploads/');
 // Các constants khác
 define('ITEMS_PER_PAGE', 12);
 define('MAX_UPLOAD_SIZE', 5 * 1024 * 1024);  // 5MB
-define('ALLOWED_IMAGE_TYPES', ['image/jpeg', 'image/png', 'image/gif']);
+define('ALLOWED_IMAGE_TYPES', ['image/jpeg', 'image/png', 'image/gif', 'image/webp']);
 
 // VNPAY Configuration - Sử dụng environment variables để bảo mật
 $vnp_TmnCode = getConfig('VNPAY_TMN_CODE', '');

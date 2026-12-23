@@ -49,6 +49,7 @@ final class Router
 
         $route = $routes[$path];
         $expectsJson = !empty($route['json']);
+        self::sendRouteHeaders($path);
 
         try {
             PolicyMiddleware::enforce($route['policy'], $path, $expectsJson);
@@ -71,6 +72,7 @@ final class Router
             return;
         }
         $route = $page === 'logout' ? $routes['/logout'] : $routes['/'];
+        self::sendRouteHeaders($path);
 
         try {
             PolicyMiddleware::enforce($route['policy'], $path, !empty($route['json']));
@@ -111,6 +113,22 @@ final class Router
         return [
             '/' => ['type' => 'callable', 'policy' => PolicyMiddleware::POLICY_PUBLIC, 'json' => false, 'handler' => static function (): void { require_once APP_PATH . '/Controllers/HomeController.php'; (new HomeController())->index(); }],
             // Health & SEO
+            '/favicon.ico' => [
+                'type' => 'callable',
+                'policy' => PolicyMiddleware::POLICY_PUBLIC,
+                'json' => false,
+                'handler' => static function (): void {
+                    $icoPath = PUBLIC_PATH . '/favicon.ico';
+                    if (!is_file($icoPath)) {
+                        http_response_code(404);
+                        return;
+                    }
+                    header('Content-Type: image/x-icon');
+                    header('Cache-Control: public, max-age=604800');
+                    header('X-Content-Type-Options: nosniff');
+                    readfile($icoPath);
+                },
+            ],
             '/health.php' => ['type' => 'file', 'policy' => PolicyMiddleware::POLICY_PUBLIC, 'target' => 'public/health.php', 'json' => true],
             '/robots.txt' => ['type' => 'file', 'policy' => PolicyMiddleware::POLICY_PUBLIC, 'target' => 'public/robots.php'],
             '/sitemap.xml' => ['type' => 'file', 'policy' => PolicyMiddleware::POLICY_PUBLIC, 'target' => 'public/sitemap.php'],
@@ -175,6 +193,8 @@ final class Router
             '/app/Cron/send_notifications_cron.php' => ['type' => 'file', 'policy' => PolicyMiddleware::POLICY_CRON_TOKEN, 'target' => 'app/Cron/send_notifications_cron.php'],
             '/cron/expire-orders' => ['type' => 'file', 'policy' => PolicyMiddleware::POLICY_CRON_TOKEN, 'target' => 'app/Cron/expire_orders_cron.php'],
             '/app/Cron/expire_orders_cron.php' => ['type' => 'file', 'policy' => PolicyMiddleware::POLICY_CRON_TOKEN, 'target' => 'app/Cron/expire_orders_cron.php'],
+            '/cron/cleanup-guest-carts' => ['type' => 'file', 'policy' => PolicyMiddleware::POLICY_CRON_TOKEN, 'target' => 'app/Cron/cleanup_guest_carts_cron.php'],
+            '/app/Cron/cleanup_guest_carts_cron.php' => ['type' => 'file', 'policy' => PolicyMiddleware::POLICY_CRON_TOKEN, 'target' => 'app/Cron/cleanup_guest_carts_cron.php'],
 
             '/api/sell/create' => [
                 'type' => 'callable',
@@ -244,6 +264,42 @@ final class Router
                 },
             ],
         ];
+    }
+
+    private static function sendRouteHeaders(string $path): void
+    {
+        if (headers_sent() || $path === '/favicon.ico') {
+            return;
+        }
+        header('X-Content-Type-Options: nosniff');
+        if ($path === '/api/search') {
+            header('Cache-Control: private, max-age=60');
+            return;
+        }
+        $privateExact = [
+            '/admin',
+            '/public/admin/index.php',
+            '/admin/stock',
+            '/admin/login',
+            '/sell',
+            '/cart',
+            '/checkout',
+            '/order-lookup',
+            '/payment/success',
+            '/payment/create',
+            '/payment/vnpay/create',
+            '/payment/vnpay/return',
+            '/webhooks/vnpay/ipn',
+        ];
+        $isPrivate = in_array($path, $privateExact, true)
+            || strpos($path, '/api/') === 0
+            || strpos($path, '/app/Controllers/admin/') === 0
+            || strpos($path, '/app/Controllers/payment/') === 0
+            || strpos($path, '/cron/') === 0;
+        if ($isPrivate) {
+            header('Cache-Control: no-store, private');
+            header('Pragma: no-cache');
+        }
     }
 
     private static function requireTargetFile(string $fullPath): void

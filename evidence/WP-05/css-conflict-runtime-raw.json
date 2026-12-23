@@ -1,0 +1,4998 @@
+[
+  {
+    "name": "home",
+    "path": "/",
+    "width": [
+      1440,
+      1440
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/",
+    "title": "WebMuaBan — Đồ đẹp cho nhịp sống mỗi ngày",
+    "bodyClass": "green-home",
+    "css": [
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/index.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/mobile-responsive-enhanced.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/home-improvements.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/home-products.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/footer.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-cart.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Sống xanh,\nsống đẹp.",
+        "computed": {
+          "font-family": "\"Playfair Display\", Georgia, serif",
+          "font-size": "80px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "541.188px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "margin": [
+            {
+              "selector": "*",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/index.css?v=1797950059"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "0px 0px 28px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            }
+          ],
+          "font-size": [
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "clamp(56px, 8vw, 112px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "clamp(48px, 6.25vw, 82px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "clamp(48px, 6.1vw, 80px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 5
+      },
+      "header": {
+        "text": "KHÁM PHÁ SẢN PHẨM PHÙ HỢP CHO MỖI NGÀY\nSản ph",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(247, 244, 235, 0.98)",
+          "padding": "0px",
+          "display": "block",
+          "width": "1440px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 2
+      },
+      "button": {
+        "text": "Menu",
+        "computed": {
+          "font-family": "system-ui, sans-serif",
+          "font-size": "13px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "8px 12px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/index.css?v=1797950059"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "8px 12px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": "body.green-home .green-header a, body.green-home .green-header button, body.green-shop .green-header a, body.green-shop .green-header button",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "rgb(32, 61, 45)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "link": {
+        "text": "Bỏ qua điều hướng",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "15px",
+          "color": "rgb(255, 255, 255)",
+          "background-color": "rgb(23, 60, 48)",
+          "padding": "12px 16px",
+          "display": "block",
+          "width": "170px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/index.css?v=1797950059"
+            },
+            {
+              "selector": ".green-home .gh-skip-link",
+              "value": "12px 16px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": ".green-home a",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            },
+            {
+              "selector": ".green-home .gh-skip-link",
+              "value": "rgb(255, 255, 255)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 3
+      },
+      "card": {
+        "text": "Vải linen",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(24, 34, 28)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "460px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      }
+    }
+  },
+  {
+    "name": "home",
+    "path": "/",
+    "width": [
+      1024,
+      1024
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/",
+    "title": "WebMuaBan — Đồ đẹp cho nhịp sống mỗi ngày",
+    "bodyClass": "green-home",
+    "css": [
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/index.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/mobile-responsive-enhanced.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/home-improvements.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/home-products.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/footer.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-cart.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Sống xanh,\nsống đẹp.",
+        "computed": {
+          "font-family": "\"Playfair Display\", Georgia, serif",
+          "font-size": "62.464px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "412.234px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "margin": [
+            {
+              "selector": "*",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/index.css?v=1797950059"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "0px 0px 28px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            }
+          ],
+          "font-size": [
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "clamp(56px, 8vw, 112px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "clamp(48px, 6.25vw, 82px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "clamp(48px, 6.1vw, 80px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 5
+      },
+      "header": {
+        "text": "KHÁM PHÁ SẢN PHẨM PHÙ HỢP CHO MỖI NGÀY\nSản ph",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(247, 244, 235, 0.98)",
+          "padding": "0px",
+          "display": "block",
+          "width": "1024px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 2
+      },
+      "button": {
+        "text": "Menu",
+        "computed": {
+          "font-family": "system-ui, sans-serif",
+          "font-size": "13px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "8px 12px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/index.css?v=1797950059"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "8px 12px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": "body.green-home .green-header a, body.green-home .green-header button, body.green-shop .green-header a, body.green-shop .green-header button",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "rgb(32, 61, 45)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "link": {
+        "text": "Bỏ qua điều hướng",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "15px",
+          "color": "rgb(255, 255, 255)",
+          "background-color": "rgb(23, 60, 48)",
+          "padding": "12px 16px",
+          "display": "block",
+          "width": "170px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/index.css?v=1797950059"
+            },
+            {
+              "selector": ".green-home .gh-skip-link",
+              "value": "12px 16px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": ".green-home a",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            },
+            {
+              "selector": ".green-home .gh-skip-link",
+              "value": "rgb(255, 255, 255)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 3
+      },
+      "card": {
+        "text": "Vải linen",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(24, 34, 28)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "327.672px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      }
+    }
+  },
+  {
+    "name": "home",
+    "path": "/",
+    "width": [
+      390,
+      390
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/",
+    "title": "WebMuaBan — Đồ đẹp cho nhịp sống mỗi ngày",
+    "bodyClass": "green-home",
+    "css": [
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/index.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/mobile-responsive-enhanced.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/home-improvements.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/home-products.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/footer.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-cart.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Sống xanh,\nsống đẹp.",
+        "computed": {
+          "font-family": "\"Playfair Display\", Georgia, serif",
+          "font-size": "39px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "263.828px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "margin": [
+            {
+              "selector": "*",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/index.css?v=1797950059"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "0px 0px 28px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            }
+          ],
+          "font-size": [
+            {
+              "selector": "h1",
+              "value": "clamp(24px, 6vw, 32px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/mobile-responsive-enhanced.css?v=1797950059 (max-width: 767px)"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "clamp(56px, 8vw, 112px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "64px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065 (max-width: 560px)"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "clamp(56px, 10vw, 85px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065 (max-width: 850px)"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "64px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065 (max-width: 560px)"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "64px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065 (max-width: 560px)"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "clamp(48px, 6.25vw, 82px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "clamp(36px, 10vw, 46px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065 (max-width: 700px)"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "clamp(48px, 6.1vw, 80px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            },
+            {
+              "selector": ".green-home .gh-hero h1",
+              "value": "clamp(36px, 10vw, 46px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065 (max-width: 700px)"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 12
+      },
+      "header": {
+        "text": "KHÁM PHÁ SẢN PHẨM PHÙ HỢP CHO MỖI NGÀY\nWebMua",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "14px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(247, 244, 235, 0.98)",
+          "padding": "0px",
+          "display": "block",
+          "width": "390px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 2
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "system-ui, sans-serif",
+          "font-size": "20px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "grid",
+          "width": "44px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/index.css?v=1797950059"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "8px 12px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "4px",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "4px 8px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "0px",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 600px)"
+            }
+          ],
+          "color": [
+            {
+              "selector": "body.green-home .green-header a, body.green-home .green-header button, body.green-shop .green-header a, body.green-shop .green-header button",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "rgb(32, 61, 45)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ],
+          "display": [
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "none",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "grid",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "flex",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "grid",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 600px)"
+            }
+          ],
+          "font-size": [
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "20px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "13px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "20px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 600px)"
+            }
+          ],
+          "width": [
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "36px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "auto",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "44px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 600px)"
+            }
+          ]
+        },
+        "conflictCount": 5,
+        "matchedRuleCount": 8
+      },
+      "link": {
+        "text": "Bỏ qua điều hướng",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "15px",
+          "color": "rgb(255, 255, 255)",
+          "background-color": "rgb(23, 60, 48)",
+          "padding": "12px 16px",
+          "display": "block",
+          "width": "170px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/index.css?v=1797950059"
+            },
+            {
+              "selector": ".green-home .gh-skip-link",
+              "value": "12px 16px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": ".green-home a",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            },
+            {
+              "selector": ".green-home .gh-skip-link",
+              "value": "rgb(255, 255, 255)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-home.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 3
+      },
+      "card": {
+        "text": "Vải linen",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "14px",
+          "color": "rgb(24, 34, 28)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "296.391px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      }
+    }
+  },
+  {
+    "name": "catalog",
+    "path": "/products",
+    "width": [
+      1440,
+      1440
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/products",
+    "title": "Sản phẩm - WebMuaBan",
+    "bodyClass": "green-shop",
+    "css": [
+      "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/home-improvements.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/mobile-product-pages.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/footer.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-cart.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Sản phẩm có chọn lọc",
+        "computed": {
+          "font-family": "\"Playfair Display\", Georgia, serif",
+          "font-size": "48px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "flex",
+          "width": "437.625px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": ".section-title",
+              "value": "30px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/home-improvements.css?v=1797950059"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "clamp(30px, 4vw, 48px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "clamp(34px, 5vw, 48px)",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": ".section-title",
+              "value": "rgb(51, 51, 51)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/home-improvements.css?v=1797950059"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "rgb(23, 60, 48)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "rgb(23, 60, 48)",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ],
+          "font-family": [
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "\"Playfair Display\", Georgia, serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 3,
+        "matchedRuleCount": 3
+      },
+      "header": {
+        "text": "KHÁM PHÁ SẢN PHẨM PHÙ HỢP CHO MỖI NGÀY\nSản ph",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(247, 244, 235, 0.98)",
+          "padding": "0px",
+          "display": "block",
+          "width": "1440px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      },
+      "button": {
+        "text": "Menu",
+        "computed": {
+          "font-family": "system-ui, sans-serif",
+          "font-size": "13px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "8px 12px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "color": [
+            {
+              "selector": "body.green-home .green-header a, body.green-home .green-header button, body.green-shop .green-header a, body.green-shop .green-header button",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "rgb(32, 61, 45)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 3
+      },
+      "link": {
+        "text": "Bài viết",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "14px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "8px 0px",
+          "display": "block",
+          "width": "53.1719px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a",
+              "value": "11px 0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a, body.green-home .green-header__primary button, body.green-shop .green-header__primary button",
+              "value": "8px 0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 3
+      },
+      "card": {
+        "text": "NỔI BẬT\nMỚI\nAttack on Titan từ vol 29-32\n160",
+        "computed": {
+          "font-family": "Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "flex",
+          "width": "295.5px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "background-color": [
+            {
+              "selector": ".product-card",
+              "value": "rgb(255, 255, 255)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "rgb(255, 254, 250)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "transparent",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .product-card, body.green-shop .product-image, body.green-shop .product-content",
+              "value": "transparent",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ],
+          "border-radius": [
+            {
+              "selector": ".product-card",
+              "value": "var(--card-radius)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "3px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ],
+          "box-shadow": [
+            {
+              "selector": ".product-card",
+              "value": "var(--shadow-sm)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "none",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 3,
+        "matchedRuleCount": 4
+      }
+    }
+  },
+  {
+    "name": "catalog",
+    "path": "/products",
+    "width": [
+      1024,
+      1024
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/products",
+    "title": "Sản phẩm - WebMuaBan",
+    "bodyClass": "green-shop",
+    "css": [
+      "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/home-improvements.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/mobile-product-pages.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/footer.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-cart.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Sản phẩm có chọn lọc",
+        "computed": {
+          "font-family": "\"Playfair Display\", Georgia, serif",
+          "font-size": "48px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "flex",
+          "width": "437.625px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": ".section-title",
+              "value": "30px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/home-improvements.css?v=1797950059"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "clamp(30px, 4vw, 48px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "clamp(34px, 5vw, 48px)",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": ".section-title",
+              "value": "rgb(51, 51, 51)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/home-improvements.css?v=1797950059"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "rgb(23, 60, 48)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "rgb(23, 60, 48)",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ],
+          "font-family": [
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "\"Playfair Display\", Georgia, serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 3,
+        "matchedRuleCount": 3
+      },
+      "header": {
+        "text": "KHÁM PHÁ SẢN PHẨM PHÙ HỢP CHO MỖI NGÀY\nSản ph",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(247, 244, 235, 0.98)",
+          "padding": "0px",
+          "display": "block",
+          "width": "1024px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      },
+      "button": {
+        "text": "Menu",
+        "computed": {
+          "font-family": "system-ui, sans-serif",
+          "font-size": "13px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "8px 12px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "color": [
+            {
+              "selector": "body.green-home .green-header a, body.green-home .green-header button, body.green-shop .green-header a, body.green-shop .green-header button",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "rgb(32, 61, 45)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 3
+      },
+      "link": {
+        "text": "Bài viết",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "14px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "8px 0px",
+          "display": "block",
+          "width": "53.1719px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a",
+              "value": "11px 0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a, body.green-home .green-header__primary button, body.green-shop .green-header__primary button",
+              "value": "8px 0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 3
+      },
+      "card": {
+        "text": "NỔI BẬT\nMỚI\nAttack on Titan từ vol 29-32\n160",
+        "computed": {
+          "font-family": "Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "flex",
+          "width": "224.141px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "background-color": [
+            {
+              "selector": ".product-card",
+              "value": "rgb(255, 255, 255)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "rgb(255, 254, 250)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "transparent",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .product-card, body.green-shop .product-image, body.green-shop .product-content",
+              "value": "transparent",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ],
+          "border-radius": [
+            {
+              "selector": ".product-card",
+              "value": "var(--card-radius)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "3px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ],
+          "box-shadow": [
+            {
+              "selector": ".product-card",
+              "value": "var(--shadow-sm)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "none",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 3,
+        "matchedRuleCount": 4
+      }
+    }
+  },
+  {
+    "name": "catalog",
+    "path": "/products",
+    "width": [
+      390,
+      390
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/products",
+    "title": "Sản phẩm - WebMuaBan",
+    "bodyClass": "green-shop",
+    "css": [
+      "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/home-improvements.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/mobile-product-pages.css?v=1797950059",
+      "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/footer.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-cart.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Sản phẩm có chọn lọc",
+        "computed": {
+          "font-family": "\"Playfair Display\", Georgia, serif",
+          "font-size": "34px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "flex",
+          "width": "309.984px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": ".section-title",
+              "value": "30px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/home-improvements.css?v=1797950059"
+            },
+            {
+              "selector": ".section-title",
+              "value": "22px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/home-improvements.css?v=1797950059 (max-width: 767px)"
+            },
+            {
+              "selector": ".section-title",
+              "value": "18px",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/mobile-product-pages.css?v=1797950059 (max-width: 767px)"
+            },
+            {
+              "selector": "h1",
+              "value": "20px",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/mobile-product-pages.css?v=1797950059 (max-width: 767px)"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "clamp(30px, 4vw, 48px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "clamp(34px, 5vw, 48px)",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": ".section-title",
+              "value": "rgb(51, 51, 51)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/home-improvements.css?v=1797950059"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "rgb(23, 60, 48)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "rgb(23, 60, 48)",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ],
+          "font-family": [
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .section-title",
+              "value": "\"Playfair Display\", Georgia, serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 3,
+        "matchedRuleCount": 6
+      },
+      "header": {
+        "text": "KHÁM PHÁ SẢN PHẨM PHÙ HỢP CHO MỖI NGÀY\nWebMua",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(247, 244, 235, 0.98)",
+          "padding": "0px",
+          "display": "block",
+          "width": "390px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "system-ui, sans-serif",
+          "font-size": "14px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "grid",
+          "width": "44px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "button, .btn, a.btn",
+              "value": "14px",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/mobile-product-pages.css?v=1797950059 (max-width: 767px)"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "20px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "13px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "20px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 600px)"
+            }
+          ],
+          "padding": [
+            {
+              "selector": "button, .btn, a.btn",
+              "value": "10px 16px",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/mobile-product-pages.css?v=1797950059 (max-width: 767px)"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "8px 12px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "4px",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "4px 8px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "0px",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 600px)"
+            }
+          ],
+          "color": [
+            {
+              "selector": "body.green-home .green-header a, body.green-home .green-header button, body.green-shop .green-header a, body.green-shop .green-header button",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "rgb(32, 61, 45)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ],
+          "display": [
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "none",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "grid",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "flex",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "grid",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 600px)"
+            }
+          ],
+          "width": [
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "36px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "auto",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "44px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 600px)"
+            }
+          ]
+        },
+        "conflictCount": 5,
+        "matchedRuleCount": 8
+      },
+      "link": {
+        "text": "Bài viết",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "14px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "8px 0px",
+          "display": "inline",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a",
+              "value": "11px 0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a, body.green-home .green-header__primary button, body.green-shop .green-header__primary button",
+              "value": "8px 0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 3
+      },
+      "card": {
+        "text": "NỔI BẬT\nMỚI\nAttack on Titan từ vol 29-32\n160",
+        "computed": {
+          "font-family": "Inter, -apple-system, BlinkMacSystemFont, \"Segoe UI\", Roboto, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "flex",
+          "width": "175px",
+          "border-radius": "12px"
+        },
+        "conflictingProperties": {
+          "background-color": [
+            {
+              "selector": ".product-card",
+              "value": "rgb(255, 255, 255)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "rgb(255, 254, 250)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "transparent",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .product-card, body.green-shop .product-image, body.green-shop .product-content",
+              "value": "transparent",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ],
+          "border-radius": [
+            {
+              "selector": ".product-card",
+              "value": "var(--card-radius)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600"
+            },
+            {
+              "selector": ".product-card",
+              "value": "12px",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/mobile-product-pages.css?v=1797950059 (max-width: 767px)"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "3px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ],
+          "box-shadow": [
+            {
+              "selector": ".product-card",
+              "value": "var(--shadow-sm)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/unified-product-cards.css?v=1796623600"
+            },
+            {
+              "selector": ".product-card",
+              "value": "rgba(0, 0, 0, 0.1) 0px 1px 3px",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/mobile-product-pages.css?v=1797950059 (max-width: 767px)"
+            },
+            {
+              "selector": "body.green-shop .product-card",
+              "value": "none",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shop.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 3,
+        "matchedRuleCount": 5
+      }
+    }
+  },
+  {
+    "name": "article",
+    "path": "/articles?slug=mua-do-gia-dung-cu-co-trach-nhiem",
+    "width": [
+      1440,
+      1440
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/articles?slug=mua-do-gia-dung-cu-co-trach-nhiem",
+    "title": "WebMuaBan — Mua đồ gia dụng cũ có chủ đích",
+    "bodyClass": "green-home",
+    "css": [
+      "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/green-content.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/footer.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-cart.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Mua đồ gia dụng cũ có chủ đích",
+        "computed": {
+          "font-family": "\"Playfair Display\", Georgia, serif",
+          "font-size": "64px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "800px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "body.green-home .gc-intro h1, body.green-home .gc-article h1",
+              "value": "clamp(42px, 6vw, 72px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-content.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .gc-article h1",
+              "value": "clamp(38px, 5.4vw, 64px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-content.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 3
+      },
+      "header": {
+        "text": "KHÁM PHÁ SẢN PHẨM PHÙ HỢP CHO MỖI NGÀY\nSản ph",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(247, 244, 235, 0.98)",
+          "padding": "0px",
+          "display": "block",
+          "width": "1440px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      },
+      "button": {
+        "text": "Menu",
+        "computed": {
+          "font-family": "system-ui, sans-serif",
+          "font-size": "13px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "8px 12px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "color": [
+            {
+              "selector": "body.green-home .green-header a, body.green-home .green-header button, body.green-shop .green-header a, body.green-shop .green-header button",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "rgb(32, 61, 45)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 3
+      },
+      "link": {
+        "text": "Bài viết",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "8px 0px",
+          "display": "block",
+          "width": "60.7656px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a",
+              "value": "14px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a, body.green-home .green-header__primary button, body.green-shop .green-header__primary button",
+              "value": "14px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-home .green-header__primary button, body.green-home .green-header__mobile-nav a, body.green-home .green-header__panel a, body.green-home .green-header__panel button, body.green-home .green-header__panel input, body.green-home .green-header__account-menu a, body.green-home .green-header__account-menu button",
+              "value": "16px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ],
+          "padding": [
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a",
+              "value": "11px 0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a, body.green-home .green-header__primary button, body.green-shop .green-header__primary button",
+              "value": "8px 0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "card": {
+        "text": "SỔ TAY SỐNG XANH · 22.12.2026\n\nMua đồ gia dụn",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(36, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "800px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      }
+    }
+  },
+  {
+    "name": "article",
+    "path": "/articles?slug=mua-do-gia-dung-cu-co-trach-nhiem",
+    "width": [
+      1024,
+      1024
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/articles?slug=mua-do-gia-dung-cu-co-trach-nhiem",
+    "title": "WebMuaBan — Mua đồ gia dụng cũ có chủ đích",
+    "bodyClass": "green-home",
+    "css": [
+      "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/green-content.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/footer.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-cart.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Mua đồ gia dụng cũ có chủ đích",
+        "computed": {
+          "font-family": "\"Playfair Display\", Georgia, serif",
+          "font-size": "55.296px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "800px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "body.green-home .gc-intro h1, body.green-home .gc-article h1",
+              "value": "clamp(42px, 6vw, 72px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-content.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .gc-article h1",
+              "value": "clamp(38px, 5.4vw, 64px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-content.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 3
+      },
+      "header": {
+        "text": "KHÁM PHÁ SẢN PHẨM PHÙ HỢP CHO MỖI NGÀY\nSản ph",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(247, 244, 235, 0.98)",
+          "padding": "0px",
+          "display": "block",
+          "width": "1024px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      },
+      "button": {
+        "text": "Menu",
+        "computed": {
+          "font-family": "system-ui, sans-serif",
+          "font-size": "13px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "8px 12px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "color": [
+            {
+              "selector": "body.green-home .green-header a, body.green-home .green-header button, body.green-shop .green-header a, body.green-shop .green-header button",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "rgb(32, 61, 45)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 3
+      },
+      "link": {
+        "text": "Bài viết",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "8px 0px",
+          "display": "block",
+          "width": "60.7656px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a",
+              "value": "14px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a, body.green-home .green-header__primary button, body.green-shop .green-header__primary button",
+              "value": "14px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-home .green-header__primary button, body.green-home .green-header__mobile-nav a, body.green-home .green-header__panel a, body.green-home .green-header__panel button, body.green-home .green-header__panel input, body.green-home .green-header__account-menu a, body.green-home .green-header__account-menu button",
+              "value": "16px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ],
+          "padding": [
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a",
+              "value": "11px 0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a, body.green-home .green-header__primary button, body.green-shop .green-header__primary button",
+              "value": "8px 0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "card": {
+        "text": "SỔ TAY SỐNG XANH · 22.12.2026\n\nMua đồ gia dụn",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(36, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "800px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      }
+    }
+  },
+  {
+    "name": "article",
+    "path": "/articles?slug=mua-do-gia-dung-cu-co-trach-nhiem",
+    "width": [
+      390,
+      390
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/articles?slug=mua-do-gia-dung-cu-co-trach-nhiem",
+    "title": "WebMuaBan — Mua đồ gia dụng cũ có chủ đích",
+    "bodyClass": "green-home",
+    "css": [
+      "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/green-content.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/footer.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/green-cart.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600;700&display=swap",
+      "https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Mua đồ gia dụng cũ có chủ đích",
+        "computed": {
+          "font-family": "\"Playfair Display\", Georgia, serif",
+          "font-size": "38px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "354px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "body.green-home .gc-intro h1, body.green-home .gc-article h1",
+              "value": "clamp(42px, 6vw, 72px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-content.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .gc-article h1",
+              "value": "clamp(38px, 5.4vw, 64px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-content.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 3
+      },
+      "header": {
+        "text": "KHÁM PHÁ SẢN PHẨM PHÙ HỢP CHO MỖI NGÀY\nWebMua",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(247, 244, 235, 0.98)",
+          "padding": "0px",
+          "display": "block",
+          "width": "390px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "system-ui, sans-serif",
+          "font-size": "20px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "grid",
+          "width": "44px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "color": [
+            {
+              "selector": "body.green-home .green-header a, body.green-home .green-header button, body.green-shop .green-header a, body.green-shop .green-header button",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "rgb(32, 61, 45)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ],
+          "display": [
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "none",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "grid",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "flex",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "grid",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 600px)"
+            }
+          ],
+          "font-size": [
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "20px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "13px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "20px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 600px)"
+            }
+          ],
+          "width": [
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "36px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "auto",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "44px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 600px)"
+            }
+          ],
+          "padding": [
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle, body.green-home .green-header__search-toggle, body.green-shop .green-header__search-toggle, body.green-home .green-header__panel-close, body.green-shop .green-header__panel-close, body.green-home .green-header__search button, body.green-shop .green-header__search button",
+              "value": "8px 12px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__mobile-toggle, body.green-shop .green-header__mobile-toggle",
+              "value": "4px",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "4px 8px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 820px)"
+            },
+            {
+              "selector": "body:has(.green-header) .green-header__mobile-toggle",
+              "value": "0px",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065 (max-width: 600px)"
+            }
+          ]
+        },
+        "conflictCount": 5,
+        "matchedRuleCount": 7
+      },
+      "link": {
+        "text": "Bài viết",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(25, 55, 45)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "8px 0px",
+          "display": "inline",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a",
+              "value": "14px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a, body.green-home .green-header__primary button, body.green-shop .green-header__primary button",
+              "value": "14px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-home .green-header__primary button, body.green-home .green-header__mobile-nav a, body.green-home .green-header__panel a, body.green-home .green-header__panel button, body.green-home .green-header__panel input, body.green-home .green-header__account-menu a, body.green-home .green-header__account-menu button",
+              "value": "16px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ],
+          "padding": [
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a",
+              "value": "11px 0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            },
+            {
+              "selector": "body.green-home .green-header__primary a, body.green-shop .green-header__primary a, body.green-home .green-header__primary button, body.green-shop .green-header__primary button",
+              "value": "8px 0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/green-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "card": {
+        "text": "SỔ TAY SỐNG XANH · 22.12.2026\n\nMua đồ gia dụn",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(36, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "354px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      }
+    }
+  },
+  {
+    "name": "admin-login",
+    "path": "/admin/login",
+    "width": [
+      1440,
+      1440
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/admin/login",
+    "title": "Đăng nhập quản trị · WebMuaBan",
+    "bodyClass": "admin-auth",
+    "css": [
+      "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+    ],
+    "inaccessible": [],
+    "probes": {
+      "h1": {
+        "text": "Chào mừng trở lại",
+        "computed": {
+          "font-family": "\"Playfair Display\", Georgia, serif",
+          "font-size": "38px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "362px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      },
+      "header": {
+        "text": "KHU VỰC QUẢN TRỊ\n\nChào mừng trở lại\n\nĐăng nhậ",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "362px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "Arial",
+          "font-size": "16px",
+          "color": "rgb(35, 75, 54)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "9px",
+          "display": "grid",
+          "width": "42px",
+          "border-radius": "2px"
+        },
+        "conflictingProperties": {
+          "color": [
+            {
+              "selector": ".toggle-password",
+              "value": "rgb(38, 60, 46)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-auth .toggle-password",
+              "value": "rgb(35, 75, 54)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 2
+      },
+      "link": {
+        "text": "×",
+        "computed": {
+          "font-family": "system-ui, sans-serif",
+          "font-size": "26.4px",
+          "color": "rgb(67, 88, 74)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "17.1719px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "color": [
+            {
+              "selector": ".auth-close",
+              "value": "rgb(101, 112, 102)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            },
+            {
+              "selector": ".auth-close",
+              "value": "rgb(70, 86, 74)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-auth .auth-close",
+              "value": "rgb(67, 88, 74)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 3
+      },
+      "card": null
+    }
+  },
+  {
+    "name": "admin-login",
+    "path": "/admin/login",
+    "width": [
+      1024,
+      1024
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/admin/login",
+    "title": "Đăng nhập quản trị · WebMuaBan",
+    "bodyClass": "admin-auth",
+    "css": [
+      "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+    ],
+    "inaccessible": [],
+    "probes": {
+      "h1": {
+        "text": "Chào mừng trở lại",
+        "computed": {
+          "font-family": "\"Playfair Display\", Georgia, serif",
+          "font-size": "38px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "362px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      },
+      "header": {
+        "text": "KHU VỰC QUẢN TRỊ\n\nChào mừng trở lại\n\nĐăng nhậ",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "362px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "Arial",
+          "font-size": "16px",
+          "color": "rgb(35, 75, 54)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "9px",
+          "display": "grid",
+          "width": "42px",
+          "border-radius": "2px"
+        },
+        "conflictingProperties": {
+          "color": [
+            {
+              "selector": ".toggle-password",
+              "value": "rgb(38, 60, 46)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-auth .toggle-password",
+              "value": "rgb(35, 75, 54)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 2
+      },
+      "link": {
+        "text": "×",
+        "computed": {
+          "font-family": "system-ui, sans-serif",
+          "font-size": "26.4px",
+          "color": "rgb(67, 88, 74)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "17.1719px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "color": [
+            {
+              "selector": ".auth-close",
+              "value": "rgb(101, 112, 102)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            },
+            {
+              "selector": ".auth-close",
+              "value": "rgb(70, 86, 74)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-auth .auth-close",
+              "value": "rgb(67, 88, 74)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 3
+      },
+      "card": null
+    }
+  },
+  {
+    "name": "admin-login",
+    "path": "/admin/login",
+    "width": [
+      390,
+      390
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/admin/login",
+    "title": "Đăng nhập quản trị · WebMuaBan",
+    "bodyClass": "admin-auth",
+    "css": [
+      "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+    ],
+    "inaccessible": [],
+    "probes": {
+      "h1": {
+        "text": "Chào mừng trở lại",
+        "computed": {
+          "font-family": "\"Playfair Display\", Georgia, serif",
+          "font-size": "30px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "300px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      },
+      "header": {
+        "text": "KHU VỰC QUẢN TRỊ\n\nChào mừng trở lại\n\nĐăng nhậ",
+        "computed": {
+          "font-family": "\"Be Vietnam Pro\", sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 60, 48)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "300px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 1
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "Arial",
+          "font-size": "16px",
+          "color": "rgb(35, 75, 54)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "9px",
+          "display": "grid",
+          "width": "42px",
+          "border-radius": "2px"
+        },
+        "conflictingProperties": {
+          "color": [
+            {
+              "selector": ".toggle-password",
+              "value": "rgb(38, 60, 46)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-auth .toggle-password",
+              "value": "rgb(35, 75, 54)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 2
+      },
+      "link": {
+        "text": "×",
+        "computed": {
+          "font-family": "system-ui, sans-serif",
+          "font-size": "26.4px",
+          "color": "rgb(67, 88, 74)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "17.1719px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "color": [
+            {
+              "selector": ".auth-close",
+              "value": "rgb(101, 112, 102)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            },
+            {
+              "selector": ".auth-close",
+              "value": "rgb(70, 86, 74)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-auth .auth-close",
+              "value": "rgb(67, 88, 74)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/public/assets/css/auth-editorial.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 1,
+        "matchedRuleCount": 3
+      },
+      "card": null
+    }
+  },
+  {
+    "name": "admin-products",
+    "path": "/public/admin/index.php?page=products",
+    "width": [
+      1440,
+      1440
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/public/admin/index.php?page=products",
+    "title": "Sản phẩm · WebMuaBan",
+    "bodyClass": "admin-shell",
+    "css": [
+      "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Quản lý sản phẩm",
+        "computed": {
+          "font-family": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "28.8px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "230.188px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "h1, h2, h3, h4, h5, h6",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-shell .admin-main h1",
+              "value": "clamp(1.65rem, 2vw, 2rem)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "34px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "30px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "clamp(30px, 2.2vw, 38px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ],
+          "font-family": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell, .admin-shell :is(h1, h2, h3, .admin-brand strong, .admin-topbar-title strong)",
+              "value": "Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(h1, h2, h3, h4), .admin-shell .admin-topbar-title strong, .admin-shell .admin-brand strong",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(.catalog-heading h1, .catalog-list-head h2, .or-heading h1, .or-chart h2)",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "rgb(23, 63, 50)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 3,
+        "matchedRuleCount": 10
+      },
+      "header": {
+        "text": "Cửa hàng · Quản trị\nSản phẩm\nQ\nqa_admin_364f5",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(246, 245, 239, 0.96)",
+          "padding": "0px 32px",
+          "display": "flex",
+          "width": "1204px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "0px clamp(18px, 3vw, 42px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "background-color": [
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.95)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.96)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 3
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 5
+      },
+      "link": {
+        "text": "WebMuaBan\nCửa hàng của bạn",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "2px 9px 24px",
+          "display": "flex",
+          "width": "203px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "2px 9px 24px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": "a",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "card": null
+    }
+  },
+  {
+    "name": "admin-products",
+    "path": "/public/admin/index.php?page=products",
+    "width": [
+      1024,
+      1024
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/public/admin/index.php?page=products",
+    "title": "Sản phẩm · WebMuaBan",
+    "bodyClass": "admin-shell",
+    "css": [
+      "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Quản lý sản phẩm",
+        "computed": {
+          "font-family": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "26.4px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "211px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "h1, h2, h3, h4, h5, h6",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-shell .admin-main h1",
+              "value": "clamp(1.65rem, 2vw, 2rem)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "34px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "30px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "clamp(30px, 2.2vw, 38px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ],
+          "font-family": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell, .admin-shell :is(h1, h2, h3, .admin-brand strong, .admin-topbar-title strong)",
+              "value": "Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(h1, h2, h3, h4), .admin-shell .admin-topbar-title strong, .admin-shell .admin-brand strong",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(.catalog-heading h1, .catalog-list-head h2, .or-heading h1, .or-chart h2)",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "rgb(23, 63, 50)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 3,
+        "matchedRuleCount": 10
+      },
+      "header": {
+        "text": "Cửa hàng · Quản trị\nSản phẩm\nQ\nqa_admin_364f5",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(246, 245, 239, 0.96)",
+          "padding": "0px 32px",
+          "display": "flex",
+          "width": "788px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "0px clamp(18px, 3vw, 42px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "background-color": [
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.95)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.96)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 3
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 5
+      },
+      "link": {
+        "text": "WebMuaBan\nCửa hàng của bạn",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "2px 9px 24px",
+          "display": "flex",
+          "width": "203px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "2px 9px 24px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": "a",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "card": null
+    }
+  },
+  {
+    "name": "admin-products",
+    "path": "/public/admin/index.php?page=products",
+    "width": [
+      390,
+      390
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/public/admin/index.php?page=products",
+    "title": "Sản phẩm · WebMuaBan",
+    "bodyClass": "admin-shell",
+    "css": [
+      "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Quản lý sản phẩm",
+        "computed": {
+          "font-family": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "26.4px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "211px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "h1, h2, h3, h4, h5, h6",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-shell .admin-main h1",
+              "value": "clamp(1.65rem, 2vw, 2rem)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "34px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "29px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065 (max-width: 1000px)"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "30px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "clamp(30px, 2.2vw, 38px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ],
+          "font-family": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell, .admin-shell :is(h1, h2, h3, .admin-brand strong, .admin-topbar-title strong)",
+              "value": "Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(h1, h2, h3, h4), .admin-shell .admin-topbar-title strong, .admin-shell .admin-brand strong",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(.catalog-heading h1, .catalog-list-head h2, .or-heading h1, .or-chart h2)",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "rgb(23, 63, 50)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 3,
+        "matchedRuleCount": 11
+      },
+      "header": {
+        "text": "Cửa hàng · Quản trị\nSản phẩm\nQ",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(246, 245, 239, 0.96)",
+          "padding": "0px 16px",
+          "display": "flex",
+          "width": "390px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "0px clamp(18px, 3vw, 42px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "background-color": [
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.95)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.96)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 3
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(16, 37, 27, 0.44)",
+          "padding": "0px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "background-color": [
+            {
+              "selector": "button, input, select, optgroup, textarea, ::file-selector-button",
+              "value": "transparent",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-scrim",
+              "value": "rgba(16, 37, 27, 0.44)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065 (max-width: 800px)"
+            }
+          ],
+          "display": [
+            {
+              "selector": "[hidden]:where(:not([hidden=\"until-found\"]))",
+              "value": "none",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-account-menu[hidden], .admin-scrim[hidden]",
+              "value": "none",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-scrim",
+              "value": "none",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-scrim",
+              "value": "block",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065 (max-width: 800px)"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 6
+      },
+      "link": {
+        "text": "WebMuaBan\nCửa hàng của bạn",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "2px 9px 24px",
+          "display": "flex",
+          "width": "219px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "2px 9px 24px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": "a",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "card": null
+    }
+  },
+  {
+    "name": "admin-stock",
+    "path": "/public/admin/index.php?page=stock",
+    "width": [
+      1440,
+      1440
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/public/admin/index.php?page=stock",
+    "title": "Tồn kho · WebMuaBan",
+    "bodyClass": "admin-shell",
+    "css": [
+      "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Tồn kho",
+        "computed": {
+          "font-family": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "28.8px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "389.344px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "h1, h2, h3, h4, h5, h6",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-shell .admin-main h1",
+              "value": "clamp(1.65rem, 2vw, 2rem)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "34px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "30px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "clamp(30px, 2.2vw, 38px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ],
+          "font-family": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell, .admin-shell :is(h1, h2, h3, .admin-brand strong, .admin-topbar-title strong)",
+              "value": "Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(h1, h2, h3, h4), .admin-shell .admin-topbar-title strong, .admin-shell .admin-brand strong",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(.catalog-heading h1, .catalog-list-head h2, .or-heading h1, .or-chart h2)",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-page h1, .catalog-page h2",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "rgb(23, 63, 50)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-page h1, .catalog-page h2",
+              "value": "rgb(23, 63, 50)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 3,
+        "matchedRuleCount": 11
+      },
+      "header": {
+        "text": "Cửa hàng · Quản trị\nTồn kho\nQ\nqa_admin_364f5d",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(246, 245, 239, 0.96)",
+          "padding": "0px 32px",
+          "display": "flex",
+          "width": "1204px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "0px clamp(18px, 3vw, 42px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "background-color": [
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.95)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.96)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 3
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 5
+      },
+      "link": {
+        "text": "WebMuaBan\nCửa hàng của bạn",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "2px 9px 24px",
+          "display": "flex",
+          "width": "203px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "2px 9px 24px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": "a",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "card": null
+    }
+  },
+  {
+    "name": "admin-stock",
+    "path": "/public/admin/index.php?page=stock",
+    "width": [
+      1024,
+      1024
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/public/admin/index.php?page=stock",
+    "title": "Tồn kho · WebMuaBan",
+    "bodyClass": "admin-shell",
+    "css": [
+      "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Tồn kho",
+        "computed": {
+          "font-family": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "26.4px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "389.344px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "h1, h2, h3, h4, h5, h6",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-shell .admin-main h1",
+              "value": "clamp(1.65rem, 2vw, 2rem)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "34px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "30px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "clamp(30px, 2.2vw, 38px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ],
+          "font-family": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell, .admin-shell :is(h1, h2, h3, .admin-brand strong, .admin-topbar-title strong)",
+              "value": "Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(h1, h2, h3, h4), .admin-shell .admin-topbar-title strong, .admin-shell .admin-brand strong",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(.catalog-heading h1, .catalog-list-head h2, .or-heading h1, .or-chart h2)",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-page h1, .catalog-page h2",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "rgb(23, 63, 50)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-page h1, .catalog-page h2",
+              "value": "rgb(23, 63, 50)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 3,
+        "matchedRuleCount": 11
+      },
+      "header": {
+        "text": "Cửa hàng · Quản trị\nTồn kho\nQ\nqa_admin_364f5d",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(246, 245, 239, 0.96)",
+          "padding": "0px 32px",
+          "display": "flex",
+          "width": "788px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "0px clamp(18px, 3vw, 42px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "background-color": [
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.95)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.96)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 3
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 5
+      },
+      "link": {
+        "text": "WebMuaBan\nCửa hàng của bạn",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "2px 9px 24px",
+          "display": "flex",
+          "width": "203px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "2px 9px 24px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": "a",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "card": null
+    }
+  },
+  {
+    "name": "admin-stock",
+    "path": "/public/admin/index.php?page=stock",
+    "width": [
+      390,
+      390
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/public/admin/index.php?page=stock",
+    "title": "Tồn kho · WebMuaBan",
+    "bodyClass": "admin-shell",
+    "css": [
+      "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Tồn kho",
+        "computed": {
+          "font-family": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "26.4px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "358px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "h1, h2, h3, h4, h5, h6",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-shell .admin-main h1",
+              "value": "clamp(1.65rem, 2vw, 2rem)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "34px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-page h1",
+              "value": "28px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065 (max-width: 1000px)"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "29px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065 (max-width: 1000px)"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "30px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "clamp(30px, 2.2vw, 38px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ],
+          "font-family": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell, .admin-shell :is(h1, h2, h3, .admin-brand strong, .admin-topbar-title strong)",
+              "value": "Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(h1, h2, h3, h4), .admin-shell .admin-topbar-title strong, .admin-shell .admin-brand strong",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(.catalog-heading h1, .catalog-list-head h2, .or-heading h1, .or-chart h2)",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-page h1, .catalog-page h2",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-heading h1",
+              "value": "rgb(23, 63, 50)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            },
+            {
+              "selector": ".catalog-page h1, .catalog-page h2",
+              "value": "rgb(23, 63, 50)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-products.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 3,
+        "matchedRuleCount": 13
+      },
+      "header": {
+        "text": "Cửa hàng · Quản trị\nTồn kho\nQ",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(246, 245, 239, 0.96)",
+          "padding": "0px 16px",
+          "display": "flex",
+          "width": "390px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "0px clamp(18px, 3vw, 42px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "background-color": [
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.95)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.96)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 3
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(16, 37, 27, 0.44)",
+          "padding": "0px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "background-color": [
+            {
+              "selector": "button, input, select, optgroup, textarea, ::file-selector-button",
+              "value": "transparent",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-scrim",
+              "value": "rgba(16, 37, 27, 0.44)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065 (max-width: 800px)"
+            }
+          ],
+          "display": [
+            {
+              "selector": "[hidden]:where(:not([hidden=\"until-found\"]))",
+              "value": "none",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-account-menu[hidden], .admin-scrim[hidden]",
+              "value": "none",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-scrim",
+              "value": "none",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-scrim",
+              "value": "block",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065 (max-width: 800px)"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 6
+      },
+      "link": {
+        "text": "WebMuaBan\nCửa hàng của bạn",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "2px 9px 24px",
+          "display": "flex",
+          "width": "219px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "2px 9px 24px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": "a",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "card": null
+    }
+  },
+  {
+    "name": "admin-revenue",
+    "path": "/public/admin/index.php?page=payments",
+    "width": [
+      1440,
+      1440
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/public/admin/index.php?page=payments",
+    "title": "Doanh thu · WebMuaBan",
+    "bodyClass": "admin-shell",
+    "css": [
+      "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Doanh thu",
+        "computed": {
+          "font-family": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "28.8px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "443.719px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "h1, h2, h3, h4, h5, h6",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-shell .admin-main h1",
+              "value": "clamp(1.65rem, 2vw, 2rem)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".or-heading h1",
+              "value": "clamp(30px, 3vw, 42px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            },
+            {
+              "selector": ".or-heading h1",
+              "value": "30px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            },
+            {
+              "selector": ".or-heading h1",
+              "value": "clamp(30px, 2.2vw, 38px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            }
+          ],
+          "font-family": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell, .admin-shell :is(h1, h2, h3, .admin-brand strong, .admin-topbar-title strong)",
+              "value": "Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(h1, h2, h3, h4), .admin-shell .admin-topbar-title strong, .admin-shell .admin-brand strong",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(.catalog-heading h1, .catalog-list-head h2, .or-heading h1, .or-chart h2)",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".or-heading h1",
+              "value": "Georgia, serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 10
+      },
+      "header": {
+        "text": "Cửa hàng · Quản trị\nDoanh thu\nQ\nqa_admin_364f",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(246, 245, 239, 0.96)",
+          "padding": "0px 32px",
+          "display": "flex",
+          "width": "1204px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "0px clamp(18px, 3vw, 42px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "background-color": [
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.95)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.96)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 3
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 5
+      },
+      "link": {
+        "text": "WebMuaBan\nCửa hàng của bạn",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "2px 9px 24px",
+          "display": "flex",
+          "width": "203px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "2px 9px 24px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": "a",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "card": {
+        "text": "Tổng doanh thu\n14.299.000 ₫\nĐơn đã thanh toán",
+        "computed": {
+          "font-family": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "14px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgb(255, 255, 255)",
+          "padding": "18px 20px",
+          "display": "flex",
+          "width": "273px",
+          "border-radius": "10px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".or-stats article",
+              "value": "17px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            },
+            {
+              "selector": ".or-stats article",
+              "value": "18px 20px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            }
+          ],
+          "border-radius": [
+            {
+              "selector": ".or-stats article, .or-chart, .or-order, .or-filters",
+              "value": "6px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            },
+            {
+              "selector": ".or-stats article, .or-chart, .or-order, .or-filters",
+              "value": "10px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 5
+      }
+    }
+  },
+  {
+    "name": "admin-revenue",
+    "path": "/public/admin/index.php?page=payments",
+    "width": [
+      1024,
+      1024
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/public/admin/index.php?page=payments",
+    "title": "Doanh thu · WebMuaBan",
+    "bodyClass": "admin-shell",
+    "css": [
+      "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Doanh thu",
+        "computed": {
+          "font-family": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "26.4px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "443.719px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "h1, h2, h3, h4, h5, h6",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-shell .admin-main h1",
+              "value": "clamp(1.65rem, 2vw, 2rem)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".or-heading h1",
+              "value": "clamp(30px, 3vw, 42px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            },
+            {
+              "selector": ".or-heading h1",
+              "value": "30px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            },
+            {
+              "selector": ".or-heading h1",
+              "value": "clamp(30px, 2.2vw, 38px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            }
+          ],
+          "font-family": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell, .admin-shell :is(h1, h2, h3, .admin-brand strong, .admin-topbar-title strong)",
+              "value": "Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(h1, h2, h3, h4), .admin-shell .admin-topbar-title strong, .admin-shell .admin-brand strong",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(.catalog-heading h1, .catalog-list-head h2, .or-heading h1, .or-chart h2)",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".or-heading h1",
+              "value": "Georgia, serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 10
+      },
+      "header": {
+        "text": "Cửa hàng · Quản trị\nDoanh thu\nQ\nqa_admin_364f",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(246, 245, 239, 0.96)",
+          "padding": "0px 32px",
+          "display": "flex",
+          "width": "788px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "0px clamp(18px, 3vw, 42px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "background-color": [
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.95)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.96)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 3
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {},
+        "conflictCount": 0,
+        "matchedRuleCount": 5
+      },
+      "link": {
+        "text": "WebMuaBan\nCửa hàng của bạn",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "2px 9px 24px",
+          "display": "flex",
+          "width": "203px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "2px 9px 24px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": "a",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "card": {
+        "text": "Tổng doanh thu\n14.299.000 ₫\nĐơn đã thanh toán",
+        "computed": {
+          "font-family": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "14px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgb(255, 255, 255)",
+          "padding": "18px 20px",
+          "display": "flex",
+          "width": "169px",
+          "border-radius": "10px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".or-stats article",
+              "value": "17px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            },
+            {
+              "selector": ".or-stats article",
+              "value": "18px 20px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            }
+          ],
+          "border-radius": [
+            {
+              "selector": ".or-stats article, .or-chart, .or-order, .or-filters",
+              "value": "6px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            },
+            {
+              "selector": ".or-stats article, .or-chart, .or-order, .or-filters",
+              "value": "10px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 5
+      }
+    }
+  },
+  {
+    "name": "admin-revenue",
+    "path": "/public/admin/index.php?page=payments",
+    "width": [
+      390,
+      390
+    ],
+    "status": 200,
+    "url": "http://127.0.0.1:18080/public/admin/index.php?page=payments",
+    "title": "Doanh thu · WebMuaBan",
+    "bodyClass": "admin-shell",
+    "css": [
+      "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600",
+      "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065",
+      "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065",
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css",
+      "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+    ],
+    "inaccessible": [
+      "https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    ],
+    "probes": {
+      "h1": {
+        "text": "Doanh thu",
+        "computed": {
+          "font-family": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "26.4px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "0px",
+          "display": "block",
+          "width": "358px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "font-size": [
+            {
+              "selector": "h1, h2, h3, h4, h5, h6",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-shell .admin-main h1",
+              "value": "clamp(1.65rem, 2vw, 2rem)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".or-heading h1",
+              "value": "clamp(30px, 3vw, 42px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            },
+            {
+              "selector": ".or-heading h1",
+              "value": "30px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            },
+            {
+              "selector": ".or-heading h1",
+              "value": "clamp(30px, 2.2vw, 38px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            }
+          ],
+          "font-family": [
+            {
+              "selector": ".admin-main h1, .admin-main h2, .admin-main h3",
+              "value": "Georgia, \"Times New Roman\", serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell, .admin-shell :is(h1, h2, h3, .admin-brand strong, .admin-topbar-title strong)",
+              "value": "Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(h1, h2, h3, h4), .admin-shell .admin-topbar-title strong, .admin-shell .admin-brand strong",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-shell .admin-main :is(.catalog-heading h1, .catalog-list-head h2, .or-heading h1, .or-chart h2)",
+              "value": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-type.css?v=1797950065"
+            },
+            {
+              "selector": ".or-heading h1",
+              "value": "Georgia, serif",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 10
+      },
+      "header": {
+        "text": "Cửa hàng · Quản trị\nDoanh thu\nQ",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(246, 245, 239, 0.96)",
+          "padding": "0px 16px",
+          "display": "flex",
+          "width": "390px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "0px clamp(18px, 3vw, 42px)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "background-color": [
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.95)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-topbar",
+              "value": "rgba(246, 245, 239, 0.96)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 3
+      },
+      "button": {
+        "text": "",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(32, 55, 46)",
+          "background-color": "rgba(16, 37, 27, 0.44)",
+          "padding": "0px",
+          "display": "none",
+          "width": "auto",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "background-color": [
+            {
+              "selector": "button, input, select, optgroup, textarea, ::file-selector-button",
+              "value": "transparent",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-scrim",
+              "value": "rgba(16, 37, 27, 0.44)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065 (max-width: 800px)"
+            }
+          ],
+          "display": [
+            {
+              "selector": "[hidden]:where(:not([hidden=\"until-found\"]))",
+              "value": "none",
+              "important": true,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-account-menu[hidden], .admin-scrim[hidden]",
+              "value": "none",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-scrim",
+              "value": "none",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-scrim",
+              "value": "block",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065 (max-width: 800px)"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 6
+      },
+      "link": {
+        "text": "WebMuaBan\nCửa hàng của bạn",
+        "computed": {
+          "font-family": "Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "16px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgba(0, 0, 0, 0)",
+          "padding": "2px 9px 24px",
+          "display": "flex",
+          "width": "219px",
+          "border-radius": "0px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "2px 9px 24px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ],
+          "color": [
+            {
+              "selector": "a",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "inherit",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            },
+            {
+              "selector": ".admin-brand",
+              "value": "var(--admin-forest)",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-shell.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 4
+      },
+      "card": {
+        "text": "Tổng doanh thu\n14.299.000 ₫\nĐơn đã thanh toán",
+        "computed": {
+          "font-family": "AdminRoboto, Roboto, \"Segoe UI\", Arial, sans-serif",
+          "font-size": "14px",
+          "color": "rgb(23, 63, 50)",
+          "background-color": "rgb(255, 255, 255)",
+          "padding": "14px",
+          "display": "flex",
+          "width": "174px",
+          "border-radius": "10px"
+        },
+        "conflictingProperties": {
+          "padding": [
+            {
+              "selector": "*, ::after, ::before, ::backdrop, ::file-selector-button",
+              "value": "0px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-style.css?v=1796623600 "
+            },
+            {
+              "selector": ".or-stats article",
+              "value": "17px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            },
+            {
+              "selector": ".or-stats article",
+              "value": "13px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065 (max-width: 760px)"
+            },
+            {
+              "selector": ".or-stats article",
+              "value": "18px 20px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            },
+            {
+              "selector": ".or-stats article",
+              "value": "14px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065 (max-width: 760px)"
+            }
+          ],
+          "border-radius": [
+            {
+              "selector": ".or-stats article, .or-chart, .or-order, .or-filters",
+              "value": "6px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            },
+            {
+              "selector": ".or-stats article, .or-chart, .or-order, .or-filters",
+              "value": "10px",
+              "important": false,
+              "src": "http://127.0.0.1:18080/assets/css/admin-orders-revenue.css?v=1797950065"
+            }
+          ]
+        },
+        "conflictCount": 2,
+        "matchedRuleCount": 7
+      }
+    }
+  }
+]

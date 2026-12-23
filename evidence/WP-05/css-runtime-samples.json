@@ -1,0 +1,14 @@
+{
+  "captured_at_local": "2026-12-22 (QA follow-up; time not recorded)",
+  "base": "http://127.0.0.1:18080",
+  "browser": "Playwright Core + installed Google Chrome, headless",
+  "viewport_height": 900,
+  "samples": [
+    {"path":"/","width":1440,"status":200,"title":"WebMuaBan — Đồ đẹp cho nhịp sống mỗi ngày","body_class":"green-home","body_font":"Be Vietnam Pro, sans-serif","h1":{"font":"Playfair Display, Georgia, serif","size":"80px","color":"rgb(25, 55, 45)"},"document_width":[1440,1440],"css_order":["bootstrap.min.css","font-awesome all.min.css","index.css?v=1797950059","mobile-responsive-enhanced.css?v=1797950059","unified-product-cards.css?v=1796623600","home-improvements.css?v=1797950059","green-home.css?v=1797950065","home-products.css?v=1797950065","green-shell.css?v=1797950065","footer.css?v=1797950065","green-cart.css?v=1797950065"]},
+    {"path":"/","width":390,"status":200,"body_class":"green-home","body_font":"Be Vietnam Pro, sans-serif","h1":{"font":"Playfair Display, Georgia, serif","size":"39px","color":"rgb(25, 55, 45)"},"document_width":[390,390]},
+    {"path":"/admin/login","width":1440,"status":200,"body_class":"admin-auth","css_order":["auth-editorial.css?v=1797950065"],"body_font":"Be Vietnam Pro, sans-serif","h1":{"font":"Playfair Display, Georgia, serif","size":"38px","color":"rgb(23, 60, 48)"},"login_button":{"font_size":"16px","background":"rgb(23, 60, 48)"},"document_width":[1440,1440]},
+    {"path":"/admin/login","width":390,"status":200,"body_class":"admin-auth","body_font":"Be Vietnam Pro, sans-serif","h1":{"font":"Playfair Display, Georgia, serif","size":"30px","color":"rgb(23, 60, 48)"},"document_width":[390,390]}
+  ],
+  "admin_authenticated_pages": "Not captured: /admin/stock and /public/admin/index.php?page=products|stock redirected to /; no seeded admin credentials/session used.",
+  "limits": "Only home and admin login responsive samples. No CSS collision count, exact matched-rule trace, or authenticated admin page evidence. External CDN CSS was loaded in page stylesheet list."
+}

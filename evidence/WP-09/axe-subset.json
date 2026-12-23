@@ -1,0 +1,15 @@
+{
+  "viewport": 1366,
+  "scheme": "dark",
+  "version": "4.14.1",
+  "violations": {
+    "dashboard": [],
+    "orders": [],
+    "payments": [],
+    "coupons": [],
+    "stock": [],
+    "products": [],
+    "sell": [],
+    "admin_logs": []
+  }
+}

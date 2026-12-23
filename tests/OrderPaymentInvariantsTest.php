@@ -140,7 +140,7 @@ try {
     $t->postWithCsrf('api/cart', ['action' => 'add', 'product_id' => $prod1, 'quantity' => 1], $jar1);
 
     $r1 = $t->postWithCsrf('payment/vnpay/create', [
-        'payment_method' => 'vnpay',
+        'payment_method' => 'cod',
         'coupon_code' => $cp1['code'],
         'txt_billing_fullname' => 'Buyer One',
         'txt_billing_mobile' => '0900000001',
@@ -210,7 +210,7 @@ try {
     $t->postWithCsrf('api/cart', ['action' => 'add', 'product_id' => $prod2, 'quantity' => 1], $jar2b);
 
     $r2a = $t->postWithCsrf('payment/vnpay/create', [
-        'payment_method' => 'vnpay',
+        'payment_method' => 'cod',
         'order_id' => 'SPOOFED_CLIENT_ID_999',
         'txt_billing_fullname' => 'Buyer 2A',
         'txt_billing_mobile' => '0900000002',
@@ -224,19 +224,18 @@ try {
     if ($ord2aRow) {
         $createdOrders[] = (int) $ord2aRow['id'];
     }
-    $t->assertEquals('reserved', $ord2aRow['inventory_state'] ?? null, 'RA-02 VNPay order sets inventory_state=reserved');
-    $t->assertTrue(!empty($ord2aRow['reservation_expires_at']), 'RA-02 VNPay order sets reservation_expires_at');
-    $t->assertEquals(0, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prod2}")->fetchColumn(), 'RA-02 VNPay order reserves stock 1 -> 0');
+    $t->assertEquals('reserved', $ord2aRow['inventory_state'] ?? null, 'RA-02 COD order reserves stock for fulfillment');
+    $t->assertEquals(0, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prod2}")->fetchColumn(), 'RA-02 COD order commits stock 1 -> 0');
 
-    // Second buyer attempts VNPay checkout while unit is reserved -> must fail 400
+    // Second buyer attempts COD checkout while unit is reserved -> must fail 400
     $r2b = $t->postWithCsrf('payment/vnpay/create', [
-        'payment_method' => 'vnpay',
+        'payment_method' => 'cod',
         'txt_billing_fullname' => 'Buyer 2B',
         'txt_billing_mobile' => '0900000003',
         'specific_address' => '3 Test St',
         'city_name' => 'HCM',
     ], $jar2b, ['X-Requested-With: XMLHttpRequest']);
-    $t->assertEquals(400, $r2b['status'], 'RA-02 Second buyer blocked while final unit reserved by Buyer A');
+    $t->assertEquals(400, $r2b['status'], 'RA-02 Second buyer blocked after COD consumed the final unit');
 
     // 3. Payment failure (vnp_ResponseCode=24) releases reserved stock & coupon cleanly, replay returns 02
     $cp3 = $makeCoupon('fixed', 20000, 1);
@@ -271,44 +270,51 @@ try {
     $t->assertEquals('02', $failReplay['RspCode'] ?? null, 'Replay of failed IPN returns RspCode 02');
     $t->assertEquals(1, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prod3}")->fetchColumn(), 'Failed IPN replay does not alter stock');
 
+    // Keep callback and expiration invariants on an actual historical VNPay service fixture.
+    $prod2Vnpay = $makeProduct($seller['id'], 220000, 1, 'Historical VNPay Expiry Product');
+    $ord2Vnpay = $checkoutSvc->createOrder($buyer2a['id'], [['product_id' => $prod2Vnpay, 'quantity' => 1]], [
+        'payment_method' => 'vnpay', 'shipping_address' => 'Historical VNPay St', 'shipping_phone' => '0900000098',
+    ]);
+    $createdOrders[] = (int) $ord2Vnpay['order_id'];
+
     // 4. Amount mismatch on active VNPay order -> RspCode 04 & state remains pending/reserved
     $tamperIpn = $signVnp([
         'vnp_TmnCode' => 'QA_SANDBOX_TMN',
         'vnp_Amount' => '100',
-        'vnp_TxnRef' => $ord2aNum,
+        'vnp_TxnRef' => $ord2Vnpay['order_number'],
         'vnp_ResponseCode' => '00',
         'vnp_TransactionNo' => '77000002',
     ]);
     $tamperJson = json_decode($t->httpRequest('GET', 'webhooks/vnpay/ipn?' . http_build_query($tamperIpn))['body'], true);
     $t->assertEquals('04', $tamperJson['RspCode'] ?? null, 'Tampered vnp_Amount returns RspCode 04');
-    $ord2aState = $pdo->query("SELECT payment_status, inventory_state FROM orders WHERE order_number = " . $pdo->quote($ord2aNum))->fetch(PDO::FETCH_ASSOC);
+    $ord2aState = $pdo->query("SELECT payment_status, inventory_state FROM orders WHERE order_number = " . $pdo->quote($ord2Vnpay['order_number']))->fetch(PDO::FETCH_ASSOC);
     $t->assertEquals('pending', $ord2aState['payment_status'] ?? null, 'Tampered amount keeps payment_status=pending');
     $t->assertEquals('reserved', $ord2aState['inventory_state'] ?? null, 'Tampered amount keeps inventory_state=reserved');
 
     // 5. Reservation expiration + Late successful payment when stock IS available
-    $pdo->prepare("UPDATE orders SET reservation_expires_at = DATE_SUB(NOW(), INTERVAL 20 MINUTE) WHERE id = ?")->execute([$ord2aRow['id']]);
-    $expiredCount = method_exists($lifecycleSvc, 'expireStaleReservations') ? $lifecycleSvc->expireStaleReservations([$prod2]) : 0;
+    $pdo->prepare("UPDATE orders SET reservation_expires_at = DATE_SUB(NOW(), INTERVAL 20 MINUTE) WHERE id = ?")->execute([$ord2Vnpay['order_id']]);
+    $expiredCount = method_exists($lifecycleSvc, 'expireStaleReservations') ? $lifecycleSvc->expireStaleReservations([$prod2Vnpay]) : 0;
     $t->assertTrue($expiredCount >= 1, 'Reservation expiration marks stale VNPay order expired');
-    $ord2aExp = $pdo->query("SELECT status, inventory_state FROM orders WHERE id = {$ord2aRow['id']}")->fetch(PDO::FETCH_ASSOC);
+    $ord2aExp = $pdo->query("SELECT status, inventory_state FROM orders WHERE id = {$ord2Vnpay['order_id']}")->fetch(PDO::FETCH_ASSOC);
     $t->assertEquals('expired', $ord2aExp['status'] ?? null, 'Expired order status=expired');
     $t->assertEquals('released', $ord2aExp['inventory_state'] ?? null, 'Expired order inventory_state=released');
-    $t->assertEquals(1, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prod2}")->fetchColumn(), 'Expired order releases stock 0 -> 1');
+    $t->assertEquals(1, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prod2Vnpay}")->fetchColumn(), 'Expired VNPay fixture releases stock 0 -> 1');
 
     // Late valid paid IPN arrives while stock IS available -> fulfills & commits stock again
     $lateOkIpn = $signVnp([
         'vnp_TmnCode' => 'QA_SANDBOX_TMN',
         'vnp_Amount' => (string) (220000 * 100),
-        'vnp_TxnRef' => $ord2aNum,
+        'vnp_TxnRef' => $ord2Vnpay['order_number'],
         'vnp_ResponseCode' => '00',
         'vnp_TransactionNo' => '77000003',
     ]);
     $lateOkJson = json_decode($t->httpRequest('GET', 'webhooks/vnpay/ipn?' . http_build_query($lateOkIpn))['body'], true);
     $t->assertEquals('00', $lateOkJson['RspCode'] ?? null, 'Late paid IPN when stock available returns RspCode 00');
-    $ord2aLate = $pdo->query("SELECT status, payment_status, inventory_state FROM orders WHERE id = {$ord2aRow['id']}")->fetch(PDO::FETCH_ASSOC);
+    $ord2aLate = $pdo->query("SELECT status, payment_status, inventory_state FROM orders WHERE id = {$ord2Vnpay['order_id']}")->fetch(PDO::FETCH_ASSOC);
     $t->assertEquals('paid', $ord2aLate['payment_status'] ?? null, 'Late available IPN sets payment_status=paid');
     $t->assertEquals('success', $ord2aLate['status'] ?? null, 'Late available IPN sets status=success');
     $t->assertEquals('committed', $ord2aLate['inventory_state'] ?? null, 'Late available IPN sets inventory_state=committed');
-    $t->assertEquals(0, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prod2}")->fetchColumn(), 'Late available IPN re-deducts stock 1 -> 0');
+    $t->assertEquals(0, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prod2Vnpay}")->fetchColumn(), 'Late available IPN re-deducts stock 1 -> 0');
 
     // 6. Late successful payment when inventory can NO LONGER be fulfilled -> paid + reconciliation_required + never negative stock
     $prod6 = $makeProduct($seller['id'], 180000, 1, 'Late Oversell Reconciliation');
@@ -357,7 +363,7 @@ try {
             'jar' => $jar,
             'csrf' => $t->fetchCsrfToken($jar, 'checkout'),
             'body' => [
-                'payment_method' => 'vnpay',
+                'payment_method' => 'cod',
                 'txt_billing_fullname' => "Par Buyer {$i}",
                 'txt_billing_mobile' => '090000001' . $i,
                 'specific_address' => '7 Par St',
@@ -379,15 +385,20 @@ try {
             }
         }
     }
-    $t->assertEquals(1, $parWins, 'Parallel 8-session VNPay checkout on stock=1 yields strictly 1 winner');
-    $t->assertEquals(0, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prodPar}")->fetchColumn(), 'Parallel VNPay stock stays strictly 0');
+    $t->assertEquals(1, $parWins, 'Parallel 8-session COD checkout on stock=1 yields strictly 1 winner');
+    $t->assertEquals(0, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prodPar}")->fetchColumn(), 'Parallel COD stock stays strictly 0');
 
-    // 8. Concurrent IPN replay (8 simultaneous 00 callbacks on winning VNPay order)
-    if ($winOrdNum !== '') {
+    // 8. Concurrent IPN replay still exercises a historical VNPay service fixture.
+    $prodIpnPar = $makeProduct($seller['id'], 150000, 1, 'Parallel Historical VNPay Callback');
+    $ipnParOrder = $checkoutSvc->createOrder((int) $buyer2a['id'], [['product_id' => $prodIpnPar, 'quantity' => 1]], [
+        'payment_method' => 'vnpay', 'shipping_address' => 'Historical IPN St', 'shipping_phone' => '0900000099',
+    ]);
+    $createdOrders[] = (int) $ipnParOrder['order_id'];
+    if ($ipnParOrder['order_number'] !== '') {
         $ipnUrl = rtrim($t->baseUrl, '/') . '/webhooks/vnpay/ipn?' . http_build_query($signVnp([
             'vnp_TmnCode' => 'QA_SANDBOX_TMN',
             'vnp_Amount' => (string) (150000 * 100),
-            'vnp_TxnRef' => $winOrdNum,
+            'vnp_TxnRef' => $ipnParOrder['order_number'],
             'vnp_ResponseCode' => '00',
             'vnp_TransactionNo' => '77000005',
         ]));
@@ -401,7 +412,7 @@ try {
         }
         $t->assertEquals(1, $cnt00, 'Concurrent 8x IPN replay returns exactly 1 RspCode 00');
         $t->assertEquals(7, $cnt02, 'Concurrent 8x IPN replay returns 7 idempotent RspCode 02');
-        $t->assertEquals(0, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prodPar}")->fetchColumn(), 'Concurrent IPN replay never double-decrements stock');
+        $t->assertEquals(0, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id = {$prodIpnPar}")->fetchColumn(), 'Concurrent IPN replay never double-decrements stock');
     }
 
     // 9. Transaction rollback on invalid second item in multi-item checkout

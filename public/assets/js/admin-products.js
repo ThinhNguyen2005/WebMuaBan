@@ -5,28 +5,7 @@ function escapeHtmlAdminProduct(value) {
 }
 
 function showConfirmDialog(title, message, confirmCallback, options = {}) {
-    document.getElementById('admin-confirm-overlay')?.remove();
-    const opener = document.activeElement;
-    const dialog = document.createElement('dialog');
-    dialog.id = 'admin-confirm-overlay';
-    dialog.className = 'catalog-confirm-dialog';
-    dialog.setAttribute('aria-labelledby', 'admin-confirm-title');
-    dialog.innerHTML = `<section class="catalog-confirm-dialog__panel"><h2 id="admin-confirm-title">${escapeHtmlAdminProduct(title)}</h2><p data-confirm-message></p><div><button type="button" data-role="cancel">Hủy</button><button type="button" class="catalog-confirm-dialog__accept ${options.confirmVariant === 'danger' ? 'is-danger' : ''}" data-role="confirm">${escapeHtmlAdminProduct(options.confirmLabel || 'Xác nhận')}</button></div></section>`;
-    const messageElement = dialog.querySelector('[data-confirm-message]');
-    messageElement.textContent = message;
-    document.body.appendChild(dialog);
-    if (typeof dialog.showModal !== 'function') {
-        dialog.remove();
-        if (window.confirm([title, message].join('\n\n'))) confirmCallback();
-        opener?.focus?.();
-        return;
-    }
-    dialog.showModal();
-
-    const close = () => { if (dialog.open) dialog.close(); dialog.remove(); opener?.focus?.(); };
-    dialog.querySelector('[data-role="cancel"]').addEventListener('click', close);
-    dialog.addEventListener('cancel', event => { event.preventDefault(); close(); }, { once: true });
-    dialog.querySelector('[data-role="confirm"]').addEventListener('click', () => { close(); confirmCallback(); });
+    window.AdminUI.confirm(message, { title, confirmLabel: options.confirmLabel || 'Xác nhận', destructive: options.confirmVariant === 'danger' }).then(accepted => { if (accepted) confirmCallback(); });
 }
 
 document.addEventListener('DOMContentLoaded', function() {
@@ -86,10 +65,10 @@ document.addEventListener('DOMContentLoaded', function() {
                 });
                 const data = await response.json();
                 if (!response.ok || !data.success) throw new Error(data.message || 'Không thể xóa sản phẩm.');
-                showToast('success', 'Thành công', data.message);
+                window.AdminUI.toast(data.message, { type: 'success', title: 'Thành công' });
                 window.setTimeout(() => window.location.reload(), 450);
             } catch (error) {
-                showToast('error', 'Lỗi', error.message || 'Có lỗi xảy ra khi xóa');
+                window.AdminUI.toast(error.message || 'Có lỗi xảy ra khi xóa', { type: 'error', title: 'Lỗi' });
             } finally {
                 link.classList.remove('disabled');
                 link.removeAttribute('aria-busy');
@@ -102,7 +81,7 @@ document.addEventListener('DOMContentLoaded', function() {
             const action = this.getAttribute('data-bulk-action');
             const ids = getSelectedIds();
             if (!ids.length) {
-                showToast('error', 'Lỗi', 'Vui lòng chọn ít nhất một sản phẩm');
+                window.AdminUI.toast('Vui lòng chọn ít nhất một sản phẩm', { type: 'error', title: 'Lỗi' });
                 return;
             }
 
@@ -161,16 +140,16 @@ document.addEventListener('DOMContentLoaded', function() {
                     }
 
                     if (!data.success) {
-                        showToast('error', 'Lỗi', data.message || 'Không thể thực hiện thao tác');
+                        window.AdminUI.toast(data.message || 'Không thể thực hiện thao tác', { type: 'error', title: 'Lỗi' });
                         return;
                     }
 
-                    showToast('success', 'Thành công', data.message);
+                    window.AdminUI.toast(data.message, { type: 'success', title: 'Thành công' });
                     // Refresh filtered rows, tabs, and counts from the persisted state.
                     window.setTimeout(() => window.location.reload(), 450);
                 } catch (error) {
                     console.error('Bulk error:', error);
-                    showToast('error', 'Lỗi', error.message || 'Đã xảy ra lỗi khi thực hiện thao tác');
+                    window.AdminUI.toast(error.message || 'Đã xảy ra lỗi khi thực hiện thao tác', { type: 'error', title: 'Lỗi' });
                 } finally {
                     trigger.innerHTML = originalHtml;
                     trigger.disabled = false;
@@ -206,7 +185,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 this.dataset.current = newValue;
                 this.className = this.className.replace(/\bstatus-(active|sold|inactive)\b/g, '').trim();
                 if (field === 'status') this.classList.add(`status-${newValue}`);
-                showToast('success', 'Thành công', `Đã cập nhật ${field === 'status' ? 'trạng thái' : 'tình trạng'} thành công`);
+                window.AdminUI.toast(`Đã cập nhật ${field === 'status' ? 'trạng thái' : 'tình trạng'} thành công`, { type: 'success', title: 'Thành công' });
                 const filter = new URLSearchParams(window.location.search).get('status');
                 if (filter && field === 'status' && newValue !== filter) {
                     this.closest('tr')?.remove();
@@ -214,7 +193,7 @@ document.addEventListener('DOMContentLoaded', function() {
                 }
             } catch (error) {
                 this.value = oldValue;
-                showToast('error', 'Lỗi', error.message || 'Không thể cập nhật');
+                window.AdminUI.toast(error.message || 'Không thể cập nhật', { type: 'error', title: 'Lỗi' });
             } finally {
                 this.disabled = false;
                 this.focus();
@@ -224,5 +203,3 @@ document.addEventListener('DOMContentLoaded', function() {
 
     updateBulkButtonsState();
 });
-
-

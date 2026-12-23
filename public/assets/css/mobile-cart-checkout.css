@@ -2,6 +2,33 @@
    CART & CHECKOUT PAGE MOBILE OPTIMIZATION
    ============================================================ */
 
+/* Keep the cart row readable at narrow phone widths. */
+@media (max-width: 767px) {
+  .cart-item > .row > .col-md-2.col-3 {
+    grid-column: 1;
+    width: auto !important;
+    max-width: none;
+    display: flex !important;
+    justify-content: flex-start !important;
+    gap: 8px !important;
+    padding: 0 !important;
+  }
+
+  .cart-item .product-img-container {
+    width: 72px !important;
+    height: 72px !important;
+    flex: 0 0 72px;
+  }
+
+  .cart-item > .row > .col-md-8.col-9 {
+    grid-column: 2;
+    width: auto !important;
+    min-width: 0;
+    padding: 0 !important;
+  }
+
+}
+
 /* Cart page mobile */
 @media (max-width: 767px) {
   .cart-container {
@@ -45,18 +72,20 @@
 
   /* Bootstrap Grid Override for Mobile Cart Item */
   .cart-item>.row {
-    display: flex !important;
+    grid-column: 1 / -1;
+    display: grid !important;
+    grid-template-columns: 104px minmax(0, 1fr);
+    width: 100%;
     margin: 0 !important;
-    align-items: center;
-    /* Center items vertically */
-    gap: 10px;
+    align-items: start;
+    gap: 12px;
   }
 
   /* 1. Checkbox Column (Order 1) */
   .cart-item .col-3:first-child {
-    order: 1;
-    width: 30px !important;
-    flex: 0 0 30px !important;
+    grid-column: 1;
+    width: auto !important;
+    flex: none !important;
     display: flex !important;
     align-items: center;
     justify-content: center;

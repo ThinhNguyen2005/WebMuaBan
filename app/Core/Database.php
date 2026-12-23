@@ -19,10 +19,14 @@ class Database
     private $cachePrefix = 'db_cache_';
     
     /**
-     * Khởi tạo kết nối PDO
+     * Khởi tạo kết nối PDO hoặc tái sử dụng kết nối đã tạo trong cùng request.
      */
-    private function __construct() 
+    private function __construct(?PDO $existingConnection = null)
     {
+        if ($existingConnection instanceof PDO) {
+            $this->connection = $existingConnection;
+            return;
+        }
         try {
             if (function_exists('resolveDbConfig')) {
                 $dbConfig = resolveDbConfig();
@@ -71,6 +75,17 @@ class Database
         }
     }
     
+    /**
+     * Tái sử dụng kết nối PDO hiện có cho singleton Database trong cùng request.
+     */
+    public static function adoptConnection(PDO $pdo): self
+    {
+        if (self::$instance === null) {
+            self::$instance = new self($pdo);
+        }
+        return self::$instance;
+    }
+
     /**
      * Singleton pattern - Lấy instance
      */

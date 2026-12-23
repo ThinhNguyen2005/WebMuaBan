@@ -58,6 +58,18 @@ $t->assertTrue(($applyCouponJson['success'] ?? false) === true, 'Guest HTTP appl
 $removeCoupon = $t->postWithCsrf('api/cart', ['action' => 'remove_coupon'], $csrfJar);
 $t->assertTrue($removeCoupon['status'] === 200 && (json_decode($removeCoupon['body'], true)['success'] ?? false) === true, 'Guest HTTP remove_coupon clears applied coupon');
 $service = new CheckoutOrderService($pdo);
+$makeVnpayFixture = static function (array $items, array $options) use ($service, $pdo): array {
+    // Build callback-only legacy payment rows through the order service, then
+    // mark them as pre-existing VNPay reservations. Public checkout is COD-only.
+    $options['payment_method'] = 'cod';
+    $order = $service->createOrder(null, $items, $options);
+    $pdo->prepare("UPDATE orders SET payment_method='vnpay', payment_status='pending', inventory_state='reserved' WHERE id=?")
+        ->execute([(int) $order['order_id']]);
+    $order['payment_method'] = 'vnpay';
+    $order['payment_status'] = 'pending';
+    $order['inventory_state'] = 'reserved';
+    return $order;
+};
 $order = $service->createOrder(null, [['product_id' => $productId, 'quantity' => 1]], [
     'payment_method' => 'cod', 'coupon_code' => $couponCode, 'shipping_name' => 'QA Guest',
     'shipping_phone' => '+84 900 000 111', 'shipping_address' => 'QA Address', 'guest_token' => $tokenA,
@@ -65,6 +77,80 @@ $order = $service->createOrder(null, [['product_id' => $productId, 'quantity' =>
 $createdOrderNumbers[] = $order['order_number'];
 $t->assertEquals('cod', $order['payment_method'], 'Guest COD order is created');
 $t->assertEquals(0, count($cart->getGuestItems($tokenA)), 'Successful guest checkout removes purchased item from guest cart');
+
+// Public guest checkout obtains its hidden key from the checkout page and rejects
+// payment tampering before changing stock or creating an order.
+$httpJar = $t->newCookieJar('guest_checkout_http');
+$t->postWithCsrf('api/cart', ['action' => 'add', 'product_id' => $productId, 'quantity' => 1], $httpJar);
+$httpCouponApply = $t->postWithCsrf('api/cart', [
+    'action' => 'apply_coupon', 'code' => $couponCode, 'shipping_phone' => '0900000117',
+], $httpJar);
+$t->assertTrue((json_decode($httpCouponApply['body'], true)['success'] ?? false) === true, 'Guest HTTP checkout applies coupon before submission');
+$checkoutPage = $t->httpRequest('GET', 'checkout', null, $httpJar);
+preg_match('/name="checkout_key"\s+value="([a-f0-9]{64})"/', $checkoutPage['body'], $checkoutKeyMatch);
+$checkoutKey = (string) ($checkoutKeyMatch[1] ?? '');
+$t->assertTrue($checkoutPage['status'] === 200 && preg_match('/^[a-f0-9]{64}$/', $checkoutKey) === 1, 'Guest checkout GET renders a session-bound hidden checkout key');
+$beforeRejectedStock = (int) $pdo->query("SELECT stock_quantity FROM products WHERE id={$productId}")->fetchColumn();
+$couponUsesBeforeHttpOrder = (int) $pdo->query("SELECT used_count FROM coupons WHERE id={$couponId}")->fetchColumn();
+$beforeRejectedOrders = (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE buyer_id IS NULL")->fetchColumn();
+$rejectedVnpay = $t->postWithCsrf('payment/vnpay/create', [
+    'payment_method' => 'vnpay', 'checkout_key' => $checkoutKey, 'shipping_name' => 'Tampered Guest',
+    'shipping_phone' => '0900000116', 'specific_address' => 'QA Address', 'amount' => '1',
+], $httpJar, ['X-Requested-With: XMLHttpRequest']);
+$t->assertEquals(400, $rejectedVnpay['status'], 'Guest HTTP checkout rejects direct VNPay request');
+$t->assertEquals('99', json_decode($rejectedVnpay['body'], true)['code'] ?? null, 'Rejected VNPay request returns checkout error contract');
+$t->assertEquals($beforeRejectedStock, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id={$productId}")->fetchColumn(), 'Rejected VNPay request does not reserve stock');
+$t->assertEquals($beforeRejectedOrders, (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE buyer_id IS NULL")->fetchColumn(), 'Rejected VNPay request does not create an order');
+$httpOrderPayload = [
+    'payment_method' => 'cod', 'checkout_key' => $checkoutKey, 'shipping_name' => 'HTTP Guest',
+    'shipping_phone' => '0900000117', 'specific_address' => 'HTTP QA Address', 'amount' => '1',
+];
+$httpOrderResponse = $t->postWithCsrf('payment/vnpay/create', $httpOrderPayload, $httpJar, ['X-Requested-With: XMLHttpRequest']);
+$httpOrderJson = json_decode($httpOrderResponse['body'], true);
+$t->assertEquals('00', $httpOrderJson['code'] ?? null, 'Guest HTTP checkout creates COD despite client amount tampering');
+$httpOrderNumber = (string) ($httpOrderJson['order_number'] ?? '');
+if ($httpOrderNumber !== '') $createdOrderNumbers[] = $httpOrderNumber;
+$stockAfterHttpOrder = (int) $pdo->query("SELECT stock_quantity FROM products WHERE id={$productId}")->fetchColumn();
+$t->assertEquals($beforeRejectedStock - 1, $stockAfterHttpOrder, 'Guest COD checkout deducts stock exactly once');
+$t->assertEquals($couponUsesBeforeHttpOrder + 1, (int) $pdo->query("SELECT used_count FROM coupons WHERE id={$couponId}")->fetchColumn(), 'Guest COD checkout consumes the applied coupon once');
+$t->postWithCsrf('api/cart', ['action' => 'add', 'product_id' => $productId, 'quantity' => 1], $httpJar);
+$freshCheckoutPage = $t->httpRequest('GET', 'checkout', null, $httpJar);
+preg_match('/name="checkout_key"\s+value="([a-f0-9]{64})"/', $freshCheckoutPage['body'], $freshCheckoutKeyMatch);
+$freshCheckoutKey = (string) ($freshCheckoutKeyMatch[1] ?? '');
+$freshCouponApply = $t->postWithCsrf('api/cart', [
+    'action' => 'apply_coupon', 'code' => $couponCode, 'shipping_phone' => '0900000118',
+], $httpJar);
+$t->assertTrue((json_decode($freshCouponApply['body'], true)['success'] ?? false) === true, 'Fresh guest cart can apply coupon after prior checkout succeeds');
+$stockBeforeOldKeyReplay = (int) $pdo->query("SELECT stock_quantity FROM products WHERE id={$productId}")->fetchColumn();
+$couponUsesBeforeOldKeyReplay = (int) $pdo->query("SELECT used_count FROM coupons WHERE id={$couponId}")->fetchColumn();
+$httpOrderRetry = $t->postWithCsrf('payment/vnpay/create', $httpOrderPayload, $httpJar, ['X-Requested-With: XMLHttpRequest']);
+$t->assertEquals($httpOrderNumber, json_decode($httpOrderRetry['body'], true)['order_number'] ?? null, 'Identical guest checkout retry returns same order');
+$t->assertEquals($stockAfterHttpOrder, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id={$productId}")->fetchColumn(), 'Guest checkout retry does not deduct stock again');
+$t->assertEquals($couponUsesBeforeHttpOrder + 1, (int) $pdo->query("SELECT used_count FROM coupons WHERE id={$couponId}")->fetchColumn(), 'Guest checkout retry does not consume coupon again');
+$t->assertEquals($stockBeforeOldKeyReplay, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id={$productId}")->fetchColumn(), 'Replay of previous checkout key preserves fresh cart stock');
+$t->assertEquals($couponUsesBeforeOldKeyReplay, (int) $pdo->query("SELECT used_count FROM coupons WHERE id={$couponId}")->fetchColumn(), 'Replay of previous checkout key does not consume the stale coupon again');
+$cartAfterOldKeyReplay = json_decode($t->httpRequest('GET', 'api/cart?action=get', null, $httpJar)['body'], true);
+$freshCartItems = $cartAfterOldKeyReplay['items'] ?? $cartAfterOldKeyReplay['data']['items'] ?? [];
+$t->assertTrue(count($freshCartItems) === 1 && (int) ($freshCartItems[0]['product_id'] ?? 0) === $productId, 'Replay of previous checkout key preserves newly added guest cart item');
+$checkoutAfterOldKeyReplay = $t->httpRequest('GET', 'checkout', null, $httpJar);
+preg_match('/name="checkout_key"\s+value="([a-f0-9]{64})"/', $checkoutAfterOldKeyReplay['body'], $keyAfterReplayMatch);
+$t->assertEquals($freshCheckoutKey, $keyAfterReplayMatch[1] ?? null, 'Replay of previous checkout key preserves the fresh checkout session key');
+$freshOrderPayload = [
+    'payment_method' => 'cod', 'checkout_key' => $freshCheckoutKey, 'shipping_name' => 'Fresh HTTP Guest',
+    'shipping_phone' => '0900000118', 'specific_address' => 'Fresh HTTP QA Address', 'amount' => '1',
+];
+$freshOrderResponse = $t->postWithCsrf('payment/vnpay/create', $freshOrderPayload, $httpJar, ['X-Requested-With: XMLHttpRequest']);
+$freshOrderJson = json_decode($freshOrderResponse['body'], true);
+$t->assertEquals('00', $freshOrderJson['code'] ?? null, 'Fresh checkout session remains usable after previous-key replay');
+$freshOrderNumber = (string) ($freshOrderJson['order_number'] ?? '');
+if ($freshOrderNumber !== '') $createdOrderNumbers[] = $freshOrderNumber;
+$t->assertEquals($couponUsesBeforeOldKeyReplay + 1, (int) $pdo->query("SELECT used_count FROM coupons WHERE id={$couponId}")->fetchColumn(), 'Fresh checkout consumes its own applied coupon exactly once');
+$t->assertEquals($stockBeforeOldKeyReplay - 1, (int) $pdo->query("SELECT stock_quantity FROM products WHERE id={$productId}")->fetchColumn(), 'Fresh checkout consumes its own cart item after old-key replay');
+$alteredPayload = $httpOrderPayload;
+$alteredPayload['shipping_name'] = 'Altered Guest';
+$alteredRetry = $t->postWithCsrf('payment/vnpay/create', $alteredPayload, $httpJar, ['X-Requested-With: XMLHttpRequest']);
+$t->assertEquals(400, $alteredRetry['status'], 'Altered guest retry payload is rejected');
+$t->assertEquals(1, (int) $pdo->query("SELECT COUNT(*) FROM orders WHERE order_number=" . $pdo->quote($httpOrderNumber))->fetchColumn(), 'Guest retry and altered payload create no duplicate order');
 $adminJar = $t->newCookieJar('guest_dashboard');
 $adminLogin = $t->loginViaHttp($qaAdmin['email'], $qaAdmin['password'], $adminJar);
 $t->assertTrue($adminLogin['status'] < 400, 'QA admin can authenticate for dashboard guest-order regression');
@@ -113,8 +199,8 @@ $buildCallback = static function (string $orderNumber, int $amount, string $resp
 $hashSecret = (string) ($GLOBALS['vnp_HashSecret'] ?? getenv('VNPAY_HASH_SECRET') ?: 'qa_sandbox_hmac_secret_local_only_0123456789');
 $payments = new PaymentConfirmationService($pdo);
 $beforeVnpStock = (int) $pdo->query("SELECT stock_quantity FROM products WHERE id={$productId}")->fetchColumn();
-$guestVnpOrder = $service->createOrder(null, [['product_id' => $productId, 'quantity' => 1]], [
-    'payment_method' => 'vnpay', 'shipping_name' => 'QA Guest VNPay', 'shipping_phone' => '0900000113',
+$guestVnpOrder = $makeVnpayFixture([['product_id' => $productId, 'quantity' => 1]], [
+    'shipping_name' => 'QA Guest VNPay', 'shipping_phone' => '0900000113',
     'shipping_address' => '12 Test Street, Ward 2, HCM', 'guest_token' => $tokenB,
 ]);
 $createdOrderNumbers[] = $guestVnpOrder['order_number'];
@@ -135,8 +221,8 @@ $t->assertEquals('02', $successReplay['RspCode'], 'Successful guest VNPay callba
 $t->assertEquals($stockReserved, $stockAfterSuccessReplay, 'Successful callback replay does not deduct guest stock twice');
 
 $beforeFailedOrder = $stockAfterSuccessReplay;
-$guestFailedOrder = $service->createOrder(null, [['product_id' => $productId, 'quantity' => 1]], [
-    'payment_method' => 'vnpay', 'shipping_name' => 'QA Guest VNPay', 'shipping_phone' => '0900000114',
+$guestFailedOrder = $makeVnpayFixture([['product_id' => $productId, 'quantity' => 1]], [
+    'shipping_name' => 'QA Guest VNPay', 'shipping_phone' => '0900000114',
     'shipping_address' => '12 Test Street, Ward 2, HCM', 'guest_token' => $tokenB,
 ]);
 $createdOrderNumbers[] = $guestFailedOrder['order_number'];
@@ -157,7 +243,7 @@ $stockBeforeBadPhone = (int) $pdo->query("SELECT stock_quantity FROM products WH
 $badPhoneRejected = false;
 try {
     $service->createOrder(null, [['product_id' => $productId, 'quantity' => 1]], [
-        'payment_method' => 'vnpay', 'shipping_name' => 'QA Invalid Phone', 'shipping_phone' => '12-abc-45',
+        'payment_method' => 'cod', 'shipping_name' => 'QA Invalid Phone', 'shipping_phone' => '12-abc-45',
         'shipping_address' => '12 Test Street, Ward 2, HCM', 'guest_token' => $tokenB,
     ]);
 } catch (InvalidArgumentException $e) {

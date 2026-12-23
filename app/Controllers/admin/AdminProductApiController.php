@@ -30,15 +30,18 @@ final class AdminProductApiController
             echo json_encode(['success' => false, 'message' => 'Không tìm thấy sản phẩm.'], JSON_UNESCAPED_UNICODE);
             return;
         }
-        $stmt = $pdo->prepare("UPDATE products SET status = CASE WHEN status = 'sold' AND ? > 0 THEN 'active' ELSE status END, stock_quantity = ?, updated_at = NOW() WHERE id = ?");
-        $stmt->execute([$stock, $stock, $id]);
-        if (isset($_SESSION['user_id'])) {
-            log_admin_action($pdo, (int) $_SESSION['user_id'], 'product_stock_update', $id, [
-                'old_stock' => (int) $product['stock_quantity'],
-                'new_stock' => $stock,
-            ]);
+        try {
+            $pdo->beginTransaction();
+            $stmt = $pdo->prepare("UPDATE products SET status = CASE WHEN status = 'sold' AND ? > 0 THEN 'active' ELSE status END, stock_quantity = ?, updated_at = NOW() WHERE id = ?");
+            $stmt->execute([$stock, $stock, $id]);
+            if (isset($_SESSION['user_id'])) log_admin_action($pdo, (int) $_SESSION['user_id'], 'product_stock_update', $id, ['old_stock' => (int) $product['stock_quantity'], 'new_stock' => $stock], true);
+            $pdo->commit();
+            echo json_encode(['success' => true], JSON_UNESCAPED_UNICODE);
+        } catch (Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            error_log('Admin product stock update failed: ' . $e->getMessage());
+            http_response_code(500); echo json_encode(['success' => false, 'message' => 'Không thể cập nhật tồn kho.'], JSON_UNESCAPED_UNICODE);
         }
-        echo json_encode(['success' => true], JSON_UNESCAPED_UNICODE);
     }
 
     public static function updateCatalog(PDO $pdo): void
@@ -86,15 +89,15 @@ final class AdminProductApiController
                 $image = $pdo->prepare('INSERT INTO product_images (product_id, image_path, is_primary, created_at) VALUES (?, ?, 1, NOW())');
                 $image->execute([$id, $path]);
             }
-            $pdo->commit();
             if (isset($_SESSION['user_id'])) {
                 $changedFields = [];
                 foreach (['title' => $title, 'description' => $description, 'price' => $price, 'category_id' => $categoryId, 'condition_status' => $condition, 'stock_quantity' => $stock] as $field => $value) {
                     if ((string) $product[$field] !== (string) $value) $changedFields[] = $field;
                 }
                 if ($stored !== null) $changedFields[] = 'image';
-                log_admin_action($pdo, (int) $_SESSION['user_id'], 'product_update', $id, ['changed_fields' => $changedFields]);
+                log_admin_action($pdo, (int) $_SESSION['user_id'], 'product_update', $id, ['changed_fields' => $changedFields], true);
             }
+            $pdo->commit();
             echo json_encode(['success' => true], JSON_UNESCAPED_UNICODE);
         } catch (Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -322,7 +325,7 @@ final class AdminProductApiController
                     $logDetails['old_value'] = $product[$field] ?? null;
                     $logDetails['new_value'] = $value;
 
-                    if (function_exists('log_admin_action') && isset($_SESSION['user_id'])) {
+                    if (isset($_SESSION['user_id'])) {
                         log_admin_action(
                             $pdo,
                             (int) $_SESSION['user_id'],
@@ -333,7 +336,8 @@ final class AdminProductApiController
                                 'old_value' => $product[$field] ?? null,
                                 'new_value' => $value,
                                 'product_title' => $titleEsc,
-                            ]
+                            ],
+                            true
                         );
                     }
                     break;
@@ -356,6 +360,9 @@ final class AdminProductApiController
                 }
             }
 
+            if (isset($_SESSION['user_id']) && $action !== 'update_field') {
+                log_admin_action($pdo, (int) $_SESSION['user_id'], 'product_' . $action, $id, $logDetails, true);
+            }
             $pdo->commit();
 
             if (class_exists('Database')) {
@@ -363,10 +370,6 @@ final class AdminProductApiController
                     Database::getInstance()->clearCache();
                 } catch (Throwable $e) {
                 }
-            }
-
-            if (function_exists('log_admin_action') && isset($_SESSION['user_id']) && $action !== 'update_field') {
-                log_admin_action($pdo, (int) $_SESSION['user_id'], 'product_' . $action, $id, $logDetails);
             }
 
             $response = [
@@ -423,6 +426,7 @@ final class AdminProductApiController
             }
 
             try {
+                $pdo->exec('SAVEPOINT admin_bulk_item');
                 $stmt = $pdo->prepare('SELECT user_id, title, featured, status FROM products WHERE id = ?');
                 $stmt->execute([$pid]);
                 $product = $stmt->fetch(PDO::FETCH_ASSOC);
@@ -465,11 +469,12 @@ final class AdminProductApiController
                     continue;
                 }
 
+                if (isset($_SESSION['user_id'])) log_admin_action($pdo, (int) $_SESSION['user_id'], 'product_bulk_' . $bulkAction, $pid, $logDetails, true);
+                $pdo->exec('RELEASE SAVEPOINT admin_bulk_item');
                 $successCount++;
-                if (function_exists('log_admin_action') && isset($_SESSION['user_id'])) {
-                    log_admin_action($pdo, (int) $_SESSION['user_id'], 'product_bulk_' . $bulkAction, $pid, $logDetails);
-                }
             } catch (Throwable $inner) {
+                $pdo->exec('ROLLBACK TO SAVEPOINT admin_bulk_item');
+                $pdo->exec('RELEASE SAVEPOINT admin_bulk_item');
                 $failCount++;
             }
         }

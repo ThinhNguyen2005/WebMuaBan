@@ -50,11 +50,18 @@ require_once __DIR__ . '/../../Components/footer/Footer.php';
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Danh mục sản phẩm - WebMuaBan</title>
+    <meta name="description" content="Khám phá toàn bộ danh mục sản phẩm gia dụng và phong cách sống xanh tại WebMuaBan.">
+    <?php
+    $catBasePrefix = rtrim((string) BASE_URL, '/');
+    $catCanonical = getCanonicalOrigin() . ($catBasePrefix === '' ? '' : $catBasePrefix) . '/categories';
+    ?>
+    <link rel="canonical" href="<?= htmlspecialchars($catCanonical, ENT_QUOTES, 'UTF-8') ?>">
+    <link rel="icon" type="image/svg+xml" href="<?= htmlspecialchars(assetUrl('assets/images/favicon.svg'), ENT_QUOTES, 'UTF-8') ?>">
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/index.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/mobile-responsive-enhanced.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/index.css'), ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/mobile-responsive-enhanced.css'), ENT_QUOTES, 'UTF-8'); ?>">
     
     <?php
     // Render frontend theme styles
@@ -175,9 +182,10 @@ require_once __DIR__ . '/../../Components/footer/Footer.php';
     </style>
 </head>
 <body class="green-shop">
+    <a class="gh-skip-link" href="#main-content">Bỏ qua điều hướng</a>
     <?php renderGreenHeader(); ?>
     
-    <div class="categories-page-container">
+    <main id="main-content" class="categories-page-container">
         <div class="page-header">
             <h1><i class="fas fa-th-large" style="color: var(--primary, #2563eb); margin-right: 10px;"></i>Danh mục sản phẩm</h1>
             <p>Khám phá <?php echo count($categories); ?> danh mục sản phẩm đa dạng</p>
@@ -198,10 +206,10 @@ require_once __DIR__ . '/../../Components/footer/Footer.php';
             </a>
             <?php endforeach; ?>
         </div>
-    </div>
+    </main>
     
     <?php footer(); ?>
     
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
 </body>
 </html>

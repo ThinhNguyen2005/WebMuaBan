@@ -1,0 +1,96 @@
+[
+  [
+    1440,
+    [
+      [
+        "Mua đồ gia d",
+        []
+      ],
+      [
+        "KHÁM PHÁ SẢN",
+        []
+      ],
+      [
+        "Menu",
+        [
+          "color"
+        ]
+      ],
+      [
+        "Bài viết",
+        [
+          "font-size",
+          "padding"
+        ]
+      ],
+      [
+        "Sổ tay sống ",
+        []
+      ]
+    ]
+  ],
+  [
+    1024,
+    [
+      [
+        "Mua đồ gia d",
+        []
+      ],
+      [
+        "KHÁM PHÁ SẢN",
+        []
+      ],
+      [
+        "Menu",
+        [
+          "color"
+        ]
+      ],
+      [
+        "Bài viết",
+        [
+          "font-size",
+          "padding"
+        ]
+      ],
+      [
+        "Sổ tay sống ",
+        []
+      ]
+    ]
+  ],
+  [
+    390,
+    [
+      [
+        "Mua đồ gia d",
+        []
+      ],
+      [
+        "KHÁM PHÁ SẢN",
+        []
+      ],
+      [
+        "",
+        [
+          "font-size",
+          "color",
+          "padding",
+          "display",
+          "width"
+        ]
+      ],
+      [
+        "Bài viết",
+        [
+          "font-size",
+          "padding"
+        ]
+      ],
+      [
+        "Sổ tay sống ",
+        []
+      ]
+    ]
+  ]
+]

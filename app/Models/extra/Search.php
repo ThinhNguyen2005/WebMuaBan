@@ -37,20 +37,20 @@ class SearchModel
         $order_clause = "";
         switch ($sort_by) {
             case 'oldest':
-                $order_clause = "ORDER BY p.created_at ASC";
+                $order_clause = "ORDER BY p.created_at ASC, p.id ASC";
                 break;
             case 'price_asc':
-                $order_clause = "ORDER BY p.price ASC";
+                $order_clause = "ORDER BY p.price ASC, p.id ASC";
                 break;
             case 'price_desc':
-                $order_clause = "ORDER BY p.price DESC";
+                $order_clause = "ORDER BY p.price DESC, p.id DESC";
                 break;
             case 'popular':
-                $order_clause = "ORDER BY p.featured DESC, p.created_at DESC";
+                $order_clause = "ORDER BY p.featured DESC, p.created_at DESC, p.id DESC";
                 break;
             case 'newest':
             default:
-                $order_clause = "ORDER BY p.created_at DESC";
+                $order_clause = "ORDER BY p.created_at DESC, p.id DESC";
                 break;
         }
 

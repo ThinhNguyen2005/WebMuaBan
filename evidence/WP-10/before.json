@@ -1,0 +1,72 @@
+[
+  {
+    "cls": 0.02644076124567474,
+    "long": 1,
+    "lcp": 1072,
+    "w": 320,
+    "overflow": 0,
+    "gsap": true,
+    "triggers": 4,
+    "bytes": 752740
+  },
+  {
+    "cls": 0.0032503806228373704,
+    "long": 2,
+    "lcp": 444,
+    "w": 360,
+    "overflow": 0,
+    "gsap": true,
+    "triggers": 4,
+    "bytes": 752740
+  },
+  {
+    "cls": 0.0030003513441575727,
+    "long": 1,
+    "lcp": 288,
+    "w": 390,
+    "overflow": 0,
+    "gsap": true,
+    "triggers": 4,
+    "bytes": 752740
+  },
+  {
+    "cls": 0.0018810986159169551,
+    "long": 2,
+    "lcp": 548,
+    "w": 768,
+    "overflow": 0,
+    "gsap": true,
+    "triggers": 6,
+    "bytes": 752740
+  },
+  {
+    "cls": 0.001171094109030331,
+    "long": 1,
+    "lcp": 468,
+    "w": 1024,
+    "overflow": 0,
+    "gsap": true,
+    "triggers": 6,
+    "bytes": 752740
+  },
+  {
+    "cls": 0.0005921977124183006,
+    "long": 1,
+    "lcp": 360,
+    "w": 1440,
+    "overflow": 0,
+    "gsap": true,
+    "triggers": 6,
+    "bytes": 752740
+  },
+  {
+    "cls": 0.0004945369944852941,
+    "long": 4,
+    "lcp": 404,
+    "w": 1920,
+    "overflow": 0,
+    "gsap": true,
+    "triggers": 6,
+    "bytes": 752740
+  }
+]

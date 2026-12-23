@@ -39,6 +39,7 @@ $filters = [
 ];
 
 $canExportLogs = adminLogPermission('export', $_SESSION);
+$actionTypes = getAdminActionTypes($pdo);
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['export_csv'])) {
     if (!$canExportLogs || !validateCSRFToken($_POST['csrf_token'] ?? null)) { http_response_code(403); exit('Không có quyền xuất nhật ký hoặc mã bảo vệ không hợp lệ.'); }
     $exportFilters = $filters; $exportFilters['limit'] = 50;
@@ -62,10 +63,10 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
   <div class="space-y-4">
     <?php if ($invalidDateFilter): ?><p role="alert" class="rounded-lg border border-amber-300 bg-amber-50 p-3 text-sm text-amber-900">Ngày lọc không hợp lệ. Vui lòng nhập ngày có định dạng hợp lệ.</p><?php endif; ?>
     <?php if ($logLoadError): ?><div role="alert" class="rounded-lg border border-rose-300 bg-rose-50 p-3 text-sm text-rose-900">Không tải được nhật ký lúc này. <a class="underline" href="<?= BASE_URL ?>public/admin/index.php?page=admin_logs">Thử tải lại</a>.</div><?php endif; ?>
-    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="rounded-2xl border border-gray-200 bg-white p-5 shadow-sm  ">
       <div class="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <p class="mt-1 text-sm text-gray-600 dark:text-gray-300">
+          <p class="mt-1 text-sm text-gray-600 ">
             Theo dõi hoạt động quản trị và thay đổi trên sản phẩm, đơn hàng.
           </p>
         </div>
@@ -74,79 +75,75 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
           <input type="hidden" name="page_no" value="1">
           <div class="flex flex-col"><label for="admin_search">Tìm quản trị viên</label><input type="search" id="admin_search" name="admin_search" value="<?= htmlspecialchars($adminSearch, ENT_QUOTES, 'UTF-8') ?>" maxlength="100" placeholder="Tên hoặc email"></div>
           <div class="flex flex-col">
-            <label for="admin_id" class="mb-1 text-[11px] text-gray-500 dark:text-gray-400">Mã quản trị viên</label>
+            <label for="admin_id" class="mb-1 text-[11px] text-gray-500 ">Mã quản trị viên</label>
             <input
               type="number"
               id="admin_id"
               name="admin_id"
-              value="<?php echo htmlspecialchars((string)$adminId, ENT_QUOTES, 'UTF-8'); ?>"
-              class="px-2 py-1 text-xs border rounded-lg border-gray-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100"
+              value="<?php echo $adminId ? htmlspecialchars((string)$adminId, ENT_QUOTES, 'UTF-8') : ''; ?>"
+              class="px-2 py-1 text-xs border rounded-lg border-gray-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none   "
               placeholder="VD: 1"
             >
           </div>
           <div class="flex flex-col">
-            <label for="action" class="mb-1 text-[11px] text-gray-500 dark:text-gray-400">Mã hành động</label>
-            <input
-              type="text"
-              id="action"
-              name="action"
-              value="<?php echo htmlspecialchars($action, ENT_QUOTES, 'UTF-8'); ?>"
-              class="px-2 py-1 text-xs border rounded-lg border-gray-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100"
-              placeholder="vd: product_approve"
-            >
+            <label for="action" class="mb-1 text-[11px] text-gray-500 ">Mã hành động</label>
+            <select id="action" name="action" class="px-2 py-1 text-xs border rounded-lg border-gray-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none">
+              <option value="">Tất cả hành động</option>
+              <?php foreach ($actionTypes as $actionType): ?><option value="<?= htmlspecialchars($actionType, ENT_QUOTES, 'UTF-8') ?>" <?= $action === $actionType ? 'selected' : '' ?>><?= htmlspecialchars(adminLogActionLabel($actionType), ENT_QUOTES, 'UTF-8') ?></option><?php endforeach; ?>
+            </select>
           </div>
           <div class="flex flex-col">
-            <label for="product_id" class="mb-1 text-[11px] text-gray-500 dark:text-gray-400">Mã sản phẩm</label>
+            <label for="product_id" class="mb-1 text-[11px] text-gray-500 ">Mã sản phẩm</label>
             <input
               type="number"
               id="product_id"
               name="product_id"
-              value="<?php echo htmlspecialchars((string)$productId, ENT_QUOTES, 'UTF-8'); ?>"
-              class="px-2 py-1 text-xs border rounded-lg border-gray-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100"
+              value="<?php echo $productId ? htmlspecialchars((string)$productId, ENT_QUOTES, 'UTF-8') : ''; ?>"
+              class="px-2 py-1 text-xs border rounded-lg border-gray-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none   "
               placeholder="VD: 10"
             >
           </div>
           <div class="flex flex-col">
-            <label for="from_date" class="mb-1 text-[11px] text-gray-500 dark:text-gray-400">Từ ngày</label>
+            <label for="from_date" class="mb-1 text-[11px] text-gray-500 ">Từ ngày</label>
             <input
               type="date"
               id="from_date"
               name="from_date"
               value="<?php echo htmlspecialchars($fromDate, ENT_QUOTES, 'UTF-8'); ?>"
-              class="px-2 py-1 text-xs border rounded-lg border-gray-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100"
+              class="px-2 py-1 text-xs border rounded-lg border-gray-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none   "
             >
           </div>
           <div class="flex flex-col">
-            <label for="to_date" class="mb-1 text-[11px] text-gray-500 dark:text-gray-400">Đến ngày</label>
+            <label for="to_date" class="mb-1 text-[11px] text-gray-500 ">Đến ngày</label>
             <input
               type="date"
               id="to_date"
               name="to_date"
               value="<?php echo htmlspecialchars($toDate, ENT_QUOTES, 'UTF-8'); ?>"
-              class="px-2 py-1 text-xs border rounded-lg border-gray-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none dark:bg-gray-900 dark:border-gray-700 dark:text-gray-100"
+              class="px-2 py-1 text-xs border rounded-lg border-gray-200 focus:ring-1 focus:ring-indigo-500 focus:outline-none   "
             >
           </div>
           <button
             type="submit"
-            class="inline-flex items-center px-3 py-1 text-xs font-medium text-white bg-indigo-600 rounded-lg hover:bg-indigo-700"
+            class="log-filter-button"
           >
             <i class="mr-1 fas fa-filter" aria-hidden="true"></i> Lọc
           </button>
         </form>
-        <?php if ($canExportLogs): ?><form method="post" action="<?= BASE_URL ?>public/admin/index.php" class="mt-2"><input type="hidden" name="page" value="admin_logs"><input type="hidden" name="page_no" value="<?= $page ?>"><input type="hidden" name="admin_id" value="<?= (int)($adminId ?? 0) ?>"><input type="hidden" name="admin_search" value="<?= htmlspecialchars($adminSearch, ENT_QUOTES, 'UTF-8') ?>"><input type="hidden" name="action" value="<?= htmlspecialchars((string)$action, ENT_QUOTES, 'UTF-8') ?>"><input type="hidden" name="product_id" value="<?= (int)($productId ?? 0) ?>"><input type="hidden" name="from_date" value="<?= htmlspecialchars($fromDate, ENT_QUOTES, 'UTF-8') ?>"><input type="hidden" name="to_date" value="<?= htmlspecialchars($toDate, ENT_QUOTES, 'UTF-8') ?>"><?= csrfField() ?><button type="submit" name="export_csv" value="1" class="rounded-lg bg-emerald-700 px-3 py-2 text-xs font-semibold text-white">Xuất CSV trang hiện tại (tối đa 50 dòng)</button></form><?php endif; ?>
+        <?php if ($canExportLogs): ?><form method="post" action="<?= BASE_URL ?>public/admin/index.php" class="mt-2"><input type="hidden" name="page" value="admin_logs"><input type="hidden" name="page_no" value="<?= $page ?>"><?php if ($adminId): ?><input type="hidden" name="admin_id" value="<?= (int)$adminId ?>"><?php endif; ?><input type="hidden" name="admin_search" value="<?= htmlspecialchars($adminSearch, ENT_QUOTES, 'UTF-8') ?>"><input type="hidden" name="action" value="<?= htmlspecialchars((string)$action, ENT_QUOTES, 'UTF-8') ?>"><?php if ($productId): ?><input type="hidden" name="product_id" value="<?= (int)$productId ?>"><?php endif; ?><input type="hidden" name="from_date" value="<?= htmlspecialchars($fromDate, ENT_QUOTES, 'UTF-8') ?>"><input type="hidden" name="to_date" value="<?= htmlspecialchars($toDate, ENT_QUOTES, 'UTF-8') ?>"><?= csrfField() ?><button type="submit" name="export_csv" value="1" class="log-export-button">Xuất CSV (tối đa 50 kết quả)</button></form><?php endif; ?>
       </div>
     </div>
 
-    <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm dark:border-gray-800 dark:bg-white/[0.03]">
+    <div class="overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-sm  ">
       <?php if (empty($logs)): ?>
-        <div class="px-6 py-8 text-sm text-center text-gray-500 dark:text-gray-400">
+        <div class="log-empty">
           <?= $logLoadError ? 'Nhật ký tạm thời chưa thể hiển thị.' : 'Chưa có nhật ký thao tác nào khớp với bộ lọc hiện tại.' ?>
           <?php if (!$logLoadError && ($adminId || $adminSearch !== '' || $action !== '' || $productId || $fromDate !== '' || $toDate !== '')): ?> <a class="font-semibold underline" href="<?= BASE_URL ?>public/admin/index.php?page=admin_logs">Xóa bộ lọc</a><?php endif; ?>
         </div>
       <?php else: ?>
         <div class="overflow-x-auto">
-          <table class="log-table min-w-full text-sm text-left text-gray-700 align-middle dark:text-gray-200">
-            <thead class="text-xs font-semibold tracking-wide text-gray-500 uppercase bg-gray-50 dark:bg-gray-900/60 dark:text-gray-400">
+          <table class="log-table min-w-full text-sm text-left text-gray-700 align-middle ">
+            <thead class="text-xs font-semibold tracking-wide text-gray-500 uppercase bg-gray-50  ">
               <tr>
                 <th class="px-4 py-3">Thời gian</th>
                 <th class="px-4 py-3">Quản trị viên</th>
@@ -156,7 +153,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                 <th class="px-4 py-3">IP</th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+            <tbody class="divide-y divide-gray-100 ">
               <?php foreach ($logs as $log): ?>
                 <?php
                   $detailsPreview = '';
@@ -170,24 +167,24 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                       }
                   }
                 ?>
-                <tr class="hover:bg-gray-50 dark:hover:bg-gray-900/40">
-                  <td class="px-4 py-3 text-xs text-gray-500 whitespace-nowrap dark:text-gray-400">
+                <tr class="hover:bg-gray-50 ">
+                  <td class="px-4 py-3 text-xs text-gray-500 whitespace-nowrap ">
                     <?php echo htmlspecialchars($log['created_at'], ENT_QUOTES, 'UTF-8'); ?>
                   </td>
                   <td class="px-4 py-3">
                     <div class="flex flex-col">
-                      <span class="text-xs font-medium text-gray-900 dark:text-gray-100">
+                      <span class="text-xs font-medium text-gray-900 ">
                         <?php echo htmlspecialchars(($log['admin_username'] ?? '') !== '' ? $log['admin_username'] : 'Quản trị viên', ENT_QUOTES, 'UTF-8'); ?>
                       </span>
-                      <?php if (empty($log['admin_username'])): ?><span class="text-[11px] text-gray-500 dark:text-gray-400">Quản trị viên #<?= (int)$log['admin_id'] ?></span><?php else: ?>
-                      <span class="text-[11px] text-gray-500 dark:text-gray-400">
+                      <?php if (empty($log['admin_username'])): ?><span class="text-[11px] text-gray-500 ">Quản trị viên #<?= (int)$log['admin_id'] ?></span><?php else: ?>
+                      <span class="text-[11px] text-gray-500 ">
                         ID: <?php echo (int)$log['admin_id']; ?>
                       </span>
                       <?php endif; ?>
                     </div>
                   </td>
                   <td class="px-4 py-3">
-                    <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-full bg-indigo-50 text-indigo-700 dark:bg-indigo-500/10 dark:text-indigo-300">
+                    <span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium rounded-full bg-indigo-50 text-indigo-700  ">
                       <?php echo htmlspecialchars(adminLogActionLabel((string)$log['action']), ENT_QUOTES, 'UTF-8'); ?>
                     </span>
                   </td>
@@ -195,7 +192,7 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                     <?php if (!empty($log['product_id'])): ?>
                       <a
                         href="<?php echo BASE_URL; ?>public/admin/index.php?page=products&product_id=<?php echo (int)$log['product_id']; ?>"
-                        class="text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-300"
+                        class="text-xs font-medium text-indigo-600 hover:underline "
                       >
                         #<?php echo (int)$log['product_id']; ?>
                       </a>
@@ -203,10 +200,10 @@ include APP_PATH . '/View/admin/layouts/AdminHeader.php';
                       <span class="text-xs text-gray-400">-</span>
                     <?php endif; ?>
                   </td>
-                  <td class="px-4 py-3 text-xs text-gray-700 dark:text-gray-200">
+                  <td class="px-4 py-3 text-xs text-gray-700 ">
                     <?php echo $detailsPreview !== '' ? $detailsPreview : '<span class="text-gray-400">-</span>'; ?>
                   </td>
-                  <td class="px-4 py-3 text-[11px] text-gray-500 whitespace-nowrap dark:text-gray-400">
+                  <td class="px-4 py-3 text-[11px] text-gray-500 whitespace-nowrap ">
                     <?php echo htmlspecialchars(maskAdminLogIp($log['ip_address'] ?? null), ENT_QUOTES, 'UTF-8'); ?>
                   </td>
                 </tr>

@@ -124,12 +124,20 @@ $t->assertTrue(class_exists('PaymentConfirmationService'), 'F-06.2 PaymentConfir
 if (class_exists('CheckoutOrderService') && class_exists('PaymentConfirmationService')) {
     $checkoutSvc = new CheckoutOrderService($t->pdo);
     $confirmSvc = new PaymentConfirmationService($t->pdo);
+    $makeVnpayFixture = static function (int $buyerId, array $items, array $options) use ($checkoutSvc, $t): array {
+        // Keep callback coverage on explicitly constructed historical payment rows.
+        $options['payment_method'] = 'cod';
+        $order = $checkoutSvc->createOrder($buyerId, $items, $options);
+        $t->pdo->prepare("UPDATE orders SET payment_method='vnpay', payment_status='pending', inventory_state='reserved' WHERE id=?")
+            ->execute([(int) $order['order_id']]);
+        return $order;
+    };
 
     // Self-purchase blocked at service level too
     $selfThrown = false;
     try {
         $checkoutSvc->createOrder($seller['id'], [['product_id' => $prodA, 'quantity' => 1]], [
-            'payment_method' => 'vnpay',
+            'payment_method' => 'cod',
             'shipping_address' => '123 QA',
             'shipping_phone' => '0900000001',
         ]);
@@ -139,8 +147,7 @@ if (class_exists('CheckoutOrderService') && class_exists('PaymentConfirmationSer
     $t->assertTrue($selfThrown, 'F-06.1 CheckoutOrderService rejects seller self-purchase');
 
     // Buyer places order with prodA qty=2 (subtotal = 500000) + coupon 50000 => total 450000 (ignores any client price)
-    $orderResult = $checkoutSvc->createOrder($buyer['id'], [['product_id' => $prodA, 'quantity' => 2]], [
-        'payment_method' => 'vnpay',
+    $orderResult = $makeVnpayFixture($buyer['id'], [['product_id' => $prodA, 'quantity' => 2]], [
         'coupon_code' => $couponCode,
         'shipping_address' => '456 Buyer St',
         'shipping_phone' => '0900000002',
@@ -153,7 +160,7 @@ if (class_exists('CheckoutOrderService') && class_exists('PaymentConfirmationSer
     $couponExhausted = false;
     try {
         $checkoutSvc->createOrder($buyer2['id'], [['product_id' => $prodB, 'quantity' => 1]], [
-            'payment_method' => 'vnpay',
+            'payment_method' => 'cod',
             'coupon_code' => $couponCode,
             'shipping_address' => '789 Buyer2 St',
             'shipping_phone' => '0900000003',
@@ -186,10 +193,9 @@ if (class_exists('CheckoutOrderService') && class_exists('PaymentConfirmationSer
     $t->pdo->prepare("INSERT INTO products (user_id, category_id, title, slug, description, price, condition_status, status, stock_quantity) VALUES (?, 1, 'QA Late Payment Stock Product', ?, 'desc', 100000, 'good', 'active', 3)")
         ->execute([$seller['id'], $prodSlug4]);
     $prodLatePay = (int) $t->pdo->lastInsertId();
-    $latePaymentOrder = $checkoutSvc->createOrder((int) $buyer2['id'], [
+    $latePaymentOrder = $makeVnpayFixture((int) $buyer2['id'], [
         ['product_id' => $prodLatePay, 'quantity' => 2],
     ], [
-        'payment_method' => 'vnpay',
         'shipping_address' => 'QA late payment address',
         'shipping_phone' => '0900000004',
     ]);
@@ -258,6 +264,7 @@ if (class_exists('CheckoutOrderService') && class_exists('PaymentConfirmationSer
 
     // 5. HTTP POST payment/vnpay/create computes total_amount strictly from DB products.price even if client sends tampered amount
     $t->postWithCsrf('api/cart', ['action' => 'add', 'product_id' => $prodB, 'quantity' => 1], $buyerJar);
+    $stockBeforeRejectedVnpay = (int) $t->pdo->query("SELECT stock_quantity FROM products WHERE id = {$prodB}")->fetchColumn();
     $httpOrderResp = $t->postWithCsrf('payment/vnpay/create', [
         'order_id' => 'ORDHTTP_' . strtoupper(bin2hex(random_bytes(3))),
         'order_desc' => 'QA HTTP Order',
@@ -270,11 +277,9 @@ if (class_exists('CheckoutOrderService') && class_exists('PaymentConfirmationSer
         'txt_bill_city' => 'HCM',
     ], $buyerJar);
     $httpOrderJson = json_decode($httpOrderResp['body'], true);
-    $t->assertTrue($httpOrderResp['status'] === 200 && ($httpOrderJson['code'] ?? '') === '00', 'F-06.1 HTTP POST /payment/vnpay/create creates VNPay order cleanly', 'status=' . $httpOrderResp['status'] . ' body=' . substr($httpOrderResp['body'], 0, 120));
-    if (!empty($httpOrderJson['order_number'])) {
-        $dbHttpAmt = (int) $t->pdo->query("SELECT total_amount FROM orders WHERE order_number = " . $t->pdo->quote($httpOrderJson['order_number']))->fetchColumn();
-        $t->assertEquals(100000, $dbHttpAmt, 'F-06.1 HTTP checkout ignores client amount=1 and uses DB price=100000');
-    }
+    $t->assertEquals(400, $httpOrderResp['status'], 'F-06.1 HTTP POST /payment/vnpay/create rejects public VNPay checkout');
+    $t->assertEquals('99', $httpOrderJson['code'] ?? null, 'F-06.1 Rejected VNPay request returns checkout error contract');
+    $t->assertEquals($stockBeforeRejectedVnpay, (int) $t->pdo->query("SELECT stock_quantity FROM products WHERE id = {$prodB}")->fetchColumn(), 'Rejected HTTP VNPay does not mutate inventory');
 }
 
 // Cleanup

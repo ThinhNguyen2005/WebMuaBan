@@ -148,7 +148,7 @@ final class AdminRevenueModel
         if (!$isOrdersPage) return [[], $total];
 
         $offset = ($page - 1) * $pageSize;
-        $stmt = $this->pdo->prepare("SELECT o.id,o.order_number,o.buyer_id,o.recipient_name,o.total_amount,o.status,o.payment_method,o.payment_status,o.created_at,o.shipping_address,o.shipping_phone,o.notes,u.username,u.email FROM orders o LEFT JOIN users u ON u.id=o.buyer_id $where ORDER BY o.created_at DESC LIMIT $pageSize OFFSET $offset");
+        $stmt = $this->pdo->prepare("SELECT o.id,o.order_number,o.buyer_id,o.recipient_name,o.total_amount,o.status,o.payment_method,o.payment_status,o.inventory_state,o.created_at,o.shipping_address,o.shipping_phone,o.notes,u.username,u.email FROM orders o LEFT JOIN users u ON u.id=o.buyer_id $where ORDER BY o.created_at DESC LIMIT $pageSize OFFSET $offset");
         $stmt->execute($params);
         $orders = $stmt->fetchAll(PDO::FETCH_ASSOC);
         if ($orders) {

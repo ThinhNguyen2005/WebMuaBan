@@ -39,9 +39,20 @@ $featured = $featured_products[0] ?? ($products[0] ?? null);
  <meta name="viewport" content="width=device-width, initial-scale=1">
  <title>WebMuaBan — Đồ đẹp cho nhịp sống mỗi ngày</title>
  <meta name="description" content="Khám phá đồ gia dụng và phong cách sống được chọn lọc cho ngôi nhà xanh, bền đẹp mỗi ngày.">
+ <?php
+ $homeBasePrefix = rtrim((string) BASE_URL, '/');
+ $homeCanonical = getCanonicalOrigin() . ($homeBasePrefix === '' ? '' : $homeBasePrefix) . '/';
+ ?>
+ <link rel="canonical" href="<?= $e($homeCanonical) ?>">
+ <meta property="og:type" content="website">
+ <meta property="og:title" content="WebMuaBan — Đồ đẹp cho nhịp sống mỗi ngày">
+ <meta property="og:description" content="Khám phá đồ gia dụng và phong cách sống được chọn lọc cho ngôi nhà xanh, bền đẹp mỗi ngày.">
+ <meta property="og:url" content="<?= $e($homeCanonical) ?>">
+ <link rel="icon" type="image/svg+xml" href="<?= htmlspecialchars(assetUrl('assets/images/favicon.svg'), ENT_QUOTES, 'UTF-8') ?>">
+ <link rel="preload" as="image" href="<?= $e($imageUrl("hero-lifestyle.jpg")) ?>" fetchpriority="high">
 
- <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
- <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+ <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+ <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
  <link rel="stylesheet" href="<?= $e(assetUrl("assets/css/index.css")) ?>">
  <link rel="stylesheet" href="<?= $e(
      assetUrl("assets/css/mobile-responsive-enhanced.css"),
@@ -67,10 +78,10 @@ $featured = $featured_products[0] ?? ($products[0] ?? null);
 <?php echo $frontendTheme->renderBannerSlider(); ?>
 <main id="main-content">
  <section class="gh-hero" aria-label="Khám phá WebMuaBan" data-hero>
-  <div class="gh-hero-art">
+  <div class="gh-hero-art" aria-label="Sản phẩm và phong cách sống WebMuaBan">
    <div class="gh-hero-slide is-active" data-hero-slide data-title="<?= $e($homeHero['title']) ?>" data-subtitle="<?= $e($homeHero['subtitle']) ?>"><img src="<?= $e(
        $imageUrl("hero-lifestyle.jpg"),
-   ) ?>" alt="Giỏ đan thủ công bên khung cửa sáng dịu" fetchpriority="high"></div>
+   ) ?>" alt="Giỏ đan thủ công bên khung cửa sáng dịu" width="2200" height="1467" fetchpriority="high"></div>
    <?php foreach (array_slice($products, 0, 3) as $slideProduct): ?>
     <?php $slideImagePath = ltrim((string) ($slideProduct["image_path"] ?? ""), "/"); $slideCutout = strtolower(basename($slideImagePath)) === "canvas-bag.jpg" && is_file(__DIR__ . "/../../public/assets/images/green-home/products/canvas-bag-cutout.png"); ?>
     <a class="gh-hero-slide" data-hero-slide data-title="<?= $e($slideProduct['title'] ?? '') ?>" data-subtitle="<?= $e($slideProduct['description'] ?? '') ?>" href="<?= $e(
@@ -83,7 +94,6 @@ $featured = $featured_products[0] ?? ($products[0] ?? null);
 ) ?>" loading="lazy"><?php else: ?><span class="gh-hero-no-image">Ảnh sản phẩm chưa có</span><?php endif; ?>
     </a>
    <?php endforeach; ?>
-   <div class="gh-hero-controls"><button type="button" data-hero-prev aria-label="Ảnh trước">←</button><div data-hero-dots aria-label="Chọn ảnh"></div><button type="button" data-hero-next aria-label="Ảnh tiếp">→</button></div>
   </div>
   <div class="gh-hero-copy">
    <p class="gh-kicker">Những điều nhỏ làm nên một mái nhà</p>
@@ -91,6 +101,7 @@ $featured = $featured_products[0] ?? ($products[0] ?? null);
    <p class="gh-lede" data-hero-subtitle><?= $e($homeHero['subtitle']) ?></p>
    <div class="gh-pathways"><a class="gh-button" href="#used-goods" data-hero-cta><?= $e($homeHero['button1_text']) ?> <span aria-hidden="true">↗</span></a><a class="gh-text-link" href="#categories"><?= $e($homeHero['button2_text']) ?> <span aria-hidden="true">↗</span></a></div>
   </div>
+  <div class="gh-hero-controls"><button type="button" data-hero-prev aria-label="Ảnh trước">←</button><div data-hero-dots role="group" aria-label="Chọn ảnh"></div><button type="button" data-hero-next aria-label="Ảnh tiếp">→</button></div>
  </section>
  <?php if ($featured): ?>
  <section class="gh-feature" aria-label="Sản phẩm nổi bật" data-feature>
@@ -230,7 +241,7 @@ $featured = $featured_products[0] ?? ($products[0] ?? null);
            rawurlencode((string) ($article["slug"] ?? "")),
    ) ?>"><?php if ($articleImage !== ""): ?><img src="<?= $e($articleImage) ?>" alt="<?= $e(
     $article["title"] ?? "Bài viết",
-) ?>" loading="eager" fetchpriority="low"><?php else: ?><span>Ảnh bài viết</span><?php endif; ?></a><p class="gh-product-meta"><?= !empty(
+) ?>" loading="lazy" decoding="async"><?php else: ?><span>Ảnh bài viết</span><?php endif; ?></a><p class="gh-product-meta"><?= !empty(
     $article["published_at"]
 )
     ? $e(date("d/m/Y", strtotime($article["published_at"])))
@@ -261,9 +272,9 @@ $featured = $featured_products[0] ?? ($products[0] ?? null);
  <?php endif; ?>
 </main>
 <?php renderFooter(); ?>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script><script src="<?= $e(
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script><script src="<?= $e(
     assetUrl("assets/js/main.js"),
-) ?>"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script><script defer src="<?= $e(
+) ?>"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" integrity="sha384-g4NTh/Iv5PPU4xPyhEWqPcwtNXOvdaDI8LLnyYfyNZOjKJeYQyjzQ9X5275eBjpt" crossorigin="anonymous"></script><script defer src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" integrity="sha384-Z3REaz79l2IaAZqJsSABtTbhjgOUYyV3p90XNnAPCSHg3EMTz1fouunq9WZRtj3d" crossorigin="anonymous"></script><script defer src="<?= $e(
     assetUrl("assets/js/green-home.js"),
 ) ?>"></script>
 </body></html>

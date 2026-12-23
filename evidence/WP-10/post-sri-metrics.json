@@ -1,0 +1,102 @@
+[
+  {
+    "width": 390,
+    "tabs": 12,
+    "errors": [
+      "Failed to load resource: the server responded with a status of 404 (Not Found)"
+    ],
+    "lcp": 6244,
+    "cls": 0.003985057226510514,
+    "long": 7,
+    "peak": 136,
+    "gaps": 12,
+    "frames": 502,
+    "overflow": 0,
+    "gsap": "3.12.5",
+    "slide": "Xem ảnh 2"
+  },
+  {
+    "width": 1440,
+    "tabs": 15,
+    "errors": [],
+    "lcp": 1088,
+    "cls": 0.00203458095043573,
+    "long": 7,
+    "peak": 80,
+    "gaps": 12,
+    "frames": 515,
+    "overflow": 0,
+    "gsap": "3.12.5",
+    "slide": "Xem ảnh 2"
+  },
+  {
+    "width": 320,
+    "tabs": 12,
+    "errors": [],
+    "lcp": 5176,
+    "cls": 0.02644076124567474,
+    "long": 10,
+    "peak": 120,
+    "gaps": 10,
+    "frames": 548,
+    "overflow": 0,
+    "gsap": "3.12.5",
+    "slide": "Xem ảnh 2"
+  },
+  {
+    "width": 360,
+    "tabs": 12,
+    "errors": [],
+    "lcp": 6448,
+    "cls": 0.004519179642445213,
+    "long": 9,
+    "peak": 88,
+    "gaps": 8,
+    "frames": 600,
+    "overflow": 0,
+    "gsap": "3.12.5",
+    "slide": "Xem ảnh 2"
+  },
+  {
+    "width": 768,
+    "tabs": 12,
+    "errors": [],
+    "lcp": 1044,
+    "cls": 0.006263933755947232,
+    "long": 9,
+    "peak": 80,
+    "gaps": 16,
+    "frames": 462,
+    "overflow": 0,
+    "gsap": "3.12.5",
+    "slide": "Xem ảnh 2"
+  },
+  {
+    "width": 1024,
+    "tabs": 15,
+    "errors": [],
+    "lcp": 2140,
+    "cls": 0.11548405955819521,
+    "long": 9,
+    "peak": 120,
+    "gaps": 25,
+    "frames": 706,
+    "overflow": 0,
+    "gsap": "3.12.5",
+    "slide": "Xem ảnh 2"
+  },
+  {
+    "width": 1920,
+    "tabs": 15,
+    "errors": [],
+    "lcp": 2136,
+    "cls": 0.001148358034620098,
+    "long": 10,
+    "peak": 104,
+    "gaps": 10,
+    "frames": 519,
+    "overflow": 0,
+    "gsap": "3.12.5",
+    "slide": "Xem ảnh 2"
+  }
+]

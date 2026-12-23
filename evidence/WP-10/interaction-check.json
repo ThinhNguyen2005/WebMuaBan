@@ -1,0 +1,131 @@
+{
+  "url": "http://localhost:28080",
+  "checks": {
+    "home": {
+      "title": "WebMuaBan — Đồ đẹp cho nhịp sống mỗi ngày",
+      "hero": "Sống xanh,\nsống đẹp.",
+      "reduceMotion": true
+    },
+    "keyboardAdd": {
+      "productId": 108,
+      "focused": false,
+      "badge": "Giỏ hàng (\n1\n)\nTra cứu đơn"
+    },
+    "cartLoaded": true,
+    "quantity": {
+      "initial": "1",
+      "up": "2",
+      "down": "1",
+      "liveFeedback": 5
+    },
+    "cartTotals": "Tổng cộng:\n189.000 ₫\nTiến hành thanh toán (1 món)\nCó thể bạn",
+    "checkout": {
+      "url": "http://localhost:28080/checkout",
+      "form": 1,
+      "visibleFields": [
+        {
+          "name": "shipping_name",
+          "type": "text",
+          "required": true,
+          "label": "Họ và tên người nhận"
+        },
+        {
+          "name": "txt_billing_email",
+          "type": "email",
+          "required": false,
+          "label": "Email"
+        },
+        {
+          "name": "shipping_phone",
+          "type": "tel",
+          "required": true,
+          "label": "Số điện thoại"
+        },
+        {
+          "name": "shipping_province_select",
+          "type": "select-one",
+          "required": false,
+          "label": "Tỉnh/Thành phố"
+        },
+        {
+          "name": "shipping_ward_select",
+          "type": "select-one",
+          "required": false,
+          "label": "Phường/Xã/Thị trấn"
+        },
+        {
+          "name": "specific_address",
+          "type": "text",
+          "required": true,
+          "label": "Địa chỉ cụ thể (Số nhà, tên đường...)"
+        },
+        {
+          "name": "order_notes",
+          "type": "textarea",
+          "required": false,
+          "label": "Ghi chú đơn hàng (tùy chọn)"
+        }
+      ],
+      "h1": "Thông tin giao hàng"
+    },
+    "validation": {
+      "invalidCount": 3,
+      "stillCheckout": true,
+      "postRequests": [],
+      "ordersNotSubmitted": true
+    },
+    "mobile": {
+      "viewport": 390,
+      "documentWidth": 390,
+      "horizontalOverflow": false,
+      "reduceMotion": true,
+      "cartItem": 1
+    },
+    "postRequests": [
+      "http://localhost:28080/api/cart",
+      "http://localhost:28080/api/cart",
+      "http://localhost:28080/checkout",
+      "http://localhost:28080/api/cart"
+    ],
+    "noOrderSubmission": true,
+    "productId": 108,
+    "desktop": {
+      "width": 1440,
+      "documentWidth": 1440,
+      "horizontalOverflow": false,
+      "reduceMotion": true
+    },
+    "keyboardFocus": {
+      "tag": "A",
+      "text": "Bỏ qua điều hướng",
+      "aria": null,
+      "focusVisible": true,
+      "outline": "solid"
+    },
+    "reducedMotionStyle": {
+      "animation": "none",
+      "duration": "1e-05s",
+      "transition": "1e-05s"
+    },
+    "mobileCartFollowup": {
+      "removedViaUi": true,
+      "apiCartEmpty": true,
+      "productId": 108,
+      "stockVisible": true,
+      "horizontalOverflow": false,
+      "price": "Giá: 189.000 ₫",
+      "viewportWidths": [
+        320,
+        390
+      ],
+      "quantityControlsVisible": true,
+      "titleTruncated": false,
+      "priceSingleLine": true,
+      "title": "Túi canvas Lá Bàng",
+      "controlRectWithinCard": true
+    }
+  },
+  "createdOrder": false,
+  "cleanup": "removed via UI",
+  "issues": []
+}

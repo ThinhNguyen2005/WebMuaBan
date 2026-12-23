@@ -1,0 +1,28 @@
+{
+  "reducedMotion": true,
+  "itemName": "Túi canvas Lá Bàng",
+  "viewports": [
+    {
+      "width": 320,
+      "items": 1,
+      "documentWidth": 320,
+      "rowDisplay": "grid",
+      "rowWidth": 234,
+      "mediaX": 43,
+      "contentX": 159,
+      "priceRight": 277,
+      "css": "http://127.0.0.1:28080/assets/css/mobile-cart-checkout.css?v=1798010234"
+    },
+    {
+      "width": 390,
+      "items": 1,
+      "documentWidth": 390,
+      "rowDisplay": "grid",
+      "rowWidth": 304,
+      "mediaX": 43,
+      "contentX": 159,
+      "priceRight": 347,
+      "css": "http://127.0.0.1:28080/assets/css/mobile-cart-checkout.css?v=1798010234"
+    }
+  ]
+}

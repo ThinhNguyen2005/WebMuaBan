@@ -29,7 +29,6 @@ class SearchAPI
     public function handleRequest()
     {
         if (ob_get_level()) ob_clean();
-        header('Access-Control-Allow-Origin: *');
         header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
         header('Access-Control-Allow-Headers: Content-Type, Accept');
         header('Content-Type: application/json; charset=utf-8');
@@ -51,7 +50,6 @@ class SearchAPI
 
     public function getSearchSuggestions()
     {
-        error_log("getSearchSuggestions called");
         if (ob_get_level()) ob_clean();
         try {
             $keyword = $_GET['keyword'] ?? '';

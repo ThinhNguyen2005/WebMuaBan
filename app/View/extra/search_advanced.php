@@ -66,22 +66,25 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, follow">
+    <link rel="icon" type="image/svg+xml" href="<?php echo htmlspecialchars(assetUrl('assets/images/favicon.svg'), ENT_QUOTES, 'UTF-8'); ?>">
     <title>Tìm kiếm<?= !empty($query) ? ' - ' . htmlspecialchars($query) : '' ?> - WebMuaBan</title>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
     <!-- Unified Product Card Styles for Search -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/unified-product-cards.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/search.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/legacy-customer-green.css">
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/footer.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/unified-product-cards.css'), ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/search.css'), ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/legacy-customer-green.css'), ENT_QUOTES, 'UTF-8'); ?>">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/footer.css'), ENT_QUOTES, 'UTF-8'); ?>">
     <!-- Mobile Responsive CSS for Search Pages -->
-    <link rel="stylesheet" href="<?php echo BASE_URL; ?>public/assets/css/mobile-search-pages.css">
+    <link rel="stylesheet" href="<?php echo htmlspecialchars(assetUrl('assets/css/mobile-search-pages.css'), ENT_QUOTES, 'UTF-8'); ?>">
 </head>
 <body class="green-shop">
+    <a class="gh-skip-link" href="#main-content">Bỏ qua điều hướng</a>
     <?php renderGreenHeader(); ?>
     
-    <div class="search-container">
+    <main id="main-content" class="search-container">
         <!-- Search Filters -->
         <div class="search-filters">
             <form method="GET" class="filters-form">
@@ -277,7 +280,7 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 <?php else: ?>
                     <div class="no-results-illustration">
                         <div class="empty-state-img">
-                            <img src="<?php echo BASE_URL; ?>public/assets/images/no-results.svg" alt="No products found" onerror="this.src='https://cdn-icons-png.flaticon.com/512/6134/6134065.png'; this.style.width='200px'">
+                            <img src="<?php echo htmlspecialchars(assetUrl('assets/images/no-results.svg'), ENT_QUOTES, 'UTF-8'); ?>" alt="Không tìm thấy sản phẩm" onerror="this.onerror=null;this.src='<?php echo htmlspecialchars(assetUrl('assets/images/no-image.svg'), ENT_QUOTES, 'UTF-8'); ?>'; this.style.width='200px'">
                         </div>
                         <h3>Rất tiếc, không tìm thấy sản phẩm này</h3>
                         <p>Chúng tôi không tìm thấy kết quả cho <strong>"<?= htmlspecialchars($query) ?>"</strong>. Vui lòng thử lại với từ khóa khác.</p>
@@ -309,10 +312,10 @@ $categories = $stmt->fetchAll(PDO::FETCH_ASSOC);
                 </div>
             <?php endif; ?>
         </div>
-    </div>
+    </main>
     <script>window.userId = <?php echo isset($_SESSION['user_id']) ? (int)$_SESSION['user_id'] : 'null'; ?>;</script>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
     <script src="<?php echo htmlspecialchars(assetUrl('assets/js/main.js'), ENT_QUOTES, 'UTF-8'); ?>"></script>
     <?php footer(); ?>
 </body>

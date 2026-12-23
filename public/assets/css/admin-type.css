@@ -1,24 +1,12 @@
-.admin-shell .admin-main { font-family: AdminRoboto, Roboto, "Segoe UI", Arial, sans-serif !important; }
+/* Shared admin typography and visible keyboard focus. */
+.admin-shell .admin-main { font-family: AdminRoboto, Roboto, "Segoe UI", Arial, sans-serif; }
 .admin-shell .admin-main :is(h1,h2,h3,h4),
 .admin-shell .admin-topbar-title strong,
-.admin-shell .admin-brand strong {
-  font-family: AdminRoboto, Roboto, "Segoe UI", Arial, sans-serif;
-  font-synthesis: none;
-  letter-spacing: 0;
-}
+.admin-shell .admin-brand strong { font-family: inherit; font-synthesis: none; letter-spacing: 0; }
 .admin-shell .admin-main h1 { font-size: clamp(1.65rem, 2vw, 2rem); line-height: 1.25; font-weight: 700; }
 .admin-shell .admin-main h2 { font-size: 1.25rem; line-height: 1.35; font-weight: 650; }
 .admin-shell .admin-main :is(label, th, td, small, .text-xs) { line-height: 1.45; }
 .admin-shell .admin-main .text-xs { font-size: .8rem; }
 .admin-shell .admin-main table :is(th,td) { font-size: .875rem; }
-.admin-shell .admin-main .font-mono { font-family: AdminRoboto, Roboto, "Segoe UI", Arial, sans-serif; letter-spacing: .02em; }
-.admin-shell .admin-main .or-page,
-.admin-shell .admin-main .or-page :is(table th,table td,.or-order-top strong,.or-order-top b,.or-chart-total strong,.or-break-row) { font-family: AdminRoboto, Roboto, "Segoe UI", Arial, sans-serif !important; }
-.admin-shell .admin-main :is(.text-green-500,.text-green-600,.text-green-700,.text-emerald-600) { color: #24583e !important; }
-.admin-shell .admin-main .text-gray-600 { color: #45584c !important; }
-.admin-shell .admin-main .text-gray-500 { color: #53665a !important; }
-.admin-shell .admin-main td .text-xs { font-size: .8125rem; }
-.admin-shell .admin-main :is(.bg-green-50,.bg-emerald-50) { background-color: #e8f0e9 !important; }
-.admin-shell .admin-main :is(.catalog-heading h1,.catalog-list-head h2,.or-heading h1,.or-chart h2) { font-family: AdminRoboto, Roboto, "Segoe UI", Arial, sans-serif !important; }
-.admin-shell .admin-main :is(p, td, label, input, select, button) { font-family: AdminRoboto, Roboto, "Segoe UI", Arial, sans-serif; }
-.admin-shell .admin-main :focus-visible { outline: 3px solid #24583e; outline-offset: 2px; }
+.admin-shell .admin-main .font-mono { font-family: inherit; letter-spacing: .02em; }
+.admin-shell .admin-main :focus-visible,.admin-shell .admin-topbar :focus-visible { outline: 3px solid #24583e; outline-offset: 2px; }

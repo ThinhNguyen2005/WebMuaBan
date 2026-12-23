@@ -45,6 +45,20 @@ final class CheckoutOrderService
             $normalized[$pid] = ($normalized[$pid] ?? 0) + $qty;
         }
 
+        $idempotencyOrderNumber = trim((string) ($options['idempotency_order_number'] ?? ''));
+        if ($idempotencyOrderNumber !== '') {
+            $existingStmt = $this->pdo->prepare('SELECT id, order_number, subtotal_amount, discount_amount, total_amount, coupon_id, coupon_code, payment_method, payment_status, status, inventory_state, reservation_expires_at FROM orders WHERE order_number = ? AND buyer_id IS NULL LIMIT 1');
+            $existingStmt->execute([$idempotencyOrderNumber]);
+            $existing = $existingStmt->fetch(PDO::FETCH_ASSOC);
+            if ($existing) {
+                $itemsStmt = $this->pdo->prepare('SELECT product_id, product_title, product_price, quantity, subtotal FROM order_items WHERE order_id = ? ORDER BY id');
+                $itemsStmt->execute([(int) $existing['id']]);
+                $existing['items'] = $itemsStmt->fetchAll(PDO::FETCH_ASSOC);
+                $existing['order_id'] = (int) $existing['id'];
+                unset($existing['id']);
+                return $existing;
+            }
+        }
         if (empty($normalized)) {
             throw new RuntimeException('Giỏ hàng trống. Không thể tạo đơn hàng.');
         }
@@ -52,7 +66,7 @@ final class CheckoutOrderService
         ksort($normalized, SORT_NUMERIC);
         $productIds = array_keys($normalized);
 
-        $paymentMethod = strtolower(trim((string) ($options['payment_method'] ?? 'vnpay')));
+        $paymentMethod = strtolower(trim((string) ($options['payment_method'] ?? 'cod')));
         if (!in_array($paymentMethod, ['vnpay', 'cod'], true)) {
             throw new InvalidArgumentException('Phương thức thanh toán không hợp lệ.');
         }
@@ -70,7 +84,7 @@ final class CheckoutOrderService
         $notes = trim((string) ($options['notes'] ?? ''));
 
         // Server always owns order_number generation; ignore any client-submitted order_number/order_id.
-        $orderNumber = 'ORD-' . date('YmdHis') . '-' . strtoupper(bin2hex(random_bytes(5)));
+        $orderNumber = $idempotencyOrderNumber !== '' ? $idempotencyOrderNumber : 'ORD-' . date('YmdHis') . '-' . strtoupper(bin2hex(random_bytes(5)));
 
         // Lazily reclaim expired VNPay reservations on targeted items before opening checkout locks
         if (!$this->pdo->inTransaction()) {
@@ -413,5 +427,7 @@ final class CheckoutOrderService
         $placeholders = implode(',', array_fill(0, count($productIds), '?'));
         $stmt = $this->pdo->prepare("DELETE ci FROM cart_items ci JOIN carts c ON ci.cart_id=c.id WHERE c.guest_token=? AND ci.product_id IN ($placeholders)");
         $stmt->execute(array_merge([$token], $productIds));
+        $touch = $this->pdo->prepare('UPDATE carts SET updated_at = NOW() WHERE guest_token = ?');
+        $touch->execute([$token]);
     }
 }

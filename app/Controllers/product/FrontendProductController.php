@@ -24,97 +24,31 @@ class FrontendProductController
 
     public function index()
     {
-        // Get pagination parameters
-        // Ensure page is at least 1 to prevent negative offset
-        $page = isset($_GET['p']) ? (int) $_GET['p'] : 1;
-        if ($page < 1)
-            $page = 1;
-
-        $per_page = 10;
-        $offset = ($page - 1) * $per_page;
-
-        // Get filter parameters
-        $search = isset($_GET['search']) ? trim($_GET['search']) : '';
-        $keyword = isset($_GET['keyword']) ? trim($_GET['keyword']) : $search;
-        $category = isset($_GET['category']) ? (int) $_GET['category'] : 0;
-        $condition = isset($_GET['condition']) ? trim($_GET['condition']) : '';
-        $min_price = isset($_GET['min_price']) ? (int) $_GET['min_price'] : 0;
-        $max_price = isset($_GET['max_price']) ? (int) $_GET['max_price'] : 0;
-        $sort_by = isset($_GET['sort']) ? trim($_GET['sort']) : 'newest';
-        $in_stock = isset($_GET['in_stock']) ? filter_var($_GET['in_stock'], FILTER_VALIDATE_BOOLEAN) : true;
-
-        $products = [];
-        $total_products = 0;
-
-        // Logic to fetch products
-        if ($keyword || $category || $condition || $min_price || $max_price) {
-            // Log search action
-            if (function_exists('log_user_action')) {
-                $userId = $_SESSION['user_id'] ?? null;
-                log_user_action($this->pdo, $userId, 'search', "Tìm kiếm sản phẩm: " . ($keyword ?: 'Lọc theo danh mục/category'), [
-                    'keyword' => $keyword,
-                    'category_id' => $category,
-                    'condition' => $condition,
-                    'min_price' => $min_price,
-                    'max_price' => $max_price,
-                    'sort_by' => $sort_by
-                ]);
-            }
-
-            // Use SearchModel
-            $products = SearchModel::searchProducts($this->pdo, $keyword, $category, $condition, $min_price, $max_price, $sort_by, $in_stock, $per_page, $offset);
-            $total_products = SearchModel::countSearchResults($this->pdo, $keyword, $category, $condition, $min_price, $max_price, $in_stock);
-        } else {
-            // Log view action
-            if (function_exists('log_user_action')) {
-                $userId = $_SESSION['user_id'] ?? null;
-                log_user_action($this->pdo, $userId, 'view_products', "Xem danh sách sản phẩm", [
-                    'category_id' => $category,
-                    'page' => $page
-                ]);
-            }
-
-            // Default listing (Active products)
-            // Can use ProductModel here or existing logic from view which constructed a query manually
-            // Reusing logic from view for consistency but moved here
-
-            $where_conditions = ["p.status = 'active'"];
-            $params = [];
-
-            if ($in_stock) {
-                $where_conditions[] = "p.stock_quantity > 0";
-            }
-
-            if ($category) {
-                $where_conditions[] = "p.category_id = ?";
-                $params[] = $category;
-            }
-
-            $where_sql = implode(' AND ', $where_conditions);
-
-            // Count total
-            $count_sql = "SELECT COUNT(*) FROM products p WHERE $where_sql";
-            $count_stmt = $this->pdo->prepare($count_sql);
-            $count_stmt->execute($params);
-            $total_products = $count_stmt->fetchColumn();
-
-            // Get products
-            $sql = "
-                SELECT p.*, pi.image_path, c.name as category_name 
-                FROM products p 
-                LEFT JOIN product_images pi ON p.id = pi.product_id AND pi.is_primary = 1
-                LEFT JOIN categories c ON p.category_id = c.id
-                WHERE $where_sql
-                ORDER BY p.created_at DESC 
-                LIMIT $per_page OFFSET $offset
-            ";
-
-            $stmt = $this->pdo->prepare($sql);
-            $stmt->execute($params);
-            $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+        $page = max(1, (int) ($_GET['p'] ?? 1));
+        $per_page = 8;
+        $search = trim((string) ($_GET['search'] ?? $_GET['keyword'] ?? ''));
+        $keyword = $search;
+        $category = max(0, (int) ($_GET['category'] ?? 0));
+        $condition = (string) ($_GET['condition'] ?? '');
+        if (!in_array($condition, ['new', 'like_new', 'good', 'fair', 'poor'], true)) $condition = '';
+        $min_price = max(0, (int) ($_GET['min_price'] ?? 0));
+        $max_price = max(0, (int) ($_GET['max_price'] ?? 0));
+        $price_range_error = $max_price > 0 && $min_price > $max_price;
+        $sort_by = (string) ($_GET['sort'] ?? 'newest');
+        if (!in_array($sort_by, ['newest', 'oldest', 'price_asc', 'price_desc', 'popular'], true)) $sort_by = 'newest';
+        $in_stock = !array_key_exists('in_stock', $_GET) || filter_var($_GET['in_stock'], FILTER_VALIDATE_BOOLEAN);
+        $category_name = '';
+        if ($category) {
+            $stmt = $this->pdo->prepare("SELECT name FROM categories WHERE id = ? AND status = 'active'");
+            $stmt->execute([$category]);
+            $category_name = (string) ($stmt->fetchColumn() ?: '');
+            if ($category_name === '') { $category = 0; }
         }
-
-        $total_pages = ceil($total_products / $per_page);
+        $categories = $this->pdo->query("SELECT id, name FROM categories WHERE status = 'active' ORDER BY name")->fetchAll(PDO::FETCH_ASSOC);
+        $total_products = $price_range_error ? 0 : (int) SearchModel::countSearchResults($this->pdo, $keyword, $category, $condition, $min_price, $max_price, $in_stock);
+        $total_pages = (int) ceil($total_products / $per_page);
+        $page = min($page, max(1, $total_pages));
+        $products = $price_range_error ? [] : SearchModel::searchProducts($this->pdo, $keyword, $category, $condition, $min_price, $max_price, $sort_by, $in_stock, $per_page, ($page - 1) * $per_page);
 
         // Pass variables to view
         require __DIR__ . '/../../View/product/products.php';

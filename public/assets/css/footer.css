@@ -1,9 +1,9 @@
 /* Storefront footer uses the WebMuaBan cream, leaf and forest palette. */
 body.green-home footer.footer, body.green-shop footer.footer, footer.footer {
-  --footer-ink: #19372d;
-  --footer-muted: #52675b;
-  --footer-leaf: #315c43;
-  --footer-line: #d6ddce;
+  --footer-ink: var(--wm-ink, #213c2c);
+  --footer-muted: var(--wm-muted, #526158);
+  --footer-leaf: #315a40;
+  --footer-line: var(--wm-line, #e3e4d7);
   position: relative !important;
   isolation: isolate;
   width: 100% !important;
@@ -12,7 +12,7 @@ body.green-home footer.footer, body.green-shop footer.footer, footer.footer {
   padding: 0 !important;
   overflow: hidden;
   border-top: 1px solid var(--footer-line);
-  background: #f5f1e7 !important;
+  background: var(--wm-paper, #f8f5ec) !important;
   color: var(--footer-ink) !important;
   font-family: "Be Vietnam Pro", Roboto, Arial, sans-serif;
   line-height: 1.55;
@@ -50,7 +50,7 @@ body.green-home .footer-links a, body.green-shop .footer-links a, .footer-links 
 .contact-float:hover { background: #f4efe3; color: #244632; }
 .contact-float:focus-visible { outline: 3px solid #315a40; outline-offset: 3px; }
 #contact:target { outline: 2px solid #315a40; outline-offset: 5px; }
-body:has(#checkout-form) .contact-float, body:has(#cart-checkout-form) .contact-float { display: none; }
+body:has(#checkout-form) .contact-float, body:has(#cart-checkout-form) .contact-float, body:has(#copy-order-number) .contact-float { display: none; }
 body:has(:focus-visible):not(:has(.contact-float:focus-visible)) .contact-float { display: none; }
 @media (max-width: 991.98px) {
   body.green-home footer.footer, body.green-shop footer.footer, footer.footer { margin-top: 36px !important; }

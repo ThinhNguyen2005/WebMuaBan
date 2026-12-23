@@ -63,16 +63,15 @@ if ($order) {
 $payment_status_message = htmlspecialchars($payment_status_message, ENT_QUOTES, 'UTF-8');
 $app_order_id = htmlspecialchars($orderNumber !== '' ? $orderNumber : 'N/A', ENT_QUOTES, 'UTF-8');
 
-// Format PayDate (YYYYMMDDHHMMSS to d/m/Y H:i:s)
-$formatted_pay_date = 'N/A';
-if (strlen($vnp_PayDate) == 14) {
+// Format PayDate (YYYYMMDDHHMMSS to d/m/Y H:i:s) for non-COD gateway orders
+if ($order && $order['payment_method'] !== 'cod' && strlen($vnp_PayDate) === 14) {
     try {
         $date_obj = DateTime::createFromFormat('YmdHis', $vnp_PayDate);
         if ($date_obj) {
             $formatted_pay_date = $date_obj->format('d/m/Y H:i:s');
         }
     } catch (Exception $e) {
-        // Keep 'N/A'
+        // Keep DB order timestamp
     }
 }
 
@@ -88,12 +87,14 @@ $page_title = $payment_successful ? 'Thanh toán thành công' : ($orderPlaced ?
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <link rel="icon" type="image/svg+xml" href="<?php echo htmlspecialchars(assetUrl('assets/images/favicon.svg'), ENT_QUOTES, 'UTF-8'); ?>">
     <title><?php echo $page_title; ?> - WebMuaBan</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" integrity="sha384-iw3OoTErCYJJB9mCa8LNS2hbsQ7M3C0EpIsO/H5+EGAkPGc6rk+V8i04oW/K5xq0" crossorigin="anonymous">
     <link href="<?php echo htmlspecialchars(assetUrl('assets/css/storefront-type.css'), ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
     <link href="<?php echo htmlspecialchars(assetUrl('assets/css/payment-success-editorial.css'), ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
-    <link href="<?php echo BASE_URL; ?>public/assets/css/legacy-customer-green.css" rel="stylesheet">
+    <link href="<?php echo htmlspecialchars(assetUrl('assets/css/legacy-customer-green.css'), ENT_QUOTES, 'UTF-8'); ?>" rel="stylesheet">
     <style>
         :root {
             --success-color: #00b894;
@@ -140,6 +141,9 @@ $page_title = $payment_successful ? 'Thanh toán thành công' : ($orderPlaced ?
         @keyframes scaleIn {
             from { transform: scale(0); opacity: 0; }
             to { transform: scale(1); opacity: 1; }
+        }
+        @media (prefers-reduced-motion: reduce) {
+            .status-icon { animation: none; }
         }
         .card-title {
             font-weight: 700;
@@ -217,11 +221,11 @@ $page_title = $payment_successful ? 'Thanh toán thành công' : ($orderPlaced ?
 <body class="green-shop">
 <?php renderGreenHeader(); ?>
 
-<div class="container">
+<main id="main-content" class="container">
     <div class="success-card">
         <div class="success-header">
             <div class="status-icon <?php echo ($payment_successful || $orderPlaced) ? 'success' : 'error'; ?>">
-                <i class="fas <?php echo ($payment_successful || $orderPlaced) ? 'fa-check-circle' : 'fa-times-circle'; ?>"></i>
+                <i class="fas <?php echo ($payment_successful || $orderPlaced) ? 'fa-check-circle' : 'fa-times-circle'; ?>" aria-hidden="true"></i>
             </div>
             <h1 class="card-title"><?php echo $page_title; ?></h1>
             <p class="status-msg"><?php echo $payment_status_message; ?></p>
@@ -231,7 +235,19 @@ $page_title = $payment_successful ? 'Thanh toán thành công' : ($orderPlaced ?
             <div class="order-info-box">
                 <?php if ($order): ?><div class="info-row">
                     <span class="info-label">Mã đơn hàng:</span>
-                    <span class="info-value">#<?php echo $app_order_id; ?></span>
+                    <span class="info-value"><span id="order-number">#<?php echo $app_order_id; ?></span>
+                        <button type="button" class="btn btn-sm btn-outline-success ms-2" id="copy-order-number" aria-label="Sao chép mã đơn hàng">Sao chép</button>
+                    </span>
+                </div>
+                <p id="copy-order-status" class="small text-muted mb-2" role="status" aria-live="polite"></p>
+                <?php endif; ?>
+                <?php if ($order): ?><div class="info-row">
+                    <span class="info-label">Trạng thái đơn</span>
+                    <span class="info-value"><?php echo $orderPlaced ? 'Đã tiếp nhận' : htmlspecialchars((string) $order['status'], ENT_QUOTES, 'UTF-8'); ?></span>
+                </div>
+                <div class="info-row">
+                    <span class="info-label">Trạng thái thanh toán</span>
+                    <span class="info-value"><?php echo $payment_successful ? 'Đã thanh toán' : ($order['payment_status'] === 'pending' ? 'Chờ thanh toán khi nhận hàng' : 'Chưa thanh toán'); ?></span>
                 </div>
                 <?php endif; ?>
                 <?php if ($order): ?><div class="info-row">
@@ -259,7 +275,7 @@ $page_title = $payment_successful ? 'Thanh toán thành công' : ($orderPlaced ?
             <?php if ($payment_successful): ?>
                 <div class="alert alert-success border-0 bg-success bg-opacity-10 text-success p-3 rounded-4 mb-4">
                     <div class="d-flex gap-2">
-                        <i class="fas fa-gift mt-1"></i>
+                        <i class="fas fa-gift mt-1" aria-hidden="true"></i>
                         <small>Cảm ơn bạn đã tin tưởng! Đơn hàng của bạn sẽ được xử lý trong vòng 24h tới.</small>
                     </div>
                 </div>
@@ -267,17 +283,17 @@ $page_title = $payment_successful ? 'Thanh toán thành công' : ($orderPlaced ?
 
             <div class="action-buttons">
                 <?php if ($order): ?>
-                    <a href="<?= BASE_URL . (!empty($_SESSION['user_id']) ? 'orders' : 'order-lookup') ?>" class="btn-premium btn-amazon shadow-sm">
-                        <i class="fas fa-box-open"></i> <?= !empty($_SESSION['user_id']) ? 'Xem lịch sử đơn hàng' : 'Tra cứu đơn hàng' ?>
+                    <a href="<?= BASE_URL . 'order-lookup' ?>" class="btn-premium btn-amazon shadow-sm">
+                        <i class="fas fa-box-open" aria-hidden="true"></i> Tra cứu đơn hàng
                     </a>
                 <?php else: ?>
                     <a href="<?= BASE_URL ?>cart" class="btn-premium btn-amazon shadow-sm">
-                        <i class="fas fa-shopping-cart"></i> Xem lại giỏ hàng
+                        <i class="fas fa-shopping-cart" aria-hidden="true"></i> Xem lại giỏ hàng
                     </a>
                 <?php endif; ?>
 
                 <a href="<?= BASE_URL ?>" class="btn-premium btn-outline-custom">
-                    <i class="fas fa-search"></i> Tiếp tục mua sản phẩm khác
+                    <i class="fas fa-search" aria-hidden="true"></i> Tiếp tục mua sản phẩm khác
                 </a>
             </div>
 
@@ -286,9 +302,33 @@ $page_title = $payment_successful ? 'Thanh toán thành công' : ($orderPlaced ?
             </div>
         </div>
     </div>
-</div>
+</main>
 
 <?php footer(); ?>
-<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js" integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
+<script>
+document.getElementById('copy-order-number')?.addEventListener('click', async function () {
+    const number = document.getElementById('order-number')?.textContent?.trim() || '';
+    const status = document.getElementById('copy-order-status');
+    try {
+        if (!navigator.clipboard?.writeText) throw new Error('Clipboard unavailable');
+        await navigator.clipboard.writeText(number);
+        this.textContent = 'Đã sao chép';
+        this.setAttribute('aria-label', 'Đã sao chép mã đơn hàng');
+        if (status) status.textContent = 'Mã đơn hàng đã được sao chép.';
+    } catch (error) {
+        const selection = window.getSelection();
+        const range = document.createRange();
+        range.selectNodeContents(document.getElementById('order-number'));
+        selection.removeAllRanges(); selection.addRange(range);
+        const copied = document.execCommand?.('copy') === true;
+        this.textContent = copied ? 'Đã sao chép' : 'Chọn mã';
+        this.setAttribute('aria-label', copied ? 'Đã sao chép mã đơn hàng' : 'Chọn mã đơn hàng để sao chép thủ công');
+        if (status) status.textContent = copied
+            ? 'Mã đơn hàng đã được sao chép.'
+            : 'Mã đơn đã được chọn. Sao chép bằng Ctrl+C hoặc giữ để sao chép trên điện thoại.';
+    }
+});
+</script>
 </body>
 </html>

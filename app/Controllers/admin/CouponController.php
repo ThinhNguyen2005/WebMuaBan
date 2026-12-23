@@ -20,6 +20,7 @@ if (isset($_GET['action'])) {
     }
 
     $action = $_GET['action'];
+    $adminId = (int) ($_SESSION['user_id'] ?? 0);
 
     if ($action === 'create' && $_SERVER['REQUEST_METHOD'] === 'POST') {
         $data = [
@@ -35,10 +36,14 @@ if (isset($_GET['action'])) {
         ];
 
         try {
-            if (createCoupon($pdo, $data)) {
-                echo json_encode(['success' => true, 'message' => 'Tạo mã giảm giá thành công!']);
-            }
+            $pdo->beginTransaction();
+            createCoupon($pdo, $data);
+            $couponId = (int) $pdo->lastInsertId();
+            log_admin_action($pdo, $adminId, 'coupon_create', null, ['coupon_id' => $couponId], true);
+            $pdo->commit();
+            echo json_encode(['success' => true, 'message' => 'Tạo mã giảm giá thành công!']);
         } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
             error_log('CouponController create error: ' . $e->getMessage());
             http_response_code(400);
             echo json_encode(['success' => false, 'message' => 'Không thể tạo mã giảm giá. Vui lòng kiểm tra dữ liệu hoặc mã đã tồn tại.'], JSON_UNESCAPED_UNICODE);
@@ -59,12 +64,18 @@ if (isset($_GET['action'])) {
             'status' => isset($_POST['status']) ? 1 : 0,
         ];
         try {
-            if (updateCoupon($pdo, filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT), $data)) {
-                echo json_encode(['success' => true, 'message' => 'Cập nhật mã giảm giá thành công!']);
-            } else {
-                throw new RuntimeException('Coupon not found');
-            }
+            $couponId = filter_input(INPUT_POST, 'id', FILTER_VALIDATE_INT);
+            $old = $pdo->prepare('SELECT code, status FROM coupons WHERE id = ?');
+            $old->execute([$couponId]);
+            $previous = $old->fetch(PDO::FETCH_ASSOC);
+            if (!$previous) throw new RuntimeException('Coupon not found');
+            $pdo->beginTransaction();
+            updateCoupon($pdo, $couponId, $data);
+            log_admin_action($pdo, $adminId, 'coupon_update', null, ['coupon_id' => (int) $couponId], true);
+            $pdo->commit();
+            echo json_encode(['success' => true, 'message' => 'Cập nhật mã giảm giá thành công!']);
         } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
             error_log('CouponController update error: ' . $e->getMessage());
             http_response_code(400);
             echo json_encode(['success' => false, 'message' => 'Không thể cập nhật mã giảm giá. Vui lòng kiểm tra dữ liệu hoặc mã đã tồn tại.'], JSON_UNESCAPED_UNICODE);
@@ -73,20 +84,32 @@ if (isset($_GET['action'])) {
     }
 
     if ($action === 'delete' && isset($_POST['id'])) {
-        if (deleteCoupon($pdo, $_POST['id'])) {
+        try {
+            $couponId = (int) $_POST['id'];
+            $stmt = $pdo->prepare('SELECT code FROM coupons WHERE id = ?'); $stmt->execute([$couponId]);
+            $code = $stmt->fetchColumn();
+            if ($couponId < 1 || $code === false) throw new RuntimeException('Coupon not found');
+            $pdo->beginTransaction();
+            if (!deleteCoupon($pdo, $couponId)) throw new RuntimeException('Coupon delete failed');
+            log_admin_action($pdo, $adminId, 'coupon_delete', null, ['coupon_id' => $couponId], true);
+            $pdo->commit();
             echo json_encode(['success' => true]);
-        } else {
-            echo json_encode(['success' => false, 'message' => 'Lỗi khi xóa.']);
-        }
+        } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); http_response_code(400); echo json_encode(['success' => false, 'message' => 'Lỗi khi xóa.']); }
         exit;
     }
 
     if ($action === 'toggle_status' && isset($_POST['id'])) {
-        if (toggleCouponStatus($pdo, $_POST['id'])) {
+        try {
+            $couponId = (int) $_POST['id'];
+            $stmt = $pdo->prepare('SELECT code, status FROM coupons WHERE id = ?'); $stmt->execute([$couponId]);
+            $coupon = $stmt->fetch(PDO::FETCH_ASSOC);
+            if (!$coupon) throw new RuntimeException('Coupon not found');
+            $pdo->beginTransaction();
+            if (!toggleCouponStatus($pdo, $couponId)) throw new RuntimeException('Coupon toggle failed');
+            log_admin_action($pdo, $adminId, 'coupon_toggle_status', null, ['coupon_id' => $couponId, 'old_status' => (int) $coupon['status'], 'new_status' => !(bool) $coupon['status']], true);
+            $pdo->commit();
             echo json_encode(['success' => true]);
-        } else {
-            echo json_encode(['success' => false, 'message' => 'Lỗi cập nhật trạng thái.']);
-        }
+        } catch (Throwable $e) { if ($pdo->inTransaction()) $pdo->rollBack(); http_response_code(400); echo json_encode(['success' => false, 'message' => 'Lỗi cập nhật trạng thái.']); }
         exit;
     }
 }

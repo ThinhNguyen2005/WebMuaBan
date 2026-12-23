@@ -44,12 +44,18 @@ class CartModel
         return (int) $cart['id'];
     }
 
-    public function getOrCreateGuestCartId(string $token): int
+    public function findGuestCartId(string $token): ?int
     {
         $stmt = $this->pdo->prepare('SELECT id FROM carts WHERE guest_token = ?');
         $stmt->execute([$token]);
         $id = $stmt->fetchColumn();
-        if ($id) return (int) $id;
+        return $id ? (int) $id : null;
+    }
+
+    public function getOrCreateGuestCartId(string $token): int
+    {
+        $existingId = $this->findGuestCartId($token);
+        if ($existingId !== null) return $existingId;
         $stmt = $this->pdo->prepare('INSERT INTO carts (user_id, guest_token) VALUES (NULL, ?)');
         $stmt->execute([$token]);
         return (int) $this->pdo->lastInsertId();
@@ -73,18 +79,43 @@ class CartModel
         $cartId = $this->getOrCreateGuestCartId($token);
         if ($quantity === null) {
             $stmt = $this->pdo->prepare('DELETE FROM cart_items WHERE cart_id=? AND product_id=?');
-            return $stmt->execute([$cartId, $productId]);
+            $ok = $stmt->execute([$cartId, $productId]);
+            if ($ok && $stmt->rowCount() > 0) {
+                $this->touchCartById($cartId);
+            }
+            return $ok;
         }
         $item = $this->findCartItem($cartId, $productId);
-        if ($item) return $this->updateExistingCartItemQuantity((int) $item['id'], $quantity);
+        if ($item) {
+            $ok = $this->updateExistingCartItemQuantity((int) $item['id'], $quantity);
+            if ($ok) {
+                $this->touchCartById($cartId);
+            }
+            return $ok;
+        }
         $product = $this->findProductById($productId);
-        return $this->addNewCartItem($cartId, $productId, $quantity, (float) $product['price'], (string) $product['condition_status']);
+        $ok = $this->addNewCartItem($cartId, $productId, $quantity, (float) $product['price'], (string) $product['condition_status']);
+        if ($ok) {
+            $this->touchCartById($cartId);
+        }
+        return $ok;
     }
 
     public function clearGuestCart(string $token): bool
     {
         $stmt = $this->pdo->prepare('DELETE ci FROM cart_items ci JOIN carts c ON c.id=ci.cart_id WHERE c.guest_token=?');
-        return $stmt->execute([$token]);
+        $ok = $stmt->execute([$token]);
+        if ($ok && $stmt->rowCount() > 0) {
+            $touch = $this->pdo->prepare('UPDATE carts SET updated_at = NOW() WHERE guest_token = ?');
+            $touch->execute([$token]);
+        }
+        return $ok;
+    }
+
+    private function touchCartById(int $cartId): void
+    {
+        $stmt = $this->pdo->prepare('UPDATE carts SET updated_at = NOW() WHERE id = ?');
+        $stmt->execute([$cartId]);
     }
 
     /**

@@ -1,0 +1,78 @@
+[a / AdminOperationsTest]
+a AdminOperationsTest 3799 ms exit=0
+=== AdminOperationsTest SUMMARY: 69/69 passed, 0 failed ===
+
+[a / run_all]
+a run_all 34834 ms exit=0
+=== SecurityBoundariesTest SUMMARY: 55/55 passed, 0 failed ===
+=== AuthAndAdminXssSecurityTest SUMMARY: 42/42 passed, 0 failed ===
+=== CsrfAndXssTest SUMMARY: 17/17 passed, 0 failed ===
+=== ArchitectureBoundariesTest SUMMARY: 72/72 passed, 0 failed ===
+=== PaymentAndInventoryTest SUMMARY: 41/41 passed, 0 failed ===
+=== OrderPaymentInvariantsTest SUMMARY: 63/63 passed, 0 failed ===
+=== UserJourneysControllerTest SUMMARY: 71/71 passed, 0 failed ===
+=== FunctionalFlowsTest SUMMARY: 41/41 passed, 0 failed ===
+=== DeployConfigAndHealthTest SUMMARY: 32/32 passed, 0 failed ===
+=== ProductionQualityTest SUMMARY: 62/62 passed, 0 failed ===
+=== AdminCouponDefaultsTest SUMMARY: 2/2 passed, 0 failed ===
+=== AdminOperationsTest SUMMARY: 69/69 passed, 0 failed ===
+=== AdminRevenueQueryTest SUMMARY: 21/21 passed, 0 failed ===
+=== AdminThemeLogsTest SUMMARY: 17/17 passed, 0 failed ===
+=== ClientIpResolverTest SUMMARY: 6/6 passed, 0 failed ===
+=== GuestCheckoutTest SUMMARY: 31/31 passed, 0 failed ===
+=== NewsletterSubscriptionTest SUMMARY: 7/7 passed, 0 failed ===
+=== RetiredRoutesTest SUMMARY: 96/96 passed, 0 failed ===
+RUN_ALL_PASSED suites=18/18
+
+[b / AdminOperationsTest]
+b AdminOperationsTest 3781 ms exit=0
+=== AdminOperationsTest SUMMARY: 69/69 passed, 0 failed ===
+
+[b / run_all]
+b run_all 33958 ms exit=0
+=== SecurityBoundariesTest SUMMARY: 55/55 passed, 0 failed ===
+=== AuthAndAdminXssSecurityTest SUMMARY: 42/42 passed, 0 failed ===
+=== CsrfAndXssTest SUMMARY: 17/17 passed, 0 failed ===
+=== ArchitectureBoundariesTest SUMMARY: 72/72 passed, 0 failed ===
+=== PaymentAndInventoryTest SUMMARY: 41/41 passed, 0 failed ===
+=== OrderPaymentInvariantsTest SUMMARY: 63/63 passed, 0 failed ===
+=== UserJourneysControllerTest SUMMARY: 71/71 passed, 0 failed ===
+=== FunctionalFlowsTest SUMMARY: 41/41 passed, 0 failed ===
+=== DeployConfigAndHealthTest SUMMARY: 32/32 passed, 0 failed ===
+=== ProductionQualityTest SUMMARY: 62/62 passed, 0 failed ===
+=== AdminCouponDefaultsTest SUMMARY: 2/2 passed, 0 failed ===
+=== AdminOperationsTest SUMMARY: 69/69 passed, 0 failed ===
+=== AdminRevenueQueryTest SUMMARY: 21/21 passed, 0 failed ===
+=== AdminThemeLogsTest SUMMARY: 17/17 passed, 0 failed ===
+=== ClientIpResolverTest SUMMARY: 6/6 passed, 0 failed ===
+=== GuestCheckoutTest SUMMARY: 31/31 passed, 0 failed ===
+=== NewsletterSubscriptionTest SUMMARY: 7/7 passed, 0 failed ===
+=== RetiredRoutesTest SUMMARY: 96/96 passed, 0 failed ===
+RUN_ALL_PASSED suites=18/18
+
+[c / AdminOperationsTest]
+c AdminOperationsTest 3798 ms exit=0
+=== AdminOperationsTest SUMMARY: 69/69 passed, 0 failed ===
+
+[c / run_all]
+c run_all 35776 ms exit=0
+=== SecurityBoundariesTest SUMMARY: 55/55 passed, 0 failed ===
+=== AuthAndAdminXssSecurityTest SUMMARY: 42/42 passed, 0 failed ===
+=== CsrfAndXssTest SUMMARY: 17/17 passed, 0 failed ===
+=== ArchitectureBoundariesTest SUMMARY: 72/72 passed, 0 failed ===
+=== PaymentAndInventoryTest SUMMARY: 41/41 passed, 0 failed ===
+=== OrderPaymentInvariantsTest SUMMARY: 63/63 passed, 0 failed ===
+=== UserJourneysControllerTest SUMMARY: 71/71 passed, 0 failed ===
+=== FunctionalFlowsTest SUMMARY: 41/41 passed, 0 failed ===
+=== DeployConfigAndHealthTest SUMMARY: 32/32 passed, 0 failed ===
+=== ProductionQualityTest SUMMARY: 62/62 passed, 0 failed ===
+=== AdminCouponDefaultsTest SUMMARY: 2/2 passed, 0 failed ===
+=== AdminOperationsTest SUMMARY: 69/69 passed, 0 failed ===
+=== AdminRevenueQueryTest SUMMARY: 21/21 passed, 0 failed ===
+=== AdminThemeLogsTest SUMMARY: 17/17 passed, 0 failed ===
+=== ClientIpResolverTest SUMMARY: 6/6 passed, 0 failed ===
+=== GuestCheckoutTest SUMMARY: 31/31 passed, 0 failed ===
+=== NewsletterSubscriptionTest SUMMARY: 7/7 passed, 0 failed ===
+=== RetiredRoutesTest SUMMARY: 96/96 passed, 0 failed ===
+RUN_ALL_PASSED suites=18/18
+

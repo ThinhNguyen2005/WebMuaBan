@@ -1,0 +1,1 @@
+On isolated disposable copies, add aria-label="Lọc sản phẩm" to the catalog filter form and a product-specific escaped accessible name to each stock save button; run PHP lint on both files and check the accessible names plus retained filter/product bindings. Do not modify repository runtime files.

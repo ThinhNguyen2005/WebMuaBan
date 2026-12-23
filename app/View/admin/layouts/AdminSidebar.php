@@ -14,8 +14,8 @@ $adminNavIcons = ['dashboard' => 'house', 'products' => 'package', 'stock' => 'b
     <?php foreach ($adminNavGroups as $groupLabel => $items): ?>
       <section class="admin-nav-group" aria-label="<?= htmlspecialchars($groupLabel, ENT_QUOTES, 'UTF-8') ?>">
         <h2 class="admin-nav-label"><?= htmlspecialchars($groupLabel, ENT_QUOTES, 'UTF-8') ?></h2>
-        <?php foreach ($items as [$key, $label]): $active = $currentAdminPage === $key; ?>
-        <a href="<?= BASE_URL ?>public/admin/index.php?page=<?= urlencode($key) ?>" class="admin-nav-link<?= $active ? ' is-active' : '' ?>"<?= $active ? ' aria-current="page"' : '' ?>><span class="admin-nav-icon" aria-hidden="true"><img src="<?= BASE_URL ?>public/assets/icons/admin/<?= $adminNavIcons[$key] ?>.svg" alt=""></span><span><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></span></a>
+        <?php foreach ($items as [$key, $label]): $active = $currentAdminPage === $key; $navHref = $key === 'stock' ? BASE_URL . 'admin/stock' : BASE_URL . 'public/admin/index.php?page=' . urlencode($key); ?>
+        <a href="<?= htmlspecialchars($navHref, ENT_QUOTES, 'UTF-8') ?>" class="admin-nav-link<?= $active ? ' is-active' : '' ?>"<?= $active ? ' aria-current="page"' : '' ?>><span class="admin-nav-icon" aria-hidden="true"><img src="<?= BASE_URL ?>public/assets/icons/admin/<?= $adminNavIcons[$key] ?>.svg" alt=""></span><span><?= htmlspecialchars($label, ENT_QUOTES, 'UTF-8') ?></span></a>
         <?php endforeach; ?>
       </section>
     <?php endforeach; ?>

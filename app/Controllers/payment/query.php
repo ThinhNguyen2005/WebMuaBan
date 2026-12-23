@@ -2,90 +2,26 @@
 require_once(__DIR__ . "/../../../config/config.php");
 require_once(__DIR__ . "/../auth_helper.php");
 requireAdmin();
+if (($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST') {
+    requirePostAndCsrf(false);
+}
+http_response_code(403);
+header('Content-Type: text/html; charset=utf-8');
+header('Cache-Control: no-store, private');
+header('X-Robots-Tag: noindex, nofollow');
 ?>
+<!doctype html>
 <html lang="vi">
-        <head>
-            <meta charset="utf-8">
-            <?php if (function_exists('csrfMetaTag')) echo csrfMetaTag(); ?>
-            <meta http-equiv="X-UA-Compatible" content="IE=edge">
-            <meta name="viewport" content="width=device-width, initial-scale=1">
-            <!-- The above 3 meta tags *must* come first in the head; any other head content must come *after* these tags -->
-            <meta name="description" content="">
-            <meta name="author" content="">
-            <title>Tra cứu giao dịch</title>
-            <!-- Bootstrap core CSS -->
-            <link href="../../../assets/css/bootstrap.min.css" rel="stylesheet"/>
-            <!-- Custom styles for this template -->
-            <link href="../../../assets/css/jumbotron-narrow.css" rel="stylesheet">
-        </head>
-        <body>
-            <div class="container">
-                <div class="header clearfix">
-                    <h3 class="text-muted">VNPAY DEMO</h3>
-                </div>
-                <div style="width: 100%;padding-top:0px;font-weight: bold;color: #333333"><h3>Querydr</h3></div>
-                <div style="width: 100% ;border-bottom: 2px solid black;padding-bottom: 20px" >
-                    <form action="" id="frmCreateOrder" method="post">        
-                        <div class="form-group">
-                            <label >OrderID</label>
-                            <input class="form-control" data-val="true"  name="orderid" type="text" value="" />
-                        </div>
-                        <div class="form-group">
-                            <label>Payment Date</label>
-                            <input class="form-control" data-val="true"  name="paymentdate" type="text" value="" />
-                        </div>
-                        <input type="submit"  class="btn btn-default" value="Querydr" />
-                    </form>
-                </div>
-
-
-                <?php
-                if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-                    requirePostAndCsrf(false);
-                    if (empty($vnp_TmnCode) || empty($vnp_HashSecret)) {
-                        echo '<div class="alert alert-danger">VNPay chưa được cấu hình trên máy chủ.</div>';
-                    } else {
-                    $orderid = trim((string) ($_POST["orderid"] ?? ''));
-                    $hashSecret = $vnp_HashSecret;
-                    $ipaddr = $_SERVER['REMOTE_ADDR'];
-                    $inputData = array(
-                        "vnp_Version" => '2.1.0',
-                        "vnp_Command" => "querydr",
-                        "vnp_TmnCode" => $vnp_TmnCode,
-                        "vnp_TxnRef" => $orderid,
-                        "vnp_OrderInfo" => 'Noi dung thanh toan',
-                        "vnp_TransDate" => $_POST['paymentdate'],
-                        "vnp_CreateDate" => date('YmdHis'),
-                        "vnp_IpAddr" => $ipaddr
-                    );
-                    ksort($inputData);
-                    $query = "";
-                    $i = 0;
-                    $hashdata = "";
-                    foreach ($inputData as $key => $value) {
-                        if ($i == 1) {
-                            $hashdata .= '&' . urlencode($key) . "=" . urlencode($value);
-                        } else {
-                            $hashdata .= urlencode($key) . "=" . urlencode($value);
-                            $i = 1;
-                        }
-                        $query .= urlencode($key) . "=" . urlencode($value) . '&';
-                    }
-
-                    $vnp_apiUrl = $vnp_apiUrl . "?" . $query;
-                    if (isset($hashSecret)) {
-                        $vnpSecureHash = hash_hmac('sha512', $hashdata, $vnp_HashSecret);
-                        $vnp_apiUrl .= 'vnp_SecureHash=' . $vnpSecureHash;
-                    }
-                    $ch = curl_init($vnp_apiUrl);
-                    curl_setopt($ch, CURLOPT_RETURNTRANSFER, true);
-                    curl_setopt($ch, CURLOPT_HEADER, 0);
-                    $data = curl_exec($ch);
-                    curl_close($ch);
-                    echo '<pre>' . htmlspecialchars((string) $data, ENT_QUOTES, 'UTF-8') . '</pre>';
-                    }
-                }
-                ?>
-            </div>
-        </body>
-    </html>
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Công cụ tra cứu VNPay đã tắt</title>
+</head>
+<body style="font-family:system-ui,-apple-system,sans-serif;background:#f6f5ef;color:#173f32;margin:0;padding:48px 20px;">
+    <main style="max-width:560px;margin:0 auto;background:#fff;border:1px solid #d9dfd7;border-radius:10px;padding:28px;">
+        <h1 style="margin:0 0 12px;font-size:22px;">Công cụ tra cứu giao dịch VNPay đã tắt</h1>
+        <p style="margin:0;line-height:1.6;color:#45584c;">Trong giai đoạn 1 chỉ hỗ trợ thanh toán khi nhận hàng (COD), chức năng tra cứu giao dịch VNPay trực tiếp tạm thời bị vô hiệu hóa.</p>
+    </main>
+</body>
+</html>

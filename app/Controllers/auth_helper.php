@@ -397,10 +397,11 @@ if (!function_exists('resolveLogClientIp')) {
 }
 
 if (!function_exists('log_admin_action')) {
-    function log_admin_action(PDO $pdo, int $adminId, string $action, ?int $productId = null, array $details = []): void
+    function log_admin_action(PDO $pdo, int $adminId, string $action, ?int $productId = null, array $details = [], bool $strict = false): bool
     {
         if ($adminId <= 0 || $action === '') {
-            return;
+            if ($strict) throw new InvalidArgumentException('Invalid admin audit identity or action.');
+            return false;
         }
 
         try {
@@ -420,9 +421,12 @@ if (!function_exists('log_admin_action')) {
                 ':ip_address' => $ip,
                 ':user_agent' => $ua,
             ]);
+            return true;
         } catch (Throwable $e) {
+            if ($strict) throw $e;
             // Không làm hỏng flow chính, chỉ log lỗi ra error_log
             error_log('log_admin_action error: ' . $e->getMessage());
+            return false;
         }
     }
 }

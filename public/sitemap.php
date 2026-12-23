@@ -2,6 +2,7 @@
 require_once __DIR__ . '/../config/bootstrap.php';
 
 header('Content-Type: application/xml; charset=utf-8');
+header('X-Content-Type-Options: nosniff');
 
 $basePrefix = rtrim((string) BASE_URL, '/');
 $origin = getCanonicalOrigin() . ($basePrefix === '' ? '' : $basePrefix);
@@ -10,6 +11,8 @@ $urls = [
     ['loc' => $origin . '/', 'changefreq' => 'daily', 'priority' => '1.0'],
     ['loc' => $origin . '/products', 'changefreq' => 'daily', 'priority' => '0.9'],
     ['loc' => $origin . '/categories', 'changefreq' => 'weekly', 'priority' => '0.8'],
+    ['loc' => $origin . '/articles', 'changefreq' => 'weekly', 'priority' => '0.8'],
+    ['loc' => $origin . '/promotions', 'changefreq' => 'weekly', 'priority' => '0.7'],
 ];
 
 if (isset($pdo) && $pdo instanceof PDO) {
@@ -32,6 +35,20 @@ if (isset($pdo) && $pdo instanceof PDO) {
                 'lastmod' => $ts ? date('Y-m-d', strtotime((string) $ts)) : null,
                 'changefreq' => 'daily',
                 'priority' => '0.8',
+            ];
+        }
+
+        $artStmt = $pdo->query("SELECT slug, published_at FROM editorial_articles WHERE status = 'published' AND published_at <= NOW() ORDER BY published_at DESC LIMIT 100");
+        foreach ($artStmt->fetchAll(PDO::FETCH_ASSOC) as $art) {
+            $slug = trim((string) ($art['slug'] ?? ''));
+            if ($slug === '') {
+                continue;
+            }
+            $urls[] = [
+                'loc' => $origin . '/articles?slug=' . rawurlencode($slug),
+                'lastmod' => !empty($art['published_at']) ? date('Y-m-d', strtotime((string) $art['published_at'])) : null,
+                'changefreq' => 'monthly',
+                'priority' => '0.7',
             ];
         }
     } catch (Throwable $e) {

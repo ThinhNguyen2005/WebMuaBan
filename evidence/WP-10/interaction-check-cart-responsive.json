@@ -1,0 +1,140 @@
+{
+  "320": {
+    "viewport": 320,
+    "documentWidth": 320,
+    "title": {
+      "text": "Túi canvas Lá Bàng",
+      "rect": {
+        "x": 171,
+        "y": 218.546875,
+        "width": 106,
+        "height": 36.375,
+        "top": 218.546875,
+        "right": 277,
+        "bottom": 254.921875,
+        "left": 171
+      },
+      "scrollWidth": 106,
+      "clamp": "none"
+    },
+    "stock": {
+      "text": "Còn hàng (Kho: 30)",
+      "rect": {
+        "x": 171,
+        "y": 258.921875,
+        "width": 106,
+        "height": 42,
+        "top": 258.921875,
+        "right": 277,
+        "bottom": 300.921875,
+        "left": 171
+      }
+    },
+    "controls": {
+      "x": 171,
+      "y": 308.921875,
+      "width": 117.640625,
+      "height": 28,
+      "top": 308.921875,
+      "right": 288.640625,
+      "bottom": 336.921875,
+      "left": 171
+    },
+    "price": {
+      "text": "Giá: 189.000 ₫",
+      "rect": {
+        "x": 171,
+        "y": 376.921875,
+        "width": 106,
+        "height": 24,
+        "top": 376.921875,
+        "right": 277,
+        "bottom": 400.921875,
+        "left": 171
+      },
+      "width": 106,
+      "scrollWidth": 106,
+      "whiteSpace": "nowrap"
+    },
+    "image": {
+      "x": 73,
+      "y": 410.921875,
+      "width": 80,
+      "height": 80,
+      "top": 410.921875,
+      "right": 153,
+      "bottom": 490.921875,
+      "left": 73
+    }
+  },
+  "390": {
+    "viewport": 390,
+    "documentWidth": 390,
+    "title": {
+      "text": "Túi canvas Lá Bàng",
+      "rect": {
+        "x": 171,
+        "y": 218.546875,
+        "width": 176,
+        "height": 18.1875,
+        "top": 218.546875,
+        "right": 347,
+        "bottom": 236.734375,
+        "left": 171
+      },
+      "scrollWidth": 176,
+      "clamp": "none"
+    },
+    "stock": {
+      "text": "Còn hàng (Kho: 30)",
+      "rect": {
+        "x": 171,
+        "y": 240.734375,
+        "width": 176,
+        "height": 21,
+        "top": 240.734375,
+        "right": 347,
+        "bottom": 261.734375,
+        "left": 171
+      }
+    },
+    "controls": {
+      "x": 171,
+      "y": 271.734375,
+      "width": 117.640625,
+      "height": 28,
+      "top": 271.734375,
+      "right": 288.640625,
+      "bottom": 299.734375,
+      "left": 171
+    },
+    "price": {
+      "text": "Giá: 189.000 ₫",
+      "rect": {
+        "x": 171,
+        "y": 301.734375,
+        "width": 106.421875,
+        "height": 24,
+        "top": 301.734375,
+        "right": 277.421875,
+        "bottom": 325.734375,
+        "left": 171
+      },
+      "width": 106,
+      "scrollWidth": 106,
+      "whiteSpace": "nowrap"
+    },
+    "image": {
+      "x": 73,
+      "y": 335.734375,
+      "width": 80,
+      "height": 80,
+      "top": 335.734375,
+      "right": 153,
+      "bottom": 415.734375,
+      "left": 73
+    }
+  },
+  "removeStatus": 200,
+  "removedViaUI": true
+}

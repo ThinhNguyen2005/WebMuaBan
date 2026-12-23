@@ -60,6 +60,9 @@ jobs:
             node --check "$f"
           done
 
+      - name: Articles presentation fitness
+        run: php tests/fitness_articles.php
+
       - name: Import schema and apply idempotent migrations (pass 1 & pass 2)
         run: |
           mysql -h 127.0.0.1 -P 13307 -u root muabandocu_qa < data/muabandocu.sql

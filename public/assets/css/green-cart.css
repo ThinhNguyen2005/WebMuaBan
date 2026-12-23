@@ -208,7 +208,5 @@ body.green-cart-locked {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .green-cart {
-    transition: none;
-  }
+  .green-cart, .green-cart *, .green-cart *::before, .green-cart *::after { transition: none !important; animation: none !important; }
 }

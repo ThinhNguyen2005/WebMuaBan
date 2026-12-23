@@ -96,7 +96,8 @@ try {
     $codSuccessHtml = $t->httpRequest('GET', 'payment/success?payment_successful=1&app_order_id=' . rawurlencode((string) $orderRes['order_number']), null, $buyerJar)['body'];
     $t->assertContains('Đặt hàng thành công', $codSuccessHtml, 'RA-04.3 COD redirect shows order placed, not payment completed');
     $t->assertContains(number_format((float) $orderRes['total_amount'], 0, ',', '.') . ' ₫', $codSuccessHtml, 'RA-04.3 COD confirmation shows the buyer-owned order total');
-    $t->assertContains('Xem lịch sử đơn hàng', $codSuccessHtml, 'RA-04.3 COD confirmation links to order history');
+    $t->assertContains('Tra cứu đơn hàng', $codSuccessHtml, 'RA-04.3 COD confirmation links to order lookup (retired /orders returns 404)');
+    $t->assertContains('order-lookup', $codSuccessHtml, 'RA-04.3 COD confirmation link points to canonical /order-lookup');
     $t->assertNotContains('Thanh toán thành công</h2>', $codSuccessHtml, 'RA-04.3 URL payment_successful flag alone does not mark pending COD as paid');
     $guestCodSuccessHtml = $t->httpRequest('GET', 'payment/success?payment_successful=1&app_order_id=' . rawurlencode((string) $orderRes['order_number']))['body'];
     $t->assertNotContains(number_format((float) $orderRes['total_amount'], 0, ',', '.') . ' ₫', $guestCodSuccessHtml, 'RA-04.3 Guest cannot read buyer-owned order total');

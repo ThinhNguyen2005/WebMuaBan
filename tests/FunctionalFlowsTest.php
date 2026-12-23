@@ -202,6 +202,33 @@ $t->assertTrue(
     'F-12.1 FrontendProductController handles in_stock=false and shows out-of-stock item',
     'status=' . $inStockFalseResp['status']
 );
+$inStockZeroResp = $t->httpRequest('GET', 'products?in_stock=0&keyword=ZeroStock', null);
+$t->assertTrue(
+    $inStockZeroResp['status'] === 200 && strpos($inStockZeroResp['body'], 'QA ZeroStock Filter Item') !== false,
+    'F-12.1 Explicit in_stock=0 includes zero-stock item in filtered search',
+    'status=' . $inStockZeroResp['status']
+);
+$zeroStockDetailResp = $t->httpRequest('GET', 'product?id=' . $prodZero, null);
+$zeroStockDetailHtml = $zeroStockDetailResp['body'];
+$t->assertTrue(
+    $zeroStockDetailResp['status'] === 200 && strpos($zeroStockDetailHtml, 'Hết hàng') !== false,
+    'F-12.1 Active zero-stock detail says Hết hàng'
+);
+$t->assertTrue(
+    strpos($zeroStockDetailHtml, 'btn-add-cart') === false && strpos($zeroStockDetailHtml, 'btn-buy-now') === false && strpos($zeroStockDetailHtml, 'id="quantity"') === false,
+    'F-12.1 Unavailable detail omits quantity and purchase controls'
+);
+$positiveDetailHtml = $t->httpRequest('GET', 'product?id=' . $prodFeat, null)['body'];
+$positiveDetailPrice = formatPrice(490000);
+$t->assertTrue(
+    strpos($positiveDetailHtml, '<h1>QA Featured Camera XYZ Updated</h1>') !== false
+        && preg_match('/<span class="price">\s*' . preg_quote($positiveDetailPrice, '/') . '\s*<\/span>/', $positiveDetailHtml) === 1
+        && strpos($positiveDetailHtml, 'class="btn-add-cart"') !== false
+        && strpos($positiveDetailHtml, 'id="quantity"') !== false,
+    'F-12.1 Positive-stock detail renders updated DB title and price with quantity and add-to-cart controls'
+);
+$missingProductResp = $t->httpRequest('GET', 'product?id=999999999', null);
+$t->assertEquals(404, $missingProductResp['status'], 'F-12.1 Missing product detail returns 404');
 
 require_once $root . '/app/Controllers/extra/ExtraController.php';
 $extraCtrl = new ExtraController();

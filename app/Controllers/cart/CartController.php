@@ -9,6 +9,8 @@
  * @author     Developer
  */
 
+require_once __DIR__ . '/../../Services/GuestCartTokenService.php';
+
 /**
  * Exception cho lỗi tồn kho/hết hàng
  */
@@ -57,29 +59,44 @@ class CartController
         return $_SESSION["user_id"] ?? null;
     }
 
-    private function guestToken(): string
+    public function getGuestCartItems(): array
     {
-        if (session_status() === PHP_SESSION_NONE) session_start();
-        if (empty($_SESSION['guest_token']) || !preg_match('/^[a-f0-9]{64}$/', (string) $_SESSION['guest_token'])) {
-            $_SESSION['guest_token'] = bin2hex(random_bytes(32));
-        }
-        return (string) $_SESSION['guest_token'];
+        $tokenHash = GuestCartTokenService::readHashedToken();
+        if ($tokenHash === null) return [];
+        return $this->cartModel->getGuestItems($tokenHash);
     }
 
-    public function getGuestCartItems(): array { return $this->cartModel->getGuestItems($this->guestToken()); }
-    public function getSelectedGuestCartItems(array $ids): array { return $this->cartModel->getGuestItems($this->guestToken(), array_map('intval', $ids)); }
-    public function addToGuestCart($productId, $quantity = 1): bool { return $this->mutateGuestCart((int)$productId, (int)$quantity, true); }
-    public function updateGuestCartItemQuantity($productId, $quantity): bool { return $this->mutateGuestCart((int)$productId, (int)$quantity, false); }
-    public function removeGuestCartItem($productId): bool { return $this->cartModel->mutateGuestCart($this->guestToken(), (int)$productId, null); }
-    public function clearGuestCart(): bool { return $this->cartModel->clearGuestCart($this->guestToken()); }
+    public function getSelectedGuestCartItems(array $ids): array
+    {
+        $tokenHash = GuestCartTokenService::readHashedToken();
+        if ($tokenHash === null) return [];
+        return $this->cartModel->getGuestItems($tokenHash, array_map('intval', $ids));
+    }
+
+    public function addToGuestCart($productId, $quantity = 1): bool { return $this->mutateGuestCart((int)$productId, (int)$quantity, true, true); }
+    public function updateGuestCartItemQuantity($productId, $quantity): bool { return $this->mutateGuestCart((int)$productId, (int)$quantity, false, false); }
+
+    public function removeGuestCartItem($productId): bool
+    {
+        $tokenHash = GuestCartTokenService::readHashedToken();
+        if ($tokenHash === null) return true;
+        return $this->cartModel->mutateGuestCart($tokenHash, (int)$productId, null);
+    }
+
+    public function clearGuestCart(): bool
+    {
+        $tokenHash = GuestCartTokenService::readHashedToken();
+        if ($tokenHash === null) return true;
+        return $this->cartModel->clearGuestCart($tokenHash);
+    }
 
     public function buyNowGuest(int $productId, int $quantity = 1): array
     {
-        $this->mutateGuestCart($productId, $quantity, false);
+        $this->mutateGuestCart($productId, $quantity, false, true);
         return $this->getSelectedGuestCartItems([$productId]);
     }
 
-    private function mutateGuestCart(int $productId, int $quantity, bool $increment): bool
+    private function mutateGuestCart(int $productId, int $quantity, bool $increment, bool $issueToken = false): bool
     {
         if ($productId <= 0 || $quantity <= 0) throw new InvalidArgumentException('Sản phẩm hoặc số lượng không hợp lệ.');
         if (!$this->pdo->inTransaction()) {
@@ -88,10 +105,16 @@ class CartController
         }
         $product = $this->cartModel->findProductById($productId);
         if (!$product || $product['status'] !== 'active') throw new RuntimeException('Sản phẩm không còn được bán.');
-        $item = $this->cartModel->findCartItem($this->cartModel->getOrCreateGuestCartId($this->guestToken()), $productId);
+        $existingTokenHash = GuestCartTokenService::readHashedToken();
+        if (!$issueToken && $existingTokenHash === null) {
+            return false;
+        }
+        $existingCartId = $existingTokenHash !== null ? $this->cartModel->findGuestCartId($existingTokenHash) : null;
+        $item = $existingCartId !== null ? $this->cartModel->findCartItem($existingCartId, $productId) : false;
         $target = $increment ? $quantity + (int)($item['quantity'] ?? 0) : $quantity;
         if ($target > (int)$product['stock_quantity']) throw new StockException('Số lượng vượt quá tồn kho.');
-        return $this->cartModel->mutateGuestCart($this->guestToken(), $productId, $target);
+        $tokenHash = $issueToken ? GuestCartTokenService::getOrIssueHashedToken() : $existingTokenHash;
+        return $this->cartModel->mutateGuestCart($tokenHash, $productId, $target);
     }
 
     public function addToCart($product_id, $quantity = 1)
